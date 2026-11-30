@@ -175,10 +175,12 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
     o.renomeado = c.cat + '|' + espelhos(d,'cc1').find(x=>x.refContaId===c.id).cat;
 
     // ── excluir a compra espelho pelo cartão = excluir a conta ──
+    d = gs(); { const fL = faturaDaConta(c, d);   // garante a fatura da Luz paga, seja qual for a data de hoje
+      if(!fL.paga){ d.ccs[0].faturas.push({id:'fpL',mes:fL.mes,ano:fL.ano,valor:999,status:'Pago',dataPg:hj,gerarLanc:false}); ss(d); } }
     delGasto('cc1','cp'+c.id);
     o.delTravada = (faturaDaConta(c, gs())||{}).paga + '|' + $('del-conta-opcoes').textContent.includes('Ver a fatura do cartão');
     closeM('m-del-conta');
-    d = gs(); d.ccs[0].faturas = d.ccs[0].faturas.filter(f=>f.id!=='fp'); ss(d);   // fatura reaberta: a conta volta a poder sair
+    d = gs(); d.ccs[0].faturas = d.ccs[0].faturas.filter(f=>f.id!=='fp' && f.id!=='fpL'); ss(d);   // fatura reaberta: a conta volta a poder sair
     delGasto('cc1','cp'+c.id);
     o.delGastoModal = vis('m-del-conta') + '|' + ($('del-conta-id').value===c.id);
     execDelConta('uma');

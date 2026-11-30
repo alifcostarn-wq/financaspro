@@ -1571,6 +1571,18 @@ td.cc-trava{width:44px;text-align:center;color:var(--t3)}
   .tbl-ccfat tr > td:nth-child(7){grid-area:ac;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
   .tbl-ccfat tr > td[colspan]{grid-area:auto}
 }
+
+/* ── Modal arrastável (janela de lançamento): segure o topo e arraste ── */
+.modal-hd.arrastavel{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.modal-hd.arrastavel button,.modal-hd.arrastavel input,.modal-hd.arrastavel select{cursor:pointer}
+.modal.arrastando{box-shadow:0 50px 100px rgba(0,0,0,.7),0 0 0 1px var(--line2)}
+.modal.arrastando .modal-hd{cursor:grabbing}
+.arr-grip{display:inline-flex;align-items:center;justify-content:center;width:22px;height:28px;margin:0 6px 0 -8px;color:var(--t3);border-radius:6px;flex-shrink:0;font-size:14px;letter-spacing:-2px;line-height:1}
+.modal-hd.arrastavel:hover .arr-grip{color:var(--t2);background:var(--surface2,rgba(255,255,255,.04))}
+.overlay.movido{background:rgba(0,0,0,.38);backdrop-filter:none;-webkit-backdrop-filter:none}
+.arr-centro{display:none}
+.overlay.movido .arr-centro{display:inline-flex}
+@media(max-width:768px){ .arr-grip,.arr-centro{display:none!important} .modal-hd.arrastavel{cursor:auto;touch-action:auto} }
 </style>
 </head>
 <body>
@@ -3332,12 +3344,18 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
 <!-- Modal: Lançamento (novo + edição) -->
 <div class="overlay" id="m-lanc" style="display:none" onclick="cmoOut(event,'m-lanc')">
   <div class="modal" style="max-width:600px" onclick="event.stopPropagation()">
-    <div class="modal-hd">
+    <div class="modal-hd arrastavel" title="Segure aqui e arraste para mover a janela · duplo clique volta ao centro">
+      <div style="display:flex;align-items:center;min-width:0">
+      <span class="arr-grip" aria-hidden="true">⋮⋮</span>
       <div>
         <h2 id="m-lanc-titulo">Novo Lançamento</h2>
         <div style="font-size:11px;color:var(--t3);margin-top:2px" id="m-lanc-sub"></div>
       </div>
-      <button class="btn btn-ghost btn-xs" onclick="closeM('m-lanc')">✕</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn btn-ghost btn-xs arr-centro" onclick="centralizarModal('m-lanc')" title="Voltar a janela para o centro">⌖ Centralizar</button>
+        <button class="btn btn-ghost btn-xs" onclick="closeM('m-lanc')">✕</button>
+      </div>
     </div>
     <div class="modal-bd">
       <input type="hidden" id="l-edit-id">
@@ -5103,6 +5121,7 @@ function openM(id, origem){
     popCaixas('l-caixa');
     const errLanc = document.getElementById('l-lanc-err');
     if(errLanc) errLanc.style.display='none';
+    aplicarPosModal(id);   // janela arrastável: volta onde o usuário deixou (já com os campos no estado inicial)
     animarAberturaModal(document.getElementById(id), origem);
   }
   if(id==='m-conta'){
@@ -5182,6 +5201,81 @@ function openM(id, origem){
   if(id==='m-pg-div'){document.getElementById('pgd-data').value=today();}
 }
 function closeM(id){document.getElementById(id).style.display='none'; fecharCalc();}
+
+// ── Janela arrastável: segure o topo (cabeçalho) e arraste para ver o que está atrás ──
+// A posição fica guardada enquanto a página estiver aberta (e no navegador); duplo clique ou "Centralizar" volta ao meio.
+// No celular a janela é uma folha presa ao rodapé, então não se arrasta.
+const _posModal = { 'm-lanc': null };
+let _fimArraste = 0;
+const modalArrastavelAtivo = () => !(window.matchMedia && matchMedia('(max-width:768px)').matches);
+try{ const p = JSON.parse(localStorage.getItem('fpro_pos_modal') || '{}'); Object.keys(_posModal).forEach(k => { if(p[k] && isFinite(p[k].x) && isFinite(p[k].y)) _posModal[k] = p[k]; }); }catch(e){}
+function guardarPosModal(){ try{ localStorage.setItem('fpro_pos_modal', JSON.stringify(_posModal)); }catch(e){} }
+function limitarPosModal(modal, x, y){
+  // Base = onde a janela fica sem deslocamento; a janela inteira fica dentro da tela (com folga de 8 px)
+  // offsetLeft/Top ignoram transform/translate e animações (a de abertura mexe na posição por um instante)
+  const r = { width:modal.offsetWidth, height:modal.offsetHeight };
+  const bl = modal.offsetLeft, bt = modal.offsetTop, vw = innerWidth, vh = innerHeight, m = 8;
+  const minX = m - bl, maxX = vw - m - (bl + r.width);
+  const minY = m - bt, maxY = Math.max(minY, vh - m - (bt + Math.min(r.height, vh - 2 * m)));
+  return { x: Math.round(Math.min(Math.max(x, Math.min(minX, maxX)), Math.max(minX, maxX))), y: Math.round(Math.min(Math.max(y, minY), maxY)) };
+}
+function moverModal(ov, modal, x, y){
+  modal.dataset.dx = x; modal.dataset.dy = y;
+  modal.style.translate = (x || y) ? `${x}px ${y}px` : '';
+  ov.classList.toggle('movido', !!(x || y));
+}
+function aplicarPosModal(id){
+  const ov = document.getElementById(id), modal = ov && ov.querySelector('.modal'); if(!modal) return;
+  const p = _posModal[id];
+  if(!p || !modalArrastavelAtivo()){ moverModal(ov, modal, 0, 0); return; }
+  moverModal(ov, modal, 0, 0);
+  const l = limitarPosModal(modal, p.x, p.y); moverModal(ov, modal, l.x, l.y);
+}
+function centralizarModal(id){
+  const ov = document.getElementById(id), modal = ov && ov.querySelector('.modal'); if(!modal) return;
+  _posModal[id] = null; guardarPosModal();
+  if(modal.animate && !reduzMov()){
+    const de = modal.style.translate || '0px 0px';
+    modal.animate([{ translate:de }, { translate:'0px 0px' }], { duration:260, easing:'cubic-bezier(.2,.8,.2,1)' });
+  }
+  moverModal(ov, modal, 0, 0);
+}
+function initModalArrastavel(id){
+  const ov = document.getElementById(id), modal = ov && ov.querySelector('.modal'), hd = modal && modal.querySelector('.modal-hd.arrastavel');
+  if(!hd) return;
+  let ini = null;
+  hd.addEventListener('pointerdown', e => {
+    if(e.button !== 0 || !modalArrastavelAtivo() || e.target.closest('button,input,select,textarea,a')) return;
+    concluirAberturaModal(); fecharCalc();
+    ini = { px:e.clientX, py:e.clientY, x:parseFloat(modal.dataset.dx || 0), y:parseFloat(modal.dataset.dy || 0), moveu:false, id:e.pointerId };
+    try{ hd.setPointerCapture(e.pointerId); }catch(er){}
+    e.preventDefault();
+  });
+  hd.addEventListener('pointermove', e => {
+    if(!ini || e.pointerId !== ini.id) return;
+    const dx = e.clientX - ini.px, dy = e.clientY - ini.py;
+    if(!ini.moveu && Math.hypot(dx, dy) < 3) return;
+    if(!ini.moveu){ ini.moveu = true; modal.classList.add('arrastando'); }
+    const l = limitarPosModal(modal, ini.x + dx, ini.y + dy);
+    moverModal(ov, modal, l.x, l.y);
+  });
+  const soltar = e => {
+    if(!ini || (e && e.pointerId !== ini.id)) return;
+    if(ini.moveu){
+      _fimArraste = performance.now();
+      const x = parseFloat(modal.dataset.dx || 0), y = parseFloat(modal.dataset.dy || 0);
+      _posModal[id] = (x || y) ? { x, y } : null; guardarPosModal();
+    }
+    modal.classList.remove('arrastando'); ini = null;
+  };
+  hd.addEventListener('pointerup', soltar); hd.addEventListener('pointercancel', soltar); hd.addEventListener('lostpointercapture', soltar);
+  hd.addEventListener('dblclick', e => { if(modalArrastavelAtivo() && !e.target.closest('button,input,select,textarea,a')) centralizarModal(id); });
+  addEventListener('resize', () => { if(ov.style.display === 'flex') aplicarPosModal(id); });
+  // A janela muda de altura (ex.: campos de parcelas aparecem): reajusta para continuar inteira na tela
+  if(window.ResizeObserver) new ResizeObserver(() => { if(ov.style.display === 'flex' && !ini) aplicarPosModal(id); }).observe(modal);
+}
+document.addEventListener('DOMContentLoaded', () => Object.keys(_posModal).forEach(initModalArrastavel));
+if(document.readyState !== 'loading') Object.keys(_posModal).forEach(initModalArrastavel);
 
 // ── Efeito de abertura: o modal cresce a partir do botão que o abriu e o conteúdo entra em cascata ──
 // Só visual: o modal já está aberto e utilizável desde o primeiro instante.
@@ -5495,7 +5589,7 @@ function instalarCalculadoras(){
   });
 }
 
-function cmoOut(e,id){if(e.target===document.getElementById(id) && performance.now() - (_modalAbertoEm[id] || 0) > 400)closeM(id);}
+function cmoOut(e,id){if(e.target===document.getElementById(id) && performance.now() - (_modalAbertoEm[id] || 0) > 400 && performance.now() - _fimArraste > 350)closeM(id);}
 
 // ── SIDEBAR SALDO ──
 // Implementação única: "Saldo atual" = caixa consolidado (contas bancárias + lançamentos)

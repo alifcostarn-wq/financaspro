@@ -4,6 +4,23 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-11-30] Janela de lançamento arrastável
+
+### Implementado
+- **Arrastar a janela "Novo Lançamento".** Segure o topo da janela (onde fica o título e a alça **⋮⋮**) e arraste para qualquer lugar da tela. Assim dá para ver o que está atrás enquanto preenche o lançamento.
+- **O fundo clareia** quando a janela sai do centro (sem o desfoque), para facilitar a consulta das informações atrás dela.
+- **A janela fica sempre inteira na tela.** Não dá para arrastá-la para fora, e ela se reajusta se a janela do navegador diminuir ou se o formulário crescer.
+- **Lembra a posição.** A janela reabre onde você a deixou, inclusive depois de recarregar a página (a posição fica salva neste navegador).
+- **Voltar ao centro:** botão **⌖ Centralizar** no topo (aparece quando a janela está fora do centro) ou **duplo clique** no topo.
+- O ✕, o "clicar fora para fechar" e todos os campos continuam funcionando como antes. Soltar o arraste fora da janela não a fecha.
+- **No celular** nada muda: a janela continua presa ao rodapé, como uma folha, sem arrastar.
+
+### Testes
+- Novo `tests/test-arrastar-lanc.js` (18 verificações): mover, limites da tela, lembrar a posição, centralizar, fechar e celular.
+- `test-conta-cartao.js`: a verificação da fatura paga agora não depende da data de hoje (falhava perto do fim do mês). Suíte completa: 711/711.
+
+---
+
 ## [2026-11-18] Contas a Pagar: conta paga não se exclui; excluir o parcelamento mantém as pagas
 
 ### Corrigido
