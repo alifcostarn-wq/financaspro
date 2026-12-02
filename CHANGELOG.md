@@ -4,6 +4,55 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-02] Relatórios: aba Fluxo de Caixa redesenhada
+
+### O que incomodava
+- **Tela longa:** cerca de 2.500 px, com os mesmos totais repetidos três vezes (quadros, "Leitura do Caixa" e tabela).
+- **Números quebrados:** com 6 quadros lado a lado, o "R$" ficava numa linha e o número na outra.
+- **Cores demais:** verde, vermelho, azul, roxo, amarelo e laranja ao mesmo tempo, sem hierarquia.
+- **Gráficos que confundiam:** no Realizado, a linha do saldo seguia reta pelos meses que ainda não aconteceram. Havia notas técnicas como "Dois gráficos no mesmo eixo do tempo…".
+- **Tabela de 8 colunas:** "Reservado" toda zerada e "Disponível" repetindo o saldo. No celular rolava de lado e os valores quebravam.
+
+### Melhorado
+- **A conta do caixa no topo:** Saldo inicial **+** Entradas **−** Saídas **=** Saldo final.
+  - Entradas e saídas trazem a média por período.
+  - O saldo final vem em destaque, com "▲ sobrou" ou "▼ faltou" no período.
+- **Leitura curta, no máximo quatro linhas:**
+  - se o caixa fica negativo, ou o ponto mais baixo;
+  - quanto sobra ou falta em média;
+  - os períodos com déficit, ou o melhor período;
+  - o que está em reserva, ou quantos valores ainda não foram pagos.
+- **Gráfico do saldo:**
+  - no Realizado, termina hoje;
+  - no Previsto, a projeção fica tracejada, com ponto vazado e a marca "hoje";
+  - sombra vermelha só quando o saldo fica abaixo de zero.
+- **Gráfico "quanto sobrou ou faltou":** uma barra por período (verde sobrou, laranja faltou; a projeção fica mais clara). Ao passar o mouse aparecem entradas, saídas e o resultado. Clicar numa barra ou num ponto abre as movimentações do período.
+- **Tabela enxuta:** Período, Entradas, Saídas, Resultado (com ▲/▼) e Saldo no fim.
+  - "Disponível" só aparece quando há conta de reserva.
+  - Linhas marcadas como "agora" e "projeção"; dá para abrir pelo teclado (Enter).
+- **Modo à vista:** a etiqueta "✓ Realizado" ou "📋 Previsto" explica o que entra na conta, com o atalho para o outro modo. No Previsto, a opção das contas, faturas e dívidas em aberto vira um botão que guarda a escolha.
+- **Ano sem nada realizado:** a tela explica e aponta o Previsto, em vez de mostrar gráficos vazios.
+- **Celular:**
+  - a conta vira uma lista (rótulo à esquerda, valor à direita);
+  - a tabela e as movimentações viram cartões, sem rolar de lado;
+  - entradas e saídas aparecem como "+R$" e "−R$", nas cores da legenda.
+- **Tamanho:** a tela ficou cerca de 15% mais curta no computador e muito mais leve de ler.
+
+### Corrigido
+- A média de falta por dia mostrava um prazo sem sentido ("o saldo dura cerca de 6875 dias"). Agora a média considera todos os períodos, e o prazo só aparece quando importa: até 36 meses, 26 semanas ou 60 dias.
+
+### Testes
+- Novo `tests/test-fluxo-caixa.js` (33 verificações), cobrindo:
+  - a conta fechando;
+  - o Realizado parando em hoje e o Previsto com projeção;
+  - os gráficos sem eixo duplo, com a marca de hoje e o tracejado;
+  - a tabela, o detalhe, o semanal e o diário;
+  - as reservas, o ano sem dados e o CSV;
+  - o celular.
+- Suíte completa: 846/846.
+
+---
+
 ## [2026-12-02] Cartão: aumentar o limite
 
 ### Implementado
