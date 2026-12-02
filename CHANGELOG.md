@@ -4,6 +4,46 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-02] Cartão: aumentar o limite
+
+### Implementado
+- **"⬆ Aumentar limite".** O banco aumentou o limite? Registre na janela própria, que mostra:
+  - **hoje:** o limite atual, quanto está em uso e quanto está disponível, com a barra de uso;
+  - **novo limite:** digitado, ou por um atalho (**+R$ 500, +R$ 1.000, +R$ 2.000, +R$ 5.000, +10%, +25%, +50%**). O campo tem a calculadora;
+  - **data e observação:** a data é hoje por padrão; a observação é opcional (ex.: "aumento oferecido pelo app do banco");
+  - **antes e depois:** o limite (com quanto e quantos % aumentou), o disponível e o uso do limite. O botão confirma o valor: "⬆ Aumentar para R$ 6.000,00".
+- **Histórico do limite.** Cada aumento fica guardado com data, de quanto para quanto e a observação. Mudanças feitas pela edição do cartão também entram, inclusive reduções, em vermelho. O histórico aparece na janela do aumento.
+- **Desfazer.** Depois de salvar aparece o aviso "✓ Limite aumentado de … para …", com **↩ Desfazer**.
+- **Onde aparece o atalho:**
+  - no detalhe do cartão, ao lado do nome;
+  - no próprio cartão (ícone ⬆, junto com editar e excluir);
+  - no alerta que surge quando **80% ou mais** do limite está em uso ("⚠️ 90% do limite em uso: sobram R$ 110,00");
+  - na **compra que passa do limite** e na **conta a pagar no cartão que passa do limite livre**. Nesses casos, a janela já vem com o limite redondo que cobre a compra e abre por cima dela; ao salvar, a compra continua aberta e já usa o limite novo;
+  - na edição do cartão, com uma dica que leva ao aumento com data e histórico.
+- **Último aumento à vista.** Embaixo do "Limite Total" do detalhe aparece "↑ +R$ 1.000,00 em 02/12/2026".
+- **Limite novo vale na hora** para o disponível, o % de uso, o destino das compras e os relatórios.
+
+### Regras
+- O novo limite precisa ser **maior que o atual**. Para diminuir, use ✎ Editar cartão; a redução também fica no histórico.
+- A data do aumento não pode ser depois de hoje.
+
+### Corrigido
+- Editar um cartão com bandeira fora da lista (ex.: "Master", de dados antigos) apagava a bandeira ao salvar. Agora ela é mantida.
+
+### Testes
+- Novo `tests/test-aumentar-limite.js` (35 verificações), cobrindo:
+  - a janela, os atalhos e a prévia;
+  - as validações;
+  - salvar e desfazer;
+  - o histórico, inclusive pela edição do cartão;
+  - o atalho no cartão e o alerta de 80%;
+  - a compra e a conta no cartão que passam do limite;
+  - o celular.
+- `test-calculadora.js`, `test-fatura-fechada.js` e `test-botoes-destaque.js` ajustados ao novo campo e ao novo botão.
+- Suíte completa: 813/813.
+
+---
+
 ## [2026-12-02] Botões de excluir e cancelar em destaque
 
 ### Melhorado

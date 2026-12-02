@@ -190,7 +190,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   eq('destino: compra antes do fechamento cai na fechada', r.destFechada.includes('Outubro/2026 🔒 fechada') && r.destFechada.includes('a compra foi feita até o dia do fechamento'), true);
   eq('destino: fatura já paga avisa', r.destPaga.includes('Setembro/2026 ✓ paga') && r.destPaga.includes('já foi paga (R$ 150,00 em 09/09/2026)'), true);
   eq('destino: parcelas em faturas', r.destParc, true);
-  eq('destino: passa do limite', r.destLimite, 'g-dest-lim estoura|Limite livre depois desta compra: -R$ 490,00 — passa do limite do cartão');
+  eq('destino: passa do limite (com o atalho para aumentar)', r.destLimite, 'g-dest-lim estoura|Limite livre depois desta compra: -R$ 490,00 — passa do limite do cartão ⬆ Aumentar limite');
   eq('escolher outra fatura', r.escolha, 'true|true|Registrar na fatura de Dez/26');
   eq('salva a fatura escolhida', r.salvaEscolha, '2026-12|Dez/2026|290');
   eq('compras marca a escolhida', r.comprasMarca, 'Dez/26 à mão');

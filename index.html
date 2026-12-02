@@ -1641,6 +1641,51 @@ body.theme-light .btn-red.btn-out:hover{color:#fff;background:#d42a48;border-col
 .btn-cancel:hover{background:var(--surface4);color:var(--t1);border-color:var(--t2)}
 .modal .btn-red:focus-visible,.btn-red.btn-out:focus-visible,.btn-cancel:focus-visible{outline:2px solid var(--t1);outline-offset:2px}
 .btn-red:disabled,.btn-red:disabled:hover{opacity:.45;cursor:not-allowed;filter:none;box-shadow:none;background:var(--red-dim);color:var(--red)}
+
+/* ── Aumentar limite do cartão ── */
+.cc-btn-lim{white-space:nowrap}
+.kpi-sub.lim-sobe{color:var(--green);font-weight:600}
+.kpi-sub.lim-desce{color:var(--red);font-weight:600}
+.cc-lim-alerta{align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--t2);background:var(--red-dim);border:1px solid var(--line);border-radius:var(--r2);padding:7px 10px}
+.cc-lim-alerta b{color:var(--red)}
+.cc-lim-aviso{margin:10px 0 0;background:var(--green-dim)}
+.cc-lim-dica{font-size:10.5px;color:var(--t3);margin-top:5px}
+.cc-lim-dica a{color:var(--green);font-weight:600;text-decoration:none}
+.cc-lim-dica a:hover{text-decoration:underline}
+.lm-atual{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px}
+.lm-atual-l span{display:block;font-size:9.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+.lm-atual-l b{font:700 15px 'JetBrains Mono',monospace;color:var(--t1)}
+.lm-atual-l b.pos{color:var(--green)}
+.lm-atual-l b.neg{color:var(--red)}
+.lm-barra{grid-column:1/-1;height:6px;border-radius:6px;background:var(--surface4);overflow:hidden;margin-top:8px}
+.lm-barra i{display:block;height:100%;border-radius:6px}
+.lm-pct{grid-column:1/-1;font-size:10.5px;color:var(--t3)}
+.lm-atalhos{display:flex;gap:6px;flex-wrap:wrap}
+.lm-atalhos button{border:1px solid var(--line2);background:var(--surface2);color:var(--t2);font:600 11px 'Sora',sans-serif;padding:5px 11px;border-radius:20px;cursor:pointer;min-height:30px}
+.lm-atalhos button:hover,.lm-atalhos button:focus-visible{color:var(--t1);border-color:var(--green);outline:none}
+.lm-prev{margin-top:14px;border:1px solid var(--line2);border-radius:var(--r2);padding:10px 14px;background:var(--surface2);box-shadow:inset 3px 0 0 var(--green);font-size:12px;color:var(--t2)}
+.lm-prev:has(.lm-prev-erro){box-shadow:inset 3px 0 0 var(--amber)}
+.lm-prev:has(.lm-prev-vazio){box-shadow:inset 3px 0 0 var(--line2)}
+.lm-linha{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:3px 0}
+.lm-linha > span:first-child{color:var(--t3);font-weight:600}
+.lm-linha b{color:var(--t1);font-family:'JetBrains Mono',monospace}
+.lm-linha em{font-style:normal;color:var(--green);font-weight:700;margin-left:4px}
+.lm-prev-vazio{color:var(--t3)}
+.lm-prev-erro{color:var(--amber)}
+.lm-hist{margin-top:14px}
+.lm-hist-tit{font-size:9.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.lm-hist-l{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline;font-size:11.5px;color:var(--t2);padding:6px 0;border-top:1px solid var(--line)}
+.lm-hist-l b{color:var(--t1)}
+.lm-hist-l .sobe{color:var(--green);font-weight:700}
+.lm-hist-l .desce{color:var(--red);font-weight:700}
+.lm-hist-l small{grid-column:2/-1;color:var(--t3);font-size:10.5px}
+.lm-hist-mais{font-size:10.5px;color:var(--t3);padding-top:4px}
+.g-dest-lim-bt{margin-left:4px;vertical-align:1px}
+@media(max-width:768px){
+  .lm-atual{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 12px}
+  .lm-atual-l b{font-size:13px}
+  .cc-btn-lim{padding:6px 10px}
+}
 </style>
 </head>
 <body>
@@ -2838,9 +2883,10 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
             <div class="card-title" id="cc-det-nome">—</div>
             <div class="card-sub" id="cc-det-info">—</div>
           </div>
+          <button type="button" class="btn btn-ghost btn-sm cc-btn-lim" id="cc-btn-lim" onclick="abrirAumentoLimite(_ccSel)" title="O banco aumentou o limite? Registre aqui">⬆ Aumentar limite</button>
         </div>
         <div class="kpi-grid cols2" style="margin-bottom:16px">
-          <div class="kpi b"><div class="kpi-label">Limite Total</div><div class="kpi-val b" id="cc-d-lim">R$ 0</div></div>
+          <div class="kpi b"><div class="kpi-label">Limite Total</div><div class="kpi-val b" id="cc-d-lim">R$ 0</div><div class="kpi-sub" id="cc-d-lim-sub"></div></div>
           <div class="kpi g"><div class="kpi-label">Disponível</div><div class="kpi-val g" id="cc-d-disp">R$ 0</div></div>
           <div class="kpi p"><div class="kpi-label" id="cc-d-fat-lbl">Fatura</div><div class="kpi-val p" id="cc-d-fat">R$ 0</div></div>
           <div class="kpi r"><div class="kpi-label">Vence em</div><div class="kpi-val r" id="cc-d-venc">—</div></div>
@@ -2849,6 +2895,8 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
           <span>Uso do limite</span><span id="cc-d-pct-lbl">0%</span>
         </div>
         <div class="prog-track lg"><div class="prog-fill" id="cc-d-bar" style="width:0%"></div></div>
+        <div class="cc-lim-alerta" id="cc-lim-alerta" role="status" style="display:none"></div>
+        <div class="cc-fat-aviso cc-lim-aviso" id="cc-lim-aviso" role="status" style="display:none"></div>
         <div class="div"></div>
         <div class="card-title" id="cc-cat-titulo" style="margin-bottom:12px">Gastos por Categoria</div>
         <div class="chart-box" style="height:160px"><canvas id="ch-cc-cat"></canvas></div>
@@ -4058,7 +4106,9 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
         </div>
       </div>
       <div class="form-grid cols2" style="margin-bottom:12px">
-        <div class="fg"><label>Limite Total (R$) *</label><input type="number" id="cc-lim" step="0.01" min="0" placeholder="0,00"></div>
+        <div class="fg"><label>Limite Total (R$) *</label><input type="number" id="cc-lim" step="0.01" min="0" placeholder="0,00">
+          <div class="cc-lim-dica" id="cc-lim-dica" style="display:none">O banco aumentou o limite? <a href="#" onclick="event.preventDefault();irAumentoDoEditar()">⬆ Aumentar limite</a> guarda a data e o histórico.</div>
+        </div>
         <div class="fg"><label>Dia de Vencimento da Fatura</label><input type="number" id="cc-venc" min="1" max="31" placeholder="Ex: 10"></div>
       </div>
       <div class="form-grid cols2">
@@ -4263,6 +4313,32 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <button class="btn btn-red btn-out g-excluir" id="g-excluir" style="display:none" onclick="excluirGastoDoModal()">✕ Excluir compra</button>
       <button class="btn btn-ghost btn-cancel" onclick="closeM('m-gasto')">Cancelar</button>
       <button class="btn btn-green" id="btn-salvar-gasto" onclick="saveGasto()">Registrar Gasto</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: aumentar o limite do cartão -->
+<div class="overlay" id="m-lim" style="display:none" onclick="cmoOut(event,'m-lim')">
+  <div class="modal" style="max-width:520px" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <div><h2>⬆ Aumentar limite</h2><div class="card-sub" id="lm-sub">—</div></div>
+      <button class="btn btn-ghost btn-xs" onclick="closeM('m-lim')" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-bd">
+      <div id="lm-err" class="form-err" style="display:none"></div>
+      <div class="lm-atual" id="lm-atual"></div>
+      <div class="form-grid cols2" style="margin:14px 0 8px">
+        <div class="fg"><label for="lm-novo">Novo limite (R$) *</label><input type="number" id="lm-novo" step="0.01" min="0" placeholder="0,00" oninput="updLimPreview()"></div>
+        <div class="fg"><label for="lm-data">Data do aumento</label><input type="date" id="lm-data" onchange="updLimPreview()"></div>
+      </div>
+      <div class="lm-atalhos" id="lm-atalhos" aria-label="Atalhos de aumento"></div>
+      <div class="fg" style="margin-top:12px"><label for="lm-obs">Observação</label><input type="text" id="lm-obs" maxlength="120" placeholder="Ex.: aumento oferecido pelo app do banco"></div>
+      <div class="lm-prev" id="lm-prev" aria-live="polite"></div>
+      <div class="lm-hist" id="lm-hist"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-lim')">Cancelar</button>
+      <button class="btn btn-green" id="lm-salvar" onclick="salvarAumentoLimite()">⬆ Aumentar limite</button>
     </div>
   </div>
 </div>
@@ -5395,7 +5471,7 @@ function novoLancFab(btn, ev){
 // Botão 🧮 ao lado dos campos de valor em R$: faz a conta (soma de notas, divisão
 // da conta do restaurante, desconto em %) e joga o resultado no campo.
 // Também abre digitando + × ÷ direto no campo, já com o valor que estava nele.
-const CAMPOS_CALC = ['l-valor', 'cp-val', 'pg-valor', 'g-val', 'pf-val', 'bm-val'];
+const CAMPOS_CALC = ['l-valor', 'cp-val', 'pg-valor', 'g-val', 'pf-val', 'bm-val', 'lm-novo'];
 const _calc = { alvo:null, expr:'', fita:'', resultado:false };
 const OPS_CALC = '+−×÷';
 
@@ -11563,7 +11639,7 @@ function updCpAvisoCartao(){
   const fi = infoFatura(inf.cc, inf.mes, inf.ano);
   el.innerHTML = `Cobrança em ${fmtBR(venc)} → fatura de <b style="color:var(--purple)">${MESES[inf.mes]}/${inf.ano}</b>`
     + ` (${fi.paga ? '✓ já paga' : fi.fechada ? '🔒 já fechada' : 'aberta' + (fi.ate ? ', fecha ' + fmtBR(fi.ate) : '')} · vence ${fmtBR(inf.vencFat)}) · limite livre <b style="color:${estoura ? 'var(--red)' : 'var(--t1)'}">${fmtR(inf.livre)}</b>`
-    + (estoura ? ` <span style="color:var(--red)">— a cobrança passa do limite livre</span>` : '');
+    + (estoura ? ` <span style="color:var(--red)">— a cobrança passa do limite livre</span> <button type="button" class="btn btn-ghost btn-xs" onclick="abrirAumentoLimite('${inf.cc.id}',${Math.ceil(((+inf.cc.lim || 0) + primeira - inf.livre) / 100) * 100})">⬆ Aumentar limite</button>` : '');
 }
 
 // Compatibilidade com chamadas antigas
@@ -13423,7 +13499,7 @@ function destinoCompra(c, data, parc, escolhida, ignorarId){
   const anterior = infoFatura(c, auto.mes - 1, auto.ano);    // a que fechou antes da automática
   const outros = ignorarId ? { ...c, gastos:(c.gastos || []).filter(g => g.id !== ignorarId) } : c;
   const livre = +((+c.lim || 0) - limiteUsado(outros)).toFixed(2);
-  return { inf, ult, n, auto:infoFatura(c, auto.mes, auto.ano), manual, anterior, livre };
+  return { inf, ult, n, auto:infoFatura(c, auto.mes, auto.ano), manual, anterior, livre, lim:+c.lim || 0, ccId:c.id };
 }
 // Faturas que a compra pode receber: a automática, a anterior e as duas seguintes
 function opcoesFaturaCompra(c, data){
@@ -13535,6 +13611,122 @@ function proxVencFatura(c){
   return dataVencFatura(c, hoje.getMonth(), hoje.getFullYear());
 }
 
+// ── Aumentar o limite do cartão ──
+// O banco aumentou o limite? Registra o novo valor com a data e uma observação.
+//   c.limHist = [{ id, data, de, para, obs, origem:'aumento'|'edicao', em }] — o mais novo por último
+// Limite disponível, % de uso, destino da compra e relatórios passam a usar o novo limite na hora.
+let _lmCc=null;          // cartão do modal aberto
+let _ccUltimoLim=null;   // { ccId, histId, de, para } — aviso com desfazer no detalhe do cartão
+const LM_ATALHOS=[['+R$ 500',500],['+R$ 1.000',1000],['+R$ 2.000',2000],['+R$ 5.000',5000],['+10%','10%'],['+25%','25%'],['+50%','50%']];
+const pctLim=v=>(Math.round((v||0)*10)/10).toLocaleString('pt-BR')+'%';
+function abrirAumentoLimite(ccId, sugerido){
+  const c=(gs().ccs||[]).find(x=>x.id===ccId);
+  if(!c) return;
+  _lmCc=c.id;
+  const $=x=>document.getElementById(x);
+  const lim=+c.lim||0, usado=limiteUsado(c), disp=lim-usado, pctU=lim>0?Math.min(100,usado/lim*100):0;
+  set('lm-sub',`${c.nome}${c.band?' · '+c.band:''}`);
+  $('lm-atual').innerHTML=`<div class="lm-atual-l"><span>Limite atual</span> <b>${fmtR(lim)}</b></div>
+    <div class="lm-atual-l"><span>Em uso</span> <b>${fmtR(usado)}</b></div>
+    <div class="lm-atual-l"><span>Disponível</span> <b class="${disp<0?'neg':'pos'}">${fmtR(disp)}</b></div>
+    <div class="lm-barra" role="img" aria-label="${pctLim(pctU)} do limite em uso"><i style="width:${pctU}%;background:${pctU>80?'var(--red)':pctU>60?'var(--amber)':'var(--green)'}"></i></div>
+    <div class="lm-pct">${pctLim(pctU)} do limite em uso</div>`;
+  $('lm-novo').value=sugerido>lim?sugerido:'';
+  $('lm-data').value=today(); $('lm-data').max=today();
+  $('lm-obs').value='';
+  $('lm-atalhos').innerHTML=LM_ATALHOS.map(([r,v])=>`<button type="button" onclick="lmAtalho('${v}')">${r}</button>`).join('');
+  $('lm-err').style.display='none';
+  renderHistLimite(c);
+  openM('m-lim');
+  updLimPreview();
+}
+function lmAtalho(v){
+  const c=(gs().ccs||[]).find(x=>x.id===_lmCc); if(!c) return;
+  const lim=+c.lim||0, s=String(v);
+  const novo=s.endsWith('%')?lim*(1+parseFloat(s)/100):lim+parseFloat(s);
+  document.getElementById('lm-novo').value=String(Math.round(novo*100)/100);
+  updLimPreview();
+}
+function erroLimite(c, novo, data){
+  const lim=+c.lim||0;
+  if(!(novo>0)) return 'Informe o novo limite.';
+  if(novo<=lim) return `O novo limite precisa ser maior que o atual (${fmtR(lim)}). Para diminuir, use ✎ Editar cartão.`;
+  if(novo>99999999) return 'Informe um limite menor.';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(data||'')) return 'Informe a data do aumento.';
+  if(data>today()) return 'A data do aumento não pode ser depois de hoje.';
+  return '';
+}
+// Prévia: o limite, o disponível e o uso, antes e depois
+function updLimPreview(){
+  const $=x=>document.getElementById(x);
+  const c=(gs().ccs||[]).find(x=>x.id===_lmCc); if(!c) return;
+  const novo=+(parseFloat($('lm-novo').value)||0).toFixed(2), data=$('lm-data').value;
+  const prev=$('lm-prev'), btn=$('lm-salvar');
+  const lim=+c.lim||0, usado=limiteUsado(c);
+  btn.textContent='⬆ Aumentar limite';
+  if(!novo){ prev.innerHTML='<div class="lm-prev-vazio">Digite o novo limite ou escolha um atalho acima.</div>'; return; }
+  const erro=erroLimite(c,novo,data);
+  if(erro){ prev.innerHTML=`<div class="lm-prev-erro">⚠️ ${erro}</div>`; return; }
+  $('lm-err').style.display='none';
+  const dif=+(novo-lim).toFixed(2);
+  prev.innerHTML=`<div class="lm-linha"><span>Limite</span> <span>${fmtR(lim)} → <b>${fmtR(novo)}</b> <em>+${fmtR(dif)}${lim>0?` · +${pctLim(dif/lim*100)}`:''}</em></span></div>
+    <div class="lm-linha"><span>Disponível</span> <span>${fmtR(lim-usado)} → <b>${fmtR(novo-usado)}</b></span></div>
+    <div class="lm-linha"><span>Uso do limite</span> <span>${pctLim(lim>0?usado/lim*100:0)} → <b>${pctLim(usado/novo*100)}</b></span></div>`;
+  btn.textContent=`⬆ Aumentar para ${fmtR(novo)}`;
+}
+// Histórico do limite (o mais novo primeiro)
+function renderHistLimite(c){
+  const el=document.getElementById('lm-hist'); if(!el) return;
+  const hs=[...(c.limHist||[])].reverse();
+  if(!hs.length){ el.innerHTML=''; return; }
+  el.innerHTML=`<div class="lm-hist-tit">Histórico do limite</div>`+hs.slice(0,5).map(h=>{ const sobe=h.para>=h.de;
+    return `<div class="lm-hist-l"><span class="mono">${fmtDataBR(h.data)}</span> <span>${fmtR(h.de)} → <b>${fmtR(h.para)}</b></span> <span class="${sobe?'sobe':'desce'}">${sobe?'+':'−'}${fmtR(Math.abs(h.para-h.de))}</span>${h.obs||h.origem==='edicao'?` <small>${h.obs?escHtml(h.obs):'pela edição do cartão'}</small>`:''}</div>`; }).join('')
+    +(hs.length>5?`<div class="lm-hist-mais">e mais ${hs.length-5} alteração(ões) antes</div>`:'');
+}
+function salvarAumentoLimite(){
+  const $=x=>document.getElementById(x);
+  const d=gs(), c=(d.ccs||[]).find(x=>x.id===_lmCc); if(!c) return;
+  const novo=+(parseFloat($('lm-novo').value)||0).toFixed(2), data=$('lm-data').value||today(), obs=($('lm-obs').value||'').trim().slice(0,120);
+  const erro=erroLimite(c,novo,data);
+  if(erro){ const e=$('lm-err'); e.textContent='⚠️ '+erro; e.style.display='block'; return; }
+  const de=+c.lim||0, h={ id:uid(), data, de, para:novo, obs, origem:'aumento', em:new Date().toISOString() };
+  c.limHist=[...(c.limHist||[]), h];
+  c.lim=novo; c.editadoEm=h.em;
+  _ccUltimoLim={ ccId:c.id, histId:h.id, de, para:novo };
+  if(_page==='cartoes') _ccSel=c.id;
+  ss(d); closeM('m-lim'); renderCartoes(); refreshAll();
+  // o limite novo já vale na compra ou na conta que estava sendo lançada
+  if($('m-gasto')?.style.display==='flex') updGastoPreview();
+  if($('m-conta')?.style.display==='flex') updCpPreview();
+}
+function desfazerAumentoLimite(){
+  const u=_ccUltimoLim; _ccUltimoLim=null;
+  if(!u) return;
+  const d=gs(), c=(d.ccs||[]).find(x=>x.id===u.ccId); if(!c) return;
+  c.limHist=(c.limHist||[]).filter(h=>h.id!==u.histId);
+  if(Math.abs((+c.lim||0)-u.para)<0.005) c.lim=u.de;
+  ss(d); renderCartoes(); refreshAll();
+}
+function fecharAvisoLim(){ _ccUltimoLim=null; const e=document.getElementById('cc-lim-aviso'); if(e) e.style.display='none'; }
+// No detalhe do cartão: o último aumento embaixo do limite, o alerta de limite quase no fim e o aviso com desfazer
+function renderLimiteDetalhe(c, usado, disp, pctU){
+  const $=x=>document.getElementById(x);
+  const ult=(c.limHist||[]).slice(-1)[0], sub=$('cc-d-lim-sub');
+  if(sub){ sub.className='kpi-sub'+(ult?(ult.para>=ult.de?' lim-sobe':' lim-desce'):'');
+    sub.textContent=ult?`${ult.para>=ult.de?'↑ +':'↓ −'}${fmtR(Math.abs(ult.para-ult.de))} em ${fmtDataBR(ult.data)}`:''; }
+  const al=$('cc-lim-alerta');
+  if(al){ const alto=pctU>=80;
+    al.style.display=alto?'flex':'none';
+    al.innerHTML=alto?`<span>⚠️ <b>${pctLim(pctU)}</b> do limite em uso${disp<=0?': não sobra limite livre':`: sobram ${fmtR(disp)}`}.</span>
+      <button type="button" class="btn btn-ghost btn-xs" onclick="abrirAumentoLimite('${c.id}')">⬆ Aumentar limite</button>`:''; }
+  const av=$('cc-lim-aviso');
+  if(av){ const u=_ccUltimoLim&&_ccUltimoLim.ccId===c.id?_ccUltimoLim:null;
+    av.style.display=u?'flex':'none';
+    av.innerHTML=u?`<span>✓ Limite aumentado de <b>${fmtR(u.de)}</b> para <b>${fmtR(u.para)}</b> (+${fmtR(u.para-u.de)}).</span>
+      <button type="button" class="btn btn-ghost btn-xs" onclick="desfazerAumentoLimite()">↩ Desfazer</button>
+      <button type="button" class="cc-fat-aviso-x" onclick="fecharAvisoLim()" aria-label="Fechar aviso">✕</button>`:''; }
+}
+
 // ── Cartão: criação / edição / exclusão ──
 function resetModalCC(){
   const $=x=>document.getElementById(x);
@@ -13545,6 +13737,7 @@ function resetModalCC(){
   if($('cc-band')) $('cc-band').selectedIndex=0;
   if($('cc-grad')) $('cc-grad').selectedIndex=0;
   const err=$('cc-err'); if(err) err.style.display='none';
+  const dica=$('cc-lim-dica'); if(dica) dica.style.display='none';
 }
 function editCC(id){
   const d=gs(); const c=d.ccs.find(x=>x.id===id);
@@ -13555,11 +13748,20 @@ function editCC(id){
   $('m-cc-titulo').textContent='Editar Cartão';
   $('btn-salvar-cc').textContent='Salvar Alterações';
   $('cc-nome').value=c.nome||'';
-  $('cc-band').value=c.band||'Visa';
+  const band=$('cc-band');   // bandeira fora da lista (ex.: "Master" de dados antigos) não se perde ao salvar
+  if(c.band&&![...band.options].some(o=>o.value===c.band)) band.add(new Option(c.band,c.band));
+  band.value=c.band||'Visa';
   $('cc-lim').value=c.lim||'';
   $('cc-venc').value=c.venc||'';
   $('cc-fech').value=c.fech||'';
   if(c.grad) $('cc-grad').value=c.grad;
+  const dica=$('cc-lim-dica'); if(dica) dica.style.display='block';
+}
+// Da edição do cartão para o aumento de limite (com data, observação e histórico)
+function irAumentoDoEditar(){
+  const id=document.getElementById('cc-edit-id')?.value;
+  if(!id) return;
+  closeM('m-cc'); abrirAumentoLimite(id);
 }
 function saveCC(){
   const $=x=>document.getElementById(x);
@@ -13581,7 +13783,10 @@ function saveCC(){
   const d=gs();
   if(editId){
     const c=d.ccs.find(x=>x.id===editId);
-    if(c) Object.assign(c,{nome,band,lim,venc,fech,grad,editadoEm:new Date().toISOString()});
+    if(c){ const limAntes=+c.lim||0;
+      Object.assign(c,{nome,band,lim,venc,fech,grad,editadoEm:new Date().toISOString()});
+      // mudar o limite pela edição também fica no histórico do limite
+      if(Math.abs(lim-limAntes)>=0.005) c.limHist=[...(c.limHist||[]),{ id:uid(), data:today(), de:limAntes, para:lim, obs:'', origem:'edicao', em:new Date().toISOString() }]; }
   } else {
     const novo={id:uid(),nome,band,lim,venc,fech,grad,gastos:[],faturas:[],ts:Date.now()};
     d.ccs.push(novo);
@@ -13676,6 +13881,7 @@ function renderCartoes(){
     const st=statusFatura(c,mes,anoCC);
     return `<div class="cc-visual${_ccSel===c.id?' selected':''}" style="background:${c.grad}" data-cc="${c.id}" onclick="selectCC('${c.id}')">
       <div class="cc-acts">
+        <button class="cc-act" title="Aumentar limite" aria-label="Aumentar o limite do ${escAttr(c.nome)}" onclick="event.stopPropagation();abrirAumentoLimite('${c.id}')">⬆</button>
         <button class="cc-act" title="Editar cartão" onclick="event.stopPropagation();editCC('${c.id}')">✎</button>
         <button class="cc-act" title="Excluir cartão" onclick="event.stopPropagation();delCC('${c.id}')">✕</button>
       </div>
@@ -13754,6 +13960,7 @@ function selectCC(id){
   set('cc-d-pct-lbl',pct(pctU));
   const bar=document.getElementById('cc-d-bar');
   if(bar){bar.style.width=pctU+'%';bar.style.background=pctU>80?'var(--red)':pctU>60?'var(--amber)':'var(--green)';}
+  renderLimiteDetalhe(c, usado, disp, pctU);
 
   // Gráfico categorias da fatura em análise
   const catMap={};
@@ -14322,7 +14529,8 @@ function htmlDestinoCompra(dst,val,extras,jaNaPaga,valLim){
   if(extras&&extras.length) notas.push(...extras);
   if(vals){
     const depois=+(livre-(valLim!=null?valLim:val)).toFixed(2);
-    notas.push(`<div class="g-dest-lim${depois<0?' estoura':''}">Limite livre depois desta compra: <b>${fmtR(depois)}</b>${depois<0?' — passa do limite do cartão':''}</div>`);
+    const sug=Math.ceil(((dst.lim||0)-depois)/100)*100;   // o limite (redondo) que cobre a compra
+    notas.push(`<div class="g-dest-lim${depois<0?' estoura':''}">Limite livre depois desta compra: <b>${fmtR(depois)}</b>${depois<0?` — passa do limite do cartão <button type="button" class="btn btn-ghost btn-xs g-dest-lim-bt" onclick="abrirAumentoLimite('${dst.ccId}',${sug})">⬆ Aumentar limite</button>`:''}</div>`);
   }
   return `<div class="g-dest st-${est[0]}">
       <div class="g-dest-top"><span class="g-dest-ic" aria-hidden="true">💳</span>

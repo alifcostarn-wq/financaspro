@@ -126,7 +126,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
     return o;
   });
 
-  eq('botão nos 6 campos de valor', r.instalado, 'true,true,true,true,true,true');
+  eq('botão nos 7 campos de valor (com o novo limite do cartão)', r.instalado, 'true,true,true,true,true,true,true');
   eq('abre, marca o botão e recebe o foco', r.abriu, 'true|true|true');
   eq('começa vazia, sem usar', r.vazio, '0|Digite a conta|true');
   eq('soma com vírgula', r.soma, '120+35,5|= R$ 155,50|false');

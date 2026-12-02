@@ -39,7 +39,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   // ── todo "Cancelar" e "Voltar" das janelas usa o estilo novo ──
   eq('todos os "Cancelar"/"Voltar" das janelas com o estilo de destaque', await p.evaluate(() => {
     const bs = [...document.querySelectorAll('.overlay button')].filter(x => /^(Cancelar|Voltar)$/.test(x.textContent.trim()));
-    return bs.length + '|' + bs.every(x => x.classList.contains('btn-cancel')); }), '24|true');
+    return bs.length + '|' + bs.every(x => x.classList.contains('btn-cancel')); }), '25|true');
 
   // ── Excluir conta (parcelada): opção menor com contorno, a maior em vermelho cheio, Cancelar visível ──
   await p.evaluate(() => { irPagina('contas'); delConta('gel1'); });
