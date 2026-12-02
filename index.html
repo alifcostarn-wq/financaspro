@@ -945,7 +945,7 @@ button.ia-l:focus-visible{box-shadow:inset 3px 0 0 var(--blue)}
 .ad-mov-x{border:none;background:none;color:var(--t3);cursor:pointer;font-size:12px;padding:4px 6px;border-radius:6px}
 .ad-mov-x:hover,.ad-mov-x:focus-visible{color:var(--red);background:var(--red-dim)}
 .ad-ft{flex-wrap:wrap}
-.ad-ft .ad-excluir{margin-right:auto;color:var(--red)}
+.ad-ft .ad-excluir{margin-right:auto}
 /* cadastro */
 .af-equiv{font-size:11px;color:var(--t3);margin:0 0 12px;min-height:15px}
 .af-equiv b{color:var(--t1)}
@@ -1279,7 +1279,7 @@ td.cc-trava{width:44px;text-align:center;color:var(--t3)}
 .cc-fat-aviso-x{margin-left:auto;border:none;background:transparent;color:var(--t3);cursor:pointer;font-size:12px}
 .g-edit-ctx{font-size:11px;color:var(--t3);margin-top:3px}
 .g-dest-nota.muda{color:var(--blue)}
-.g-excluir{margin-right:auto;color:var(--red) !important}
+.g-excluir{margin-right:auto}
 .g-data-fat{font-size:10.5px;color:var(--purple);margin-top:5px;min-height:14px}
 .g-dest{border:1px solid var(--line2);border-radius:var(--r2);padding:12px 14px;background:var(--surface2);box-shadow:inset 3px 0 0 var(--purple);font-size:12px;color:var(--t2);line-height:1.55}
 .g-dest.st-fechada{box-shadow:inset 3px 0 0 var(--blue)}
@@ -1624,6 +1624,23 @@ td.cc-trava{width:44px;text-align:center;color:var(--t3)}
   .fatdet-nums{gap:12px 18px}
   .fatdet-venc{flex:1 1 100%}
 }
+
+/* ── Botões de excluir e cancelar em destaque ── */
+/* Excluir na confirmação (o que a janela pergunta): vermelho cheio, texto branco.
+   Um vermelho um pouco mais fechado que o --red, para o texto branco ter contraste (≈ 5:1) nos dois temas */
+.modal .btn-red:not(.btn-xs):not(.btn-out){background:#d42a48;color:#fff;border:1px solid #d42a48;font-weight:700;box-shadow:0 2px 12px rgba(212,42,72,.35)}
+.modal .btn-red:not(.btn-xs):not(.btn-out):hover{background:#bb1f3d;border-color:#bb1f3d;color:#fff;box-shadow:0 4px 18px rgba(212,42,72,.5)}
+.modal .btn-red [style*="opacity"]{opacity:.95 !important}   /* a linha de explicação dos botões de opção, legível */
+/* Excluir como ação secundária (rodapé de edição e detalhe, ou a opção menor): contorno vermelho forte */
+.btn-red.btn-out{background:var(--red-dim);color:var(--red);border:2px solid var(--red);font-weight:700}
+.btn-red.btn-out:hover{background:#d42a48;border-color:#d42a48;color:#fff}
+body.theme-light .btn-red.btn-out{color:#b81f3c;border-color:#c8243f}   /* no tema claro, vermelho mais escuro para o texto ter contraste */
+body.theme-light .btn-red.btn-out:hover{color:#fff;background:#d42a48;border-color:#d42a48}
+/* Cancelar / Voltar: neutro, mas bem visível */
+.btn-cancel{background:var(--surface3);color:var(--t1);border:2px solid var(--t3);border-color:color-mix(in srgb,var(--t3),var(--t2));font-weight:700}
+.btn-cancel:hover{background:var(--surface4);color:var(--t1);border-color:var(--t2)}
+.modal .btn-red:focus-visible,.btn-red.btn-out:focus-visible,.btn-cancel:focus-visible{outline:2px solid var(--t1);outline-offset:2px}
+.btn-red:disabled,.btn-red:disabled:hover{opacity:.45;cursor:not-allowed;filter:none;box-shadow:none;background:var(--red-dim);color:var(--red)}
 </style>
 </head>
 <body>
@@ -3318,7 +3335,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-kanban')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-kanban')">Cancelar</button>
       <button class="btn btn-green" onclick="saveKbCard()">Salvar</button>
     </div>
   </div>
@@ -3453,7 +3470,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-lanc')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-lanc')">Cancelar</button>
       <button class="btn btn-green" id="btn-salvar-lanc" onclick="saveLanc()">Salvar Lançamento</button>
     </div>
   </div>
@@ -3544,7 +3561,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-transf-lanc')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-transf-lanc')">Cancelar</button>
       <button class="btn" style="background:var(--cyan);color:#000;font-weight:700" onclick="saveTransfLanc()">
         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8L22 12L18 16"/><path d="M2 12H22"/><path d="M6 16L2 12L6 8"/></svg>
         Confirmar Transferência
@@ -3582,7 +3599,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
           </div>
         </button>
         <div style="height:1px;background:var(--line)"></div>
-        <button class="btn btn-red" style="justify-content:flex-start;gap:12px;padding:12px 16px;width:100%" onclick="confirmarExclusao()">
+        <button class="btn btn-red btn-out" style="justify-content:flex-start;gap:12px;padding:12px 16px;width:100%" onclick="confirmarExclusao()">
           <span style="font-size:18px">🗑️</span>
           <div style="text-align:left">
             <div style="font-size:13px;font-weight:600">Excluir</div>
@@ -3599,7 +3616,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
           <div style="font-size:12px;color:var(--t2)">Esta ação não pode ser desfeita.<br>O lançamento será removido permanentemente.</div>
         </div>
         <div style="display:flex;gap:8px">
-          <button class="btn btn-ghost" style="flex:1" onclick="cancelarExclusao()">Voltar</button>
+          <button class="btn btn-ghost btn-cancel" style="flex:1;justify-content:center" onclick="cancelarExclusao()">Voltar</button>
           <button class="btn btn-red" style="flex:1;justify-content:center" onclick="executarExclusao()">Sim, excluir</button>
         </div>
       </div>
@@ -3665,7 +3682,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-orc')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-orc')">Cancelar</button>
       <button class="btn btn-blue" onclick="saveOrc()">Salvar Meta</button>
     </div>
   </div>
@@ -3694,7 +3711,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="cancelarDelOrc()" style="flex:1;justify-content:center">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="cancelarDelOrc()" style="flex:1;justify-content:center">Cancelar</button>
       <button class="btn btn-red" onclick="confirmarDelOrc()" style="flex:1;justify-content:center">Sim, excluir</button>
     </div>
   </div>
@@ -3843,7 +3860,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-conta')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-conta')">Cancelar</button>
       <button class="btn btn-green" id="btn-salvar-conta" onclick="saveConta()">Salvar</button>
     </div>
   </div>
@@ -3883,7 +3900,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-pagar')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-pagar')">Cancelar</button>
       <button class="btn btn-green" onclick="confirmarPagamento()">✓ Confirmar Pagamento</button>
     </div>
   </div>
@@ -3909,7 +3926,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div style="display:flex;flex-direction:column;gap:8px" id="del-conta-opcoes"></div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-del-conta')" style="flex:1;justify-content:center">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-del-conta')" style="flex:1;justify-content:center">Cancelar</button>
     </div>
   </div>
 </div>
@@ -3933,7 +3950,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div style="display:flex;flex-direction:column;gap:8px" id="xp-opcoes"></div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-del-parc')" style="flex:1;justify-content:center">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-del-parc')" style="flex:1;justify-content:center">Cancelar</button>
     </div>
   </div>
 </div>
@@ -3984,7 +4001,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-div')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-div')">Cancelar</button>
       <button class="btn btn-green" onclick="saveDiv()">Salvar</button>
     </div>
   </div>
@@ -4021,7 +4038,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div id="pgd-preview" class="cp-preview"></div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-pg-div')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-pg-div')">Cancelar</button>
       <button class="btn btn-green" onclick="savePgDiv()">Confirmar</button>
     </div>
   </div>
@@ -4063,7 +4080,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-cc')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-cc')">Cancelar</button>
       <button class="btn btn-green" id="btn-salvar-cc" onclick="saveCC()">Salvar Cartão</button>
     </div>
   </div>
@@ -4095,7 +4112,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
     </div>
     <div class="modal-bd" id="ad-corpo"></div>
     <div class="modal-ft ad-ft">
-      <button class="btn btn-ghost ad-excluir" onclick="excluirAtivo()">Excluir</button>
+      <button class="btn btn-red btn-out ad-excluir" onclick="excluirAtivo()">Excluir</button>
       <button class="btn btn-ghost" onclick="editarAtivoAtual(this)">Editar</button>
       <button class="btn btn-ghost" onclick="abrirInvSaldo(null, this)">Atualizar saldo</button>
       <button class="btn btn-ghost" onclick="resgatarAtivo(null, this)">↙ Resgatar</button>
@@ -4158,7 +4175,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </details>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-ativo-form')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-ativo-form')">Cancelar</button>
       <button class="btn btn-green" id="af-salvar" onclick="salvarAtivo()">Salvar aplicação</button>
     </div>
   </div>
@@ -4181,7 +4198,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div class="af-equiv" id="is-dica"></div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-inv-saldo')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-inv-saldo')">Cancelar</button>
       <button class="btn btn-green" onclick="salvarInvSaldo()">Salvar saldo</button>
     </div>
   </div>
@@ -4206,7 +4223,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
         <button type="button" class="inv-link" onclick="restaurarInvTaxas()">Usar os valores de 28/10/2026</button></p>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-inv-taxas')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-inv-taxas')">Cancelar</button>
       <button class="btn btn-green" onclick="salvarInvTaxas()">Salvar taxas</button>
     </div>
   </div>
@@ -4243,8 +4260,8 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div id="g-preview" style="margin-top:12px" aria-live="polite"></div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost g-excluir" id="g-excluir" style="display:none" onclick="excluirGastoDoModal()">✕ Excluir compra</button>
-      <button class="btn btn-ghost" onclick="closeM('m-gasto')">Cancelar</button>
+      <button class="btn btn-red btn-out g-excluir" id="g-excluir" style="display:none" onclick="excluirGastoDoModal()">✕ Excluir compra</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-gasto')">Cancelar</button>
       <button class="btn btn-green" id="btn-salvar-gasto" onclick="saveGasto()">Registrar Gasto</button>
     </div>
   </div>
@@ -4266,7 +4283,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
     </div>
     <div class="modal-ft">
       <button class="btn btn-ghost" id="ff-auto" style="display:none;margin-right:auto" onclick="reabrirFatura()">↺ Voltar ao automático</button>
-      <button class="btn btn-ghost" onclick="closeM('m-fech-fat')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-fech-fat')">Cancelar</button>
       <button class="btn btn-green" id="ff-salvar" onclick="salvarFechamento()">🔒 Fechar fatura</button>
     </div>
   </div>
@@ -4313,7 +4330,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div style="font-size:10px;color:var(--t3)">O lançamento entra no DRE, nos relatórios e — se você escolher uma conta — no extrato bancário.</div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-pag-fat')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-pag-fat')">Cancelar</button>
       <button class="btn btn-green" onclick="savePagFat()">Confirmar Pagamento</button>
     </div>
   </div>
@@ -4340,7 +4357,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-plano-del')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-plano-del')">Cancelar</button>
       <button class="btn btn-red" id="pd-btn" onclick="planoConfirmarExclusao()">Excluir</button>
     </div>
   </div>
@@ -4416,7 +4433,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-banco')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-banco')">Cancelar</button>
       <button class="btn btn-green" id="btn-salvar-banco" onclick="saveBanco()">Salvar Conta</button>
     </div>
   </div>
@@ -4448,7 +4465,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-bk-mov')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-bk-mov')">Cancelar</button>
       <button class="btn btn-green" id="btn-salvar-mov" onclick="saveMov()">Salvar</button>
     </div>
   </div>
@@ -4472,7 +4489,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-transf')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-transf')">Cancelar</button>
       <button class="btn btn-blue" onclick="saveTransf()">Transferir</button>
     </div>
   </div>
@@ -4518,7 +4535,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div id="user-err" style="display:none" class="alert alert-r"></div>
     </div>
     <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-novo-user')">Cancelar</button>
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-novo-user')">Cancelar</button>
       <button class="btn btn-green" onclick="saveUser()">Salvar Usuário</button>
     </div>
   </div>
@@ -11921,7 +11938,7 @@ function delConta(id){
     aviso.innerHTML = `Esta conta faz parte de uma <strong style="color:var(--cyan)">recorrência ${(PERIODICIDADES[c.rec]||{}).label || ''}</strong>`
       + ` com ${serie.length} ocorrência(s) geradas${futuras ? `, sendo ${futuras} futura(s) em aberto` : ''}.`;
     opts.innerHTML =
-      botao('btn-ghost', 'Excluir somente esta conta', 'As outras ocorrências continuam', `execDelConta('uma')`) +
+      botao('btn-red btn-out', 'Excluir somente esta conta', 'As outras ocorrências continuam', `execDelConta('uma')`) +
       botao('btn-red',   'Encerrar a recorrência',     'Remove as futuras em aberto e para de gerar novas', `execDelConta('serie')`);
   } else if(c.grupoId && c.totalParcelas > 1){
     const grupo = d.contas.filter(x => x.grupoId === c.grupoId);
@@ -11929,7 +11946,7 @@ function delConta(id){
     aviso.innerHTML = `Esta é a parcela <strong>${c.parcela} de ${c.totalParcelas}</strong> de um parcelamento com ${grupo.length} parcela(s) cadastrada(s)`
       + (pagas ? `, sendo <strong>${pagas} já paga(s)</strong>. As pagas ficam: não são excluídas.` : '.');
     opts.innerHTML =
-      botao('btn-ghost', 'Excluir somente esta parcela', 'As demais parcelas continuam', `execDelConta('uma')`) +
+      botao('btn-red btn-out', 'Excluir somente esta parcela', 'As demais parcelas continuam', `execDelConta('uma')`) +
       botao('btn-red',   pagas ? `Excluir as ${abertas} parcela(s) em aberto` : 'Excluir todo o parcelamento',
         pagas ? `Remove só as em aberto; as ${pagas} paga(s) continuam` : 'Remove todas as parcelas do grupo', `execDelConta('grupo')`);
   } else {
@@ -12736,11 +12753,11 @@ function acoesDetalhePagar(x){
   const sai = fn => `closeM('m-cp-det');${fn}`;   // ações que levam para outra aba fecham o detalhe
   if(x.tipo === 'fatura') return b('💳 Ver fatura no cartão', sai(`abrirFatura('${x.cc.id}',${x.mes},${x.ano})`), '', true)
     + (x.aberto ? b('✓ Pagar fatura', `pagarFatura('${x.cc.id}',${x.mes},${x.ano})`, 'btn-green') : x.fatId ? b('↩ Desfazer pagamento', `desfazerPagFat('${x.cc.id}','${x.fatId}')`) : '');
-  if(x.dv) return (x.pc ? b('✕ Excluir parcela', `abrirExcluirParcela('${x.dv.id}','${x.pc.id}')`, 'btn-red', true) : '')
+  if(x.dv) return (x.pc ? b('✕ Excluir parcela', `abrirExcluirParcela('${x.dv.id}','${x.pc.id}')`, 'btn-red btn-out', true) : '')
     + b('📉 Ver dívida', sai(`abrirDivida('${x.dv.id}')`), '', !x.pc)
     + (x.tipo === 'divida-est' ? '' : x.aberto ? b('✓ Pagar parcela', `pagarParcela('${x.dv.id}','${x.pc.id}')`, 'btn-green') : b('↩ Desfazer pagamento', `desfazerPgDiv('${x.dv.id}','${x.pc.id}')`));
   const c = x.conta;
-  return b('✕ Excluir', `delConta('${c.id}')`, 'btn-red', true) + b('✎ Editar', `editConta('${c.id}')`)
+  return b('✕ Excluir', `delConta('${c.id}')`, 'btn-red btn-out', true) + b('✎ Editar', `editConta('${c.id}')`)
     + (x.tipo === 'conta-cartao' ? b('💳 Ver fatura do cartão', sai(`abrirFaturaDaConta('${c.id}')`))
       : x.aberto ? b('✓ Pagar', `pagarConta('${c.id}')`, 'btn-green') : b('↩ Desfazer pagamento', `cpdDesfazerConta('${c.id}')`));
 }
@@ -13262,7 +13279,7 @@ function abrirExcluirParcela(divId, parcId){
   const parte = abertas.length ? (pc.valor || 0) / abertas.length : 0;
   document.getElementById('xp-opcoes').innerHTML =
     botao('btn-red', 'Excluir e diminuir a dívida', `O total passa de ${fmtR(totNovo + (pc.valor || 0))} para ${fmtR(totNovo)}; as outras parcelas não mudam.`, `excluirParcelaDiv('reduzir')`) +
-    botao('btn-ghost', 'Excluir e dividir o valor nas que ficam', abertas.length
+    botao('btn-red btn-out', 'Excluir e dividir o valor nas que ficam', abertas.length
       ? `Cerca de +${fmtR(parte)} em cada uma das ${abertas.length} parcela${abertas.length > 1 ? 's' : ''} em aberto; o total continua ${fmtR(totNovo + (pc.valor || 0))}.`
       : 'Não há outra parcela em aberto para receber o valor.', `excluirParcelaDiv('redistribuir')`, !abertas.length);
   openM('m-del-parc');

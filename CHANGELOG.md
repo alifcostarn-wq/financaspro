@@ -4,6 +4,38 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-02] Botões de excluir e cancelar em destaque
+
+### Melhorado
+- **Excluir na confirmação em vermelho cheio.** Quando a janela pergunta se é para excluir, o botão de exclusão é vermelho cheio com texto branco e em negrito. Vale para:
+  - "Excluir conta";
+  - "Excluir as N parcelas em aberto" e "Encerrar a recorrência";
+  - "Excluir só esta parcela" e "Excluir e diminuir a dívida";
+  - "Sim, excluir" e o "Excluir" do plano de contas.
+- **Excluir como ação secundária com contorno vermelho forte.** Onde a exclusão fica ao lado de outras ações, o botão tem borda vermelha de 2px e texto vermelho em negrito; ao passar o mouse, fica vermelho cheio. Vale para:
+  - "✕ Excluir compra" na edição da compra;
+  - "Excluir" da aplicação;
+  - "✕ Excluir" no detalhe da conta a pagar;
+  - "Excluir" nas opções do lançamento;
+  - as opções menores de exclusão ("Excluir somente esta parcela/conta", "Excluir e dividir o valor").
+- **"Cancelar" e "Voltar" bem visíveis** (24 botões, em todas as janelas): texto claro em negrito, borda de 2px e fundo destacado do resto da janela.
+- **Contraste medido.** Título e explicação de cada botão ficam acima de 4,5:1, no tema escuro e no claro. O vermelho cheio é um pouco mais fechado para o texto branco ficar legível, e no tema claro o contorno usa um vermelho mais escuro.
+- **Mais detalhes:**
+  - opção desligada fica apagada e sem clique;
+  - o foco do teclado fica visível;
+  - o ✕ pequeno das listas continua discreto.
+
+### Testes
+- Novo `tests/test-botoes-destaque.js` (16 verificações), cobrindo:
+  - os 24 "Cancelar"/"Voltar";
+  - vermelho cheio e contorno em cada janela;
+  - contraste medido no tema escuro e no claro;
+  - o efeito ao passar o mouse e a opção desligada;
+  - o ✕ das listas sem mudança.
+- Suíte completa: 778/778.
+
+---
+
 ## [2026-12-02] Cartão: excluir só uma parcela na fatura em aberto + vencimento da fatura em destaque
 
 ### Implementado
