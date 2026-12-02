@@ -38,17 +38,17 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
     selectCC('cc1');
     o.semAlerta = !document.querySelector('#cc-ciclo .cc-ciclo-alerta');
     o.painel = [txt($('cc-ct-fechada').querySelector('.cc-ct-lbl')), txt($('cc-ct-fechada').querySelector('.cc-ct-tit')),
-      txt($('cc-ct-fechada').querySelector('.cc-ct-val')), txt($('cc-ct-fechada').querySelector('.cc-ct-sub'))].join(' / ');
-    o.painelAberta = [txt($('cc-ct-aberta').querySelector('.cc-ct-tit')), txt($('cc-ct-aberta').querySelector('.cc-ct-val')), txt($('cc-ct-aberta').querySelector('.cc-ct-sub'))].join(' / ');
+      txt($('cc-ct-fechada').querySelector('.cc-ct-val')), txt($('cc-ct-fechada').querySelector('.cc-ct-venc')), txt($('cc-ct-fechada').querySelector('.cc-ct-sub'))].join(' / ');
+    o.painelAberta = [txt($('cc-ct-aberta').querySelector('.cc-ct-tit')), txt($('cc-ct-aberta').querySelector('.cc-ct-val')), txt($('cc-ct-aberta').querySelector('.cc-ct-venc')), txt($('cc-ct-aberta').querySelector('.cc-ct-sub'))].join(' / ');
     o.painelMelhor = txt($('cc-ct-melhor'));
     o.botoesFechada = [...$('cc-ct-fechada').querySelectorAll('button')].map(b => b.textContent.trim()).join(',');
     selectCC('cc3');
-    o.painelSemDia = txt($('cc-ct-aberta').querySelector('.cc-ct-sub')) + ' / ' + txt($('cc-ct-melhor').querySelector('.cc-ct-sub')) + ' / ' + !!$('cc-ct-melhor').querySelector('button[onclick^="editCC"]');
+    o.painelSemDia = txt($('cc-ct-aberta').querySelector('.cc-ct-venc')) + ' / ' + txt($('cc-ct-aberta').querySelector('.cc-ct-sub')) + ' / ' + txt($('cc-ct-melhor').querySelector('.cc-ct-sub')) + ' / ' + !!$('cc-ct-melhor').querySelector('button[onclick^="editCC"]');
     selectCC('cc1');
     $('cc-mes').value = '9'; renderCartoes();
     o.visual = txt(document.querySelector('.cc-visual[data-cc="cc1"] .cc-fatura-label'));
     $('cc-mes').value = '10'; renderCartoes();
-    o.fatdet = txt($('cc-fatdet-sub')) + ' / ' + txt($('cc-fatdet-acts'));
+    o.fatdet = txt($('cc-fatdet-sub')) + ' / ' + [...$('cc-fatdet-venc').children].map(txt).join(' ') + ' / ' + txt($('cc-fatdet-acts'));
 
     // ── fechar a fatura aberta à mão ──
     $('cc-ct-aberta').querySelector('button[onclick^="abrirFechamento"]').click();
@@ -69,7 +69,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
     o.depois = [comp('cc1', 'g4'), getFaturaMes(cc('cc1'), 10, 2026), getFaturaMes(cc('cc1'), 11, 2026), statusFatura(cc('cc1'), 10, 2026)].join('|');
     const k1b = cicloCartao(cc('cc1'));
     o.cicloDepois = [k1b.anterior.rotulo, k1b.anterior.manual, k1b.aberta.rotulo, k1b.melhorDia].join('|');
-    o.painelDepois = txt($('cc-ct-fechada').querySelector('.cc-ct-lbl')) + ' / ' + txt($('cc-ct-fechada').querySelector('.cc-ct-sub')) + ' / ' + txt($('cc-ct-aberta').querySelector('.cc-ct-tit'));
+    o.painelDepois = txt($('cc-ct-fechada').querySelector('.cc-ct-lbl')) + ' / ' + txt($('cc-ct-fechada').querySelector('.cc-ct-venc')) + ' / ' + txt($('cc-ct-fechada').querySelector('.cc-ct-sub')) + ' / ' + txt($('cc-ct-aberta').querySelector('.cc-ct-tit'));
     o.reabrirNoPainel = !!$('cc-ct-fechada').querySelector('button[onclick^="reabrirFatura"]');
     o.alertaAtraso = txt($('cc-ciclo').querySelector('.cc-ciclo-alerta')) + '|' + !!$('cc-ciclo').querySelector('.cc-ciclo-alerta button[onclick="pagarFatura(\'cc1\',9,2026)"]');
     const linhaNov = [...document.querySelectorAll('#cc-fat-tbody tr')].find(tr => tr.cells[0].textContent.startsWith('Novembro'));
@@ -153,13 +153,13 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   eq('ciclo Inter (fecha no mês anterior)', r.ciclo2, 'Outubro/2026|Novembro/2026|2026-10-28|2026-10-29|Dezembro/2026|37');
   eq('ciclo sem dia de fechamento', r.ciclo3, 'Outubro/2026|sem|sem');
   eq('sem alerta quando a única vencida é a fechada', r.semAlerta, true);
-  eq('painel: fatura fechada', r.painel, '⚠ Fatura fechada · vencida / Outubro/2026 / R$ 300,00 / Fechou em 03/10/2026 · vence 10/10/2026 (venceu há 17 dias)');
-  eq('painel: fatura aberta', r.painelAberta, 'Novembro/2026 / R$ 490,00 até agora / Fecha em 03/11/2026 (em 7 dias) · vence 10/11/2026');
+  eq('painel: fatura fechada', r.painel, '⚠ Fatura fechada · vencida / Outubro/2026 / R$ 300,00 / 📅 Vencimento 10/10/2026 · ⚠ venceu há 17 dias / Fechou em 03/10/2026');
+  eq('painel: fatura aberta', r.painelAberta, 'Novembro/2026 / R$ 490,00 até agora / 📅 Vencimento 10/11/2026 · em 14 dias / Fecha em 03/11/2026 (em 7 dias)');
   eq('painel: melhor dia de compra', r.painelMelhor, '⭐ Melhor dia de compra 04/11/2026 · em 8 dias Compras a partir desse dia entram na fatura de Dezembro/2026, que vence 10/12/2026 — até 36 dias para pagar.');
   eq('painel: pagar e ver a fechada', r.botoesFechada, '✓ Pagar,👁 Ver compras');
-  eq('cartão sem dia de fechamento', r.painelSemDia, 'Sem dia de fechamento: feche à mão quando o banco avisar · vence 15/10/2026 / Cadastre o dia de fechamento do cartão para saber o melhor dia de compra. / true');
+  eq('cartão sem dia de fechamento', r.painelSemDia, '📅 Vencimento 15/10/2026 · ⚠ venceu há 12 dias / Sem dia de fechamento: feche à mão quando o banco avisar / Cadastre o dia de fechamento do cartão para saber o melhor dia de compra. / true');
   eq('cartão mostra a situação com ícone', r.visual, 'Out/26 · ⚠ Vencida');
-  eq('fatura detalhada: fechamento e botões', r.fatdet, 'Fecha em 03/11/2026 · Vence em 10/11/2026 · 3 item(ns) / + Adicionar compra🔒 Fechar fatura');
+  eq('fatura detalhada: fechamento e botões', r.fatdet, 'Fecha em 03/11/2026 · 3 item(ns) / 📅 Vencimento 10/11/2026 terça · em 14 dias / + Adicionar compra🔒 Fechar fatura');
   eq('modal: fechar até ontem', r.modal, 'true|🔒 Fechar fatura|2026-10-26|Nubank · fatura de Novembro/2026 · vence 10/11/2026');
   eq('atalhos de data', r.atalhos, 'Até ontem (26/10),Até hoje (27/10),Dia do cartão (03/11)');
   eq('prévia: até ontem', r.prevOntem, 'Ficam nesta fatura as compras feitas até 26/10/2026: R$ 490,00 (3 itens). A partir de 27/10/2026, as compras vão para a fatura de Dezembro/2026 (vence 10/12/2026). 🔒 A fatura fica fechada.');
@@ -170,7 +170,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   eq('fechou e guardou', r.salvou, 'true|{"2026-11":{"ate":"2026-10-25","em":"2026-10-27"}}');
   eq('compra de 26/10 foi para dezembro', r.depois, 'Dez/2026|400|290|Fechada');
   eq('ciclo depois de fechar', r.cicloDepois, 'Novembro/2026|true|Dezembro/2026|2026-12-04');
-  eq('painel depois de fechar', r.painelDepois, '🔒 Fatura fechada · a pagar / Fechada à mão em 27/10/2026 · compras até 25/10/2026 · vence 10/11/2026 (em 14 dias) / Dezembro/2026');
+  eq('painel depois de fechar', r.painelDepois, '🔒 Fatura fechada · a pagar / 📅 Vencimento 10/11/2026 · em 14 dias / Fechada à mão em 27/10/2026 · compras até 25/10/2026 / Dezembro/2026');
   eq('reabrir no painel', r.reabrirNoPainel, true);
   eq('a vencida mais antiga continua à vista', r.alertaAtraso, '⚠️ 1 fatura mais antiga vencida sem pagamento: Outubro/2026 (R$ 300,00) ✓ Pagar|true');
   eq('faturas do ano: marca "à mão"', r.tabNov, '25/10/2026 à mão|🔒 Fechada|R$ 400,00');

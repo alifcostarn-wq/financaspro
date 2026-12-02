@@ -83,12 +83,12 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
 
   // compra parcelada: "passar" adia todas as parcelas um mês — e a fatura vista continua com uma parcela dela
   await abrirFatura(10);
-  eq('parcelada: menu adia as parcelas', await menuDe('Fone'), '✎ Editar compra,↪ Adiar as parcelas um mês (Nov/26 a Jan/27),✕ Excluir compra');
+  eq('parcelada: menu adia as parcelas', await menuDe('Fone'), '✎ Editar compra,↪ Adiar as parcelas um mês (Nov/26 a Jan/27),✕ Excluir só esta parcela (2/3),✕ Excluir compra');
   await acao('Fone', 'Adiar as parcelas');
   const r5b = await p.evaluate(() => { const tr = [...document.querySelectorAll('#cc-fatdet-tbody tr')].find(t => t.textContent.includes('Fone'));
     return [gs().ccs[0].gastos.find(g => g.id === 'g3').fatura, tr.cells[3].textContent, document.getElementById('cc-fatdet-aviso').querySelector('span').textContent.trim()].join('|'); });
   eq('parcelada: adiada, aqui vira a 1/3', r5b, '2026-11|1/3|↪ “Fone 3x” agora vai da fatura de Novembro/2026 até a de Janeiro/2027.');
-  eq('parcelada: menu com voltar às automáticas', await menuDe('Fone'), '✎ Editar compra,↪ Adiar as parcelas um mês (Dez/26 a Fev/27),↺ Voltar às faturas automáticas (Out/26 a Dez/26),✕ Excluir compra');
+  eq('parcelada: menu com voltar às automáticas', await menuDe('Fone'), '✎ Editar compra,↪ Adiar as parcelas um mês (Dez/26 a Fev/27),↺ Voltar às faturas automáticas (Out/26 a Dez/26),✕ Excluir só esta parcela (1/3),✕ Excluir compra');
   await acao('Fone', 'Voltar às faturas automáticas');
   eq('parcelada: voltou às automáticas', (await g('g3')) + '|' + (await p.evaluate(() => document.getElementById('cc-fatdet-aviso').querySelector('span').textContent.trim())),
     '{"val":600,"data":"2026-09-20","fatura":""}|↪ “Fone 3x” voltou às faturas automáticas: de Outubro/2026 até Dezembro/2026.');

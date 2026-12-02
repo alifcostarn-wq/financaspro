@@ -4,6 +4,44 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-02] Cartão: excluir só uma parcela na fatura em aberto + vencimento da fatura em destaque
+
+### Implementado
+- **Excluir só esta parcela.** Na fatura em aberto, o menu ⋯ de uma compra parcelada ganhou **"✕ Excluir só esta parcela (3/3)"**. A confirmação mostra o antes e o depois:
+  - **fatura:** por exemplo, de R$ 424,80 para R$ 357,98;
+  - **compra:** por exemplo, de R$ 200,46 para R$ 133,64. As outras parcelas ficam com o mesmo valor e a mesma numeração, como no extrato do banco;
+  - **limite:** quanto é liberado.
+- **Recálculo automático em todo o sistema.** O total da fatura, o limite disponível, Contas a Pagar, Dashboard, Relatórios e Orçamento passam a contar sem a parcela excluída.
+- **Desfazer na hora.** Depois de excluir aparece o aviso "Parcela 3/3 de … excluída: a fatura passou de … para …", com **↩ Desfazer**.
+- **Restaurar depois.** Na edição da compra aparece o quadro "Parcela excluída", com **↺ Restaurar**.
+- **Selo "sem a 3/3".** Nas outras faturas e na lista de Compras, a compra mostra o selo e o valor original riscado ao lado do valor novo.
+- **Vencimento da fatura em destaque:**
+  - **Fatura Detalhada:** o vencimento ganhou um quadro próprio, antes do total, com a data em letra grande, o dia da semana e quanto falta ("sexta · em 23 dias").
+  - **Cores da urgência:** azul (mais de 7 dias), âmbar (até 7 dias), vermelho (vence hoje ou vencida) e verde (paga).
+  - **Ciclo da fatura:** a fatura fechada e a aberta têm uma linha colorida "📅 Vencimento dd/mm/aaaa · em N dias".
+  - **Cartão:** mostra "📅 vence dd/mm" da fatura do mês.
+  - **Faturas do Ano:** as que faltam pagar mostram quanto falta para vencer ("· em 14 dias"; vencidas em vermelho, "· há 3 dias").
+  - **Celular:** o quadro do vencimento ocupa a largura toda, no topo da fatura.
+
+### Regras (as mesmas das contas pagas)
+- **Parcela em fatura paga** fica travada: a única opção é **↩ Desfazer o pagamento da fatura**.
+- **Última parcela que sobrou** não se exclui por aqui: a opção some do menu, porque excluí-la é o mesmo que excluir a compra.
+- **"Excluir compra"** com parcela em fatura já paga: a parcela paga **fica** e saem só as parcelas em aberto. O aviso lista quais ficam e quais saem.
+- **Compra toda em faturas pagas** fica travada até desfazer o pagamento.
+- **Edição:** mudar o valor mantém a parcela excluída, e a prévia mostra o novo valor da compra. Mudar o número de parcelas faz a excluída voltar; a prévia avisa antes de salvar.
+
+### Testes
+- Novo `tests/test-excluir-parcela-cartao.js` (51 verificações), cobrindo:
+  - vencimento em destaque: cores, ciclo, cartão, tabela e celular;
+  - excluir, desfazer e restaurar a parcela;
+  - recálculo da fatura, do limite, de Contas a Pagar e do orçamento;
+  - trava de fatura paga e excluir compra com parcela paga;
+  - edição da compra.
+- `test-editar-compras.js` e `test-fatura-fechada.js` ajustados ao novo menu e ao vencimento em destaque.
+- Suíte completa: 762/762.
+
+---
+
 ## [2026-11-30] Janela de lançamento arrastável
 
 ### Implementado

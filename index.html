@@ -1583,6 +1583,47 @@ td.cc-trava{width:44px;text-align:center;color:var(--t3)}
 .arr-centro{display:none}
 .overlay.movido .arr-centro{display:inline-flex}
 @media(max-width:768px){ .arr-grip,.arr-centro{display:none!important} .modal-hd.arrastavel{cursor:auto;touch-action:auto} }
+
+/* ── Vencimento da fatura em destaque ── */
+.fatdet-venc{border:1px solid var(--line2);border-radius:var(--r2);padding:7px 14px 8px;background:var(--surface1);box-shadow:inset 3px 0 0 var(--blue);min-width:150px;align-self:stretch}
+.fatdet-venc .kpi-label{margin-bottom:1px}
+.fatdet-venc-data{font:700 20px 'JetBrains Mono',monospace;color:var(--t1);letter-spacing:-.5px;line-height:1.2}
+.fatdet-venc-rel{font-size:11px;font-weight:600;color:var(--blue);margin-top:2px}
+.fatdet-venc.perto{box-shadow:inset 3px 0 0 var(--amber)}
+.fatdet-venc.perto .fatdet-venc-rel{color:var(--amber)}
+.fatdet-venc.hoje,.fatdet-venc.vencida{box-shadow:inset 3px 0 0 var(--red);background:var(--red-dim)}
+.fatdet-venc.hoje .fatdet-venc-rel,.fatdet-venc.vencida .fatdet-venc-rel{color:var(--red)}
+.fatdet-venc.paga{box-shadow:inset 3px 0 0 var(--green)}
+.fatdet-venc.paga .fatdet-venc-rel{color:var(--green)}
+.fatdet-venc.neutra .fatdet-venc-rel{color:var(--t3)}
+.cc-ct-venc{display:inline-flex;align-items:center;gap:2px 4px;flex-wrap:wrap;font-size:11.5px;font-weight:600;color:var(--blue);background:var(--blue-dim);border-radius:20px;padding:3px 10px;margin:2px 0 6px;line-height:1.4}
+.cc-ct-venc b{font:700 12.5px 'JetBrains Mono',monospace;color:var(--t1)}
+.cc-ct-venc > span{white-space:nowrap}
+.cc-ct-venc.perto{color:var(--amber);background:var(--amber-dim)}
+.cc-ct-venc.hoje,.cc-ct-venc.vencida{color:var(--red);background:var(--red-dim)}
+.cc-ct-venc.paga{color:var(--green);background:var(--green-dim)}
+.cc-ct-venc.neutra{color:var(--t3);background:var(--surface3)}
+.cc-fatura-venc{display:inline-block;font-size:10px;font-weight:700;margin-top:4px;background:rgba(0,0,0,.28);border-radius:20px;padding:2px 8px;white-space:nowrap}
+.cc-fatura-venc.vencida{background:rgba(220,38,38,.6)}
+.fat-rel{font:600 10px 'Sora',sans-serif;color:var(--blue);white-space:nowrap}
+.fat-rel.perto{color:var(--amber)}
+.fat-rel.atraso{color:var(--red)}
+/* ── Parcela excluída da compra no cartão ── */
+.cc-man.cc-exc{color:var(--red);background:var(--red-dim)}
+.cc-val-orig{color:var(--t3);opacity:.8;font-size:.92em;margin-right:3px}
+.g-exc{border:1px dashed var(--line2);border-radius:var(--r2);padding:10px 12px;margin-top:12px;font-size:11.5px;color:var(--t2);background:var(--red-dim)}
+.g-exc-tit{font-weight:700;color:var(--red);margin-bottom:4px;font-size:11px}
+.g-exc-lin{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:3px 0}
+.g-exc-lin b{color:var(--t1)}
+.g-exc-trava{font-size:10.5px;color:var(--t3)}
+.g-dest-nota.exc{color:var(--red)}
+.g-dest-nota.exc b{color:var(--red)}
+.xpc-efeitos{display:flex;flex-direction:column;gap:7px;line-height:1.5}
+.xpc-efeitos b{color:var(--t1)}
+@media(max-width:768px){
+  .fatdet-nums{gap:12px 18px}
+  .fatdet-venc{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -2827,6 +2868,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
             <div class="card-sub" id="cc-fatdet-sub">—</div>
           </div>
           <div class="fatdet-nums">
+            <div class="fatdet-venc" id="cc-fatdet-venc" aria-label="Vencimento da fatura"></div>
             <div><div class="kpi-label">Total da fatura</div><div class="mono" id="cc-fatdet-total" style="color:var(--purple);font-size:18px;font-weight:700">R$ 0</div></div>
             <div><div class="kpi-label">Pagamento</div><div class="mono" id="cc-fatdet-pago" style="color:var(--t2);font-size:12px">—</div></div>
             <div><span class="badge bdg-gray" id="cc-fatdet-st">—</span></div>
@@ -4197,6 +4239,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
           <select id="g-fatura" onchange="gEscolherFatura(this.value)"><option value="">Automática (pela data)</option></select>
         </div>
       </div>
+      <div class="g-exc" id="g-exc" style="display:none"></div>
       <div id="g-preview" style="margin-top:12px" aria-live="polite"></div>
     </div>
     <div class="modal-ft">
@@ -11944,7 +11987,8 @@ function faturasDoCartao(cc){
     if(!g.data) return;
     const n = Math.max(1, parseInt(g.parc) || 1);
     const k = competenciaGasto(g, cc), ini = k.ano * 12 + k.mes;
-    dividirParcelas(g.val || 0, n).forEach((v, i) => {
+    valoresParcelasCompra(g).forEach((v, i) => {
+      if(v == null) return;                    // parcela excluída
       const f = mapa[ini + i] || (mapa[ini + i] = { valor:0, itens:[] });
       f.valor += v;
       f.itens.push({ g, valor:v, num:i + 1, total:n });
@@ -12100,8 +12144,10 @@ function terminosPagar(d, lista){
   (d.ccs || []).forEach(cc => (cc.gastos || []).forEach(g => {
     const n = Math.max(1, parseInt(g.parc) || 1);
     if(n < 2 || g.refContaId || !g.data) return;
-    const k = competenciaGasto(g, cc);
-    add(k.ano * 12 + k.mes + n - 1, g.desc || 'Compra parcelada', dividirParcelas(g.val || 0, n)[n - 1], 'cartao', `${n}x · ${cc.nome}`);
+    const k = competenciaGasto(g, cc), vals = valoresParcelasCompra(g);
+    let u = n - 1; while(u >= 0 && vals[u] == null) u--;     // a última parcela que não foi excluída
+    if(u < 0) return;
+    add(k.ano * 12 + k.mes + u, g.desc || 'Compra parcelada', vals[u], 'cartao', `${n}x · ${cc.nome}`);
   }));
   // dívidas: a última parcela cadastrada; sem parcelas, o último mês estimado pelo saldo
   (d.divs || []).forEach(dv => {
@@ -13189,7 +13235,7 @@ function abrirExcluirParcela(divId, parcId){
   const d = gs(), dv = d.divs.find(x => x.id === divId), pc = dv && (dv.parcelas || []).find(p => p.id === parcId);
   if(!pc) return;
   if((dv.parcelas || []).length <= 1){ alert(`"${dv.nome}" só tem esta parcela. Para tirá-la, exclua a dívida na aba Dívidas.`); return; }
-  _delParc = { divId, parcId };
+  _delParc = { divId, parcId }; _delParcCompra = null;
   if(pc.status === 'Pago'){
     set('xp-sub', dv.nome);
     set('xp-desc', `${dv.nome} — parcela ${pc.num}/${pc.total}`);
@@ -13372,6 +13418,25 @@ function opcoesFaturaCompra(c, data){
     return { chave:inf.chave, rotulo:`${inf.rotulo} · ${est}`, auto:i === 0, inf };
   });
 }
+// ── Parcela excluída ──
+// Na fatura em aberto dá para tirar só uma parcela da compra (ex.: a loja estornou a última):
+//   g.parcExc = [números das parcelas excluídas] — ex.: [3] numa compra em 3x.
+// As outras parcelas continuam com o mesmo valor e a mesma numeração (como no extrato do banco)
+// e a compra passa a valer a soma das que ficaram. Fatura, limite, relatórios e orçamento usam isto.
+function parcExcDaCompra(g){
+  const n = Math.max(1, parseInt(g && g.parc) || 1);
+  const lst = g && Array.isArray(g.parcExc) ? g.parcExc : [];
+  return [...new Set(lst.map(x => parseInt(x)).filter(x => x >= 1 && x <= n))].sort((a, b) => a - b);
+}
+// Valor de cada parcela da compra (1ª, 2ª, …); a parcela excluída vem como null
+function valoresParcelasCompra(g){
+  const n = Math.max(1, parseInt(g && g.parc) || 1);
+  const vals = dividirParcelas((g && g.val) || 0, n);
+  const exc = parcExcDaCompra(g);
+  return exc.length ? vals.map((v, i) => exc.includes(i + 1) ? null : v) : vals;
+}
+// Quanto a compra vale de fato: a soma das parcelas que ficaram
+const valorEfetivoCompra = g => +valoresParcelasCompra(g).reduce((a, v) => a + (v || 0), 0).toFixed(2);
 // Valor da parcela de um gasto que cai na fatura do mês/ano informado (0 se não há parcela nele).
 // Uma compra em 10x lançada em março pesa nas faturas de março até dezembro — e não só na de março.
 function parcelaNoMes(g, mes, ano, c){
@@ -13380,16 +13445,18 @@ function parcelaNoMes(g, mes, ano, c){
   const comp = competenciaGasto(g, c);
   const diff = (parseInt(ano)-comp.ano)*12 + (parseInt(mes)-comp.mes);
   if(diff < 0 || diff >= n) return 0;
-  return dividirParcelas(g.val || 0, n)[diff];
+  return valoresParcelasCompra(g)[diff] || 0;
 }
-// Parcelas que compõem a fatura de uma competência, em ordem de compra
+// Parcelas que compõem a fatura de uma competência, em ordem de compra (a excluída não entra)
 function parcelasDaFatura(c, mes, ano){
   return (c.gastos||[]).map(g=>{
     const n    = Math.max(1, parseInt(g.parc)||1);
     const comp = competenciaGasto(g, c);
     const i    = (parseInt(ano)-comp.ano)*12 + (parseInt(mes)-comp.mes);
     if(i<0 || i>=n) return null;
-    return { g, valor:dividirParcelas(g.val||0,n)[i], num:i+1, total:n };
+    const v = valoresParcelasCompra(g)[i];
+    if(v == null) return null;
+    return { g, valor:v, num:i+1, total:n };
   }).filter(Boolean).sort((a,b)=>(a.g.data||'').localeCompare(b.g.data||''));
 }
 // Total da fatura de um mês: soma de todas as parcelas que caem nele
@@ -13414,9 +13481,9 @@ function limiteUsado(c){
   (c.gastos || []).forEach(g => {
     // Conta a pagar no cartão só consome limite quando é cobrada (ex.: assinatura dos próximos meses)
     if(g.refContaId && g.data > hj) return;
-    const n = Math.max(1, parseInt(g.parc) || 1);
     const comp = competenciaGasto(g, c);
-    dividirParcelas(g.val || 0, n).forEach((v, i) => {
+    valoresParcelasCompra(g).forEach((v, i) => {
+      if(v == null) return;                    // parcela excluída não ocupa limite
       const abs = comp.ano * 12 + comp.mes + i;
       if(!faturaPaga(c, abs % 12, Math.floor(abs / 12))) total += v;
     });
@@ -13605,6 +13672,7 @@ function renderCartoes(){
         <div style="text-align:right">
           <div class="cc-fatura-label">${MESES3[mes]}/${String(anoCC).slice(2)} · ${ROT_ST_FAT[st] || st}</div>
           <div class="cc-fatura-val">${fmtR(fat)}</div>
+          <div class="cc-fatura-venc${st==='Vencida'?' vencida':''}">📅 ${st==='Vencida'?'venceu':'vence'} ${fmtDataBR(dataVencFatura(c,mes,anoCC)).slice(0,5)}</div>
         </div>
       </div>
     </div>`;}).join('');
@@ -13730,6 +13798,23 @@ function textoFechInf(inf){
   return inf.fechada ? `Fechou em ${d}` : inf.ate === today() ? `Fecha hoje (${d})` : `Fecha em ${d}`;
 }
 const diasRel = iso => { const n = diasEntreISO(today(), iso); return n === 0 ? 'hoje' : n > 0 ? `em ${n} dia${n > 1 ? 's' : ''}` : `há ${-n} dia${-n > 1 ? 's' : ''}`; };
+// Vencimento da fatura em destaque: quanto falta e a cor da urgência
+//   paga (verde) · vencida ou vence hoje (vermelho) · até 7 dias (âmbar) · mais longe (azul) · sem compras (neutra)
+// rel = texto curto; longo = com o dia da semana (topo da fatura detalhada); curto = para a linha do ciclo
+function vencDestaque(inf){
+  const dia = DIA_SEM_LONGO[new Date(inf.venc + 'T00:00:00').getDay()].toLowerCase();
+  const n = diasEntreISO(today(), inf.venc);
+  const r = (cls, rel, longo, curto) => ({ cls, rel, longo:longo || rel, curto:curto || rel });
+  if(inf.paga) return r('paga', `✓ paga${inf.pg && inf.pg.dataPg ? ' em ' + fmtDataBR(inf.pg.dataPg) : ''}`, '', '✓ paga');
+  if(!(inf.valor > 0)) return r('neutra', 'sem compras', `${dia} · sem compras`);
+  if(n < 0) return r('vencida', `⚠ venceu há ${-n} dia${-n > 1 ? 's' : ''}`);
+  if(n === 0) return r('hoje', '⚠ vence hoje');
+  const rel = `em ${n} dia${n > 1 ? 's' : ''}`;
+  return r(n <= 7 ? 'perto' : 'longe', rel, `${dia} · ${rel}`);
+}
+// Linha do vencimento nos quadros do ciclo da fatura
+const vencCiclo = inf => { const v = vencDestaque(inf);
+  return `<div class="cc-ct-venc ${v.cls}"><span>📅 Vencimento <b>${fmtDataBR(inf.venc)}</b></span> <span>· ${v.curto}</span></div>`; };
 
 // Ciclo da fatura do cartão: a que fechou, a que está aberta (onde entram as compras de hoje)
 // e o melhor dia de compra — com fechar/ajustar à mão quando o banco fecha em outro dia
@@ -13744,15 +13829,12 @@ function renderCicloCartao(c){
   const anCls = an.paga ? 'paga' : an.status === 'Vencida' ? 'vencida' : 'fechada';
   const anLbl = !anFechada ? 'Fatura anterior' : an.paga ? '✓ Fatura fechada · paga' : an.status === 'Vencida' ? '⚠ Fatura fechada · vencida' : '🔒 Fatura fechada · a pagar';
   const anVal = an.paga ? (+an.pg.valor || 0) : an.valor;
-  const anSub = [textoFechInf(an),
-    an.paga ? `paga em ${fmtDataBR(an.pg.dataPg)}` : an.valor > 0
-      ? `vence ${fmtDataBR(an.venc)} <span class="${an.status === 'Vencida' ? 'atraso' : ''}">(${an.status === 'Vencida' ? 'venceu ' : ''}${diasRel(an.venc)})</span>`
-      : `vence ${fmtDataBR(an.venc)} · sem compras`].join(' · ');
+  // o vencimento fica em destaque, na linha própria; aqui, o fechamento (e quando foi paga)
+  const anSub = textoFechInf(an) + (an.paga && an.pg.dataPg ? ` · paga em ${fmtDataBR(an.pg.dataPg)}` : '');
   // a aberta: recebe as compras de hoje
   const abSub = (ab.ate
       ? `${textoFechInf(ab)}${ab.ate !== today() ? ` (${diasRel(ab.ate)})` : ''}`
-      : 'Sem dia de fechamento: feche à mão quando o banco avisar')
-    + ` · vence ${fmtDataBR(ab.venc)}`;
+      : 'Sem dia de fechamento: feche à mão quando o banco avisar');
   // faturas mais antigas que a fechada, vencidas e sem pagamento: não somem de vista quando o ciclo anda
   const atrasadas = [];
   for(let i = 2; i <= 12; i++){ const inf = infoFatura(c, ab.mes - i, ab.ano); if(inf.status === 'Vencida') atrasadas.push(inf); }
@@ -13770,6 +13852,7 @@ function renderCicloCartao(c){
         <div class="cc-ct-lbl">${anLbl}</div>
         <div class="cc-ct-tit">${an.rotulo}</div>
         <div class="cc-ct-val">${fmtR(anVal)}</div>
+        ${vencCiclo(an)}
         <div class="cc-ct-sub">${anSub}</div>
         <div class="cc-ct-acts">
           ${!an.paga && an.valor > 0 ? bt('✓ Pagar', `pagarFatura('${c.id}',${an.mes},${an.ano})`, 'btn-green') : ''}
@@ -13781,6 +13864,7 @@ function renderCicloCartao(c){
         <div class="cc-ct-lbl">🟢 Fatura aberta · as compras de hoje entram nela</div>
         <div class="cc-ct-tit">${ab.rotulo}</div>
         <div class="cc-ct-val">${fmtR(ab.valor)} <small>até agora</small></div>
+        ${vencCiclo(ab)}
         <div class="cc-ct-sub">${abSub}</div>
         <div class="cc-ct-acts">
           ${ab.paga ? '' : bt('🔒 Fechar fatura', `abrirFechamento('${c.id}',${ab.mes},${ab.ano})`, '', 'O banco fechou a fatura? Feche aqui: as próximas compras vão para a fatura seguinte')}
@@ -13798,6 +13882,13 @@ function renderCicloCartao(c){
       ${atrasadas.length > 3 ? `<span>e mais ${atrasadas.length - 3} em “Faturas do Ano”</span>` : ''}</div>` : ''}`;
 }
 
+// Quanto falta para vencer (só as que faltam pagar, perto de hoje): " · em 14 dias", " · há 3 dias"
+function relVencTabela(inf, pago){
+  if(pago || !(inf.valor > 0)) return '';
+  const n = diasEntreISO(today(), inf.venc);
+  if(n < -90 || n > 45) return '';
+  return ` <small class="fat-rel ${n <= 0 ? 'atraso' : n <= 7 ? 'perto' : ''}">· ${diasRel(inf.venc)}</small>`;
+}
 // Faturas do ano: as 12 competências, com o que foi calculado e o que foi pago
 function renderTabelaFaturas(c, anoCC){
   const ftbody=document.getElementById('cc-fat-tbody');
@@ -13813,7 +13904,7 @@ function renderTabelaFaturas(c, anoCC){
     linhas.push(`<tr${m===ccMes()?' style="background:var(--surface2)"':''}>
       <td style="color:var(--t1)">${MESES[m]}/${anoCC}</td>
       <td class="mono" style="color:var(--t3)">${inf.ate?fmtDataBR(inf.ate):'—'}${inf.manual?` <span class="cc-man" title="Fechamento definido à mão${inf.fechadaEm?' em '+fmtDataBR(inf.fechadaEm):''}">à mão</span>`:''}</td>
-      <td class="mono" style="color:var(--t3)">${fmtDataBR(inf.venc)}</td>
+      <td class="mono" style="color:${!pago&&inf.valor>0?'var(--t1)':'var(--t3)'}">${fmtDataBR(inf.venc)}${relVencTabela(inf,pago)}</td>
       <td class="mono" style="color:var(--purple)">${fmtR(pago?f.valor:inf.valor)}</td>
       <td class="mono" style="color:var(--t3)">${pago?fmtDataBR(f.dataPg):'—'}</td>
       <td><span class="badge ${BDG_ST_FAT[inf.status]||'bdg-gray'}">${ROT_ST_FAT[inf.status]||inf.status}</span></td>
@@ -13839,7 +13930,12 @@ function renderFaturaDetalhe(c, mes, anoCC){
   const f=(c.faturas||[]).find(x=>x.mes===mes&&(x.ano==null||x.ano===anoCC)&&x.status==='Pago');
   set('cc-fatdet-titulo',`Fatura de ${MESES[mes]}/${anoCC}`);
   const inf=infoFatura(c,mes,anoCC);
-  set('cc-fatdet-sub',`${textoFechInf(inf)} · Vence em ${fmtDataBR(inf.venc)} · ${parcelas.length} item(ns)`);
+  set('cc-fatdet-sub',`${textoFechInf(inf)} · ${parcelas.length} item(ns)`);
+  // vencimento em destaque: a data grande, o dia da semana e quanto falta (cor pela urgência)
+  const ve=document.getElementById('cc-fatdet-venc');
+  if(ve){ const v=vencDestaque(inf);
+    ve.className='fatdet-venc '+v.cls;
+    ve.innerHTML=`<div class="kpi-label">📅 Vencimento</div><div class="fatdet-venc-data">${fmtDataBR(inf.venc)}</div><div class="fatdet-venc-rel">${v.longo}</div>`; }
   const acts=document.getElementById('cc-fatdet-acts');
   if(acts) acts.innerHTML=inf.paga
     ? `<span class="cc-fat-trava">🔒 Para editar as compras, desfaça o pagamento</span>`
@@ -13851,12 +13947,16 @@ function renderFaturaDetalhe(c, mes, anoCC){
   const av=document.getElementById('cc-fatdet-aviso');
   if(av){
     const mv=_ccUltimaMov&&_ccUltimaMov.ccId===c.id&&(_ccUltimaMov.de===inf.chave||_ccUltimaMov.para===inf.chave)?_ccUltimaMov:null;
-    av.style.display=mv?'flex':'none';
+    const ex=!mv&&_ccUltimaExc&&_ccUltimaExc.ccId===c.id&&_ccUltimaExc.chave===inf.chave?_ccUltimaExc:null;
+    av.style.display=mv||ex?'flex':'none';
     const ini=mv?compDaChaveFat(mv.para).ano*12+compDaChaveFat(mv.para).mes:0, nome=mv?`“${escHtml(mv.desc||'Compra')}”`:'';
     av.innerHTML=mv?`<span>↪ ${mv.n>1
         ? `${nome} ${mv.volta?'voltou às faturas automáticas: de':'agora vai da fatura de'} <b>${rotuloAbs(ini)}</b> ${mv.volta?'até':'até a de'} <b>${rotuloAbs(ini+mv.n-1)}</b>.`
         : `${nome} ${mv.volta?'voltou para a fatura automática':'foi para a fatura'} de <b>${rotuloAbs(ini)}</b>.`}</span>
       <button type="button" class="btn btn-ghost btn-xs" onclick="desfazerMovCompra()">↩ Desfazer</button>
+      <button type="button" class="cc-fat-aviso-x" onclick="fecharAvisoMov()" aria-label="Fechar aviso">✕</button>`
+      :ex?`<span>✕ Parcela <b>${ex.num}/${ex.n}</b> de “${escHtml(ex.desc||'Compra')}” excluída: a fatura passou de <b>${fmtR(ex.de)}</b> para <b>${fmtR(ex.para)}</b>.</span>
+      <button type="button" class="btn btn-ghost btn-xs" onclick="desfazerExcParcCompra()">↩ Desfazer</button>
       <button type="button" class="cc-fat-aviso-x" onclick="fecharAvisoMov()" aria-label="Fechar aviso">✕</button>`:'';
   }
   set('cc-fatdet-total',fmtR(total));
@@ -13870,19 +13970,21 @@ function renderFaturaDetalhe(c, mes, anoCC){
   tb.innerHTML=parcelas.length?parcelas.map(p=>{
     const g=p.g, espelho=!!g.refContaId;
     const auto=competenciaGasto({data:g.data},c), k=competenciaGasto(g,c), nP=Math.max(1,parseInt(g.parc)||1);
+    const exc=parcExcDaCompra(g), ficam=nP-exc.length;
     const faixa=a=>nP>1?`${rotuloAbs(a,true)} a ${rotuloAbs(a+nP-1,true)}`:rotuloAbs(a,true);
     const acoes=editavel?acoesPagar(g.desc,[
       { r:espelho?'✎ Editar conta a pagar':'✎ Editar compra', f:`editGasto('${c.id}','${g.id}')` },
       espelho?null:{ r:`${nP>1?'↪ Adiar as parcelas um mês':'↪ Passar para a próxima fatura'} (${faixa(k.ano*12+k.mes+1)})`, f:`moverCompraFatura('${c.id}','${g.id}',1)` },
       !espelho&&g.fatura?{ r:`${nP>1?'↺ Voltar às faturas automáticas':'↺ Voltar para a fatura automática'} (${faixa(auto.ano*12+auto.mes)})`, f:`moverCompraFatura('${c.id}','${g.id}','auto')` }:null,
+      !espelho&&ficam>1?{ r:`✕ Excluir só esta parcela (${p.num}/${p.total})`, f:`abrirExcluirParcCompra('${c.id}','${g.id}',${p.num})`, c:'btn-red' }:null,
       { r:espelho?'✕ Excluir conta a pagar':'✕ Excluir compra', f:`delGasto('${c.id}','${g.id}')`, c:'btn-red' } ])
       :'<td class="cc-trava" title="Fatura paga: desfaça o pagamento para editar">🔒</td>';
     return `<tr${editavel?` class="cc-fatdet-ed" tabindex="0" title="Clique para editar" onclick="if(!event.target.closest('.cp-acoes')) editGasto('${c.id}','${g.id}')" onkeydown="if(event.key==='Enter'&&event.target===this) editGasto('${c.id}','${g.id}')"`:''}>
       <td class="mono" style="color:var(--t3)">${fmtDataBR(g.data)}</td>
-      <td style="color:var(--t1)">${escHtml(g.desc||'—')}${espelho?' <span class="badge bdg-gray" style="font-size:8px" title="Lançada em Contas a Pagar">📄 Conta a pagar</span>':''}${g.fatura?' <span class="cc-man" title="Fatura escolhida à mão">à mão</span>':''}</td>
+      <td style="color:var(--t1)">${escHtml(g.desc||'—')}${espelho?' <span class="badge bdg-gray" style="font-size:8px" title="Lançada em Contas a Pagar">📄 Conta a pagar</span>':''}${g.fatura?' <span class="cc-man" title="Fatura escolhida à mão">à mão</span>':''}${seloExcCompra(g,c)}</td>
       <td><span class="cat-tag" style="font-size:9px">${escHtml(g.cat||'—')}</span></td>
       <td style="color:var(--t3)">${p.total>1?`${p.num}/${p.total}`:'À vista'}</td>
-      <td class="mono" style="color:var(--t3)">${fmtR(g.val)}</td>
+      <td class="mono" style="color:var(--t3)">${valorCompraHtml(g)}</td>
       <td class="mono" style="color:var(--purple)">${fmtR(p.valor)}</td>
       ${acoes}
     </tr>`;}).join('')
@@ -13907,6 +14009,7 @@ function moverCompraFatura(ccId, gId, passo){
   const antes=g.fatura||'';
   if(chave===chaveCompFat(auto.mes,auto.ano)) delete g.fatura; else g.fatura=chave;
   _ccUltimaMov={ ccId, gId, antes, desc:g.desc, n:Math.max(1,parseInt(g.parc)||1), de:chaveCompFat(ccMes(),ccAno()), para:chave, volta:passo==='auto' };
+  _ccUltimaExc=null;
   ss(d); renderCartoes(); refreshAll();
 }
 function desfazerMovCompra(){
@@ -13917,7 +14020,123 @@ function desfazerMovCompra(){
   if(g){ if(mv.antes) g.fatura=mv.antes; else delete g.fatura; ss(d); }
   renderCartoes(); refreshAll();
 }
-function fecharAvisoMov(){ _ccUltimaMov=null; const av=document.getElementById('cc-fatdet-aviso'); if(av) av.style.display='none'; }
+function fecharAvisoMov(){ _ccUltimaMov=null; _ccUltimaExc=null; const av=document.getElementById('cc-fatdet-aviso'); if(av) av.style.display='none'; }
+
+// ── Excluir só uma parcela da compra (fatura em aberto) ──
+// As outras parcelas ficam como estão; a fatura, a compra e o limite são recalculados.
+// Parcela em fatura paga fica travada: para excluir, desfaça o pagamento da fatura.
+let _delParcCompra=null;   // { ccId, gId, num } — a parcela que o modal vai excluir
+let _ccUltimaExc=null;     // { ccId, gId, num, n, desc, chave, de, para } — para o aviso com desfazer
+// Selo "sem a 3/3" das compras com parcela excluída (no título, quais e de que faturas)
+function seloExcCompra(g, c){
+  const exc=parcExcDaCompra(g);
+  if(!exc.length) return '';
+  const n=Math.max(1,parseInt(g.parc)||1), k=competenciaGasto(g,c), ini=k.ano*12+k.mes;
+  const tit=`${exc.length===1?'Parcela excluída':'Parcelas excluídas'}: ${exc.map(x=>`${x}/${n} (fatura de ${rotuloAbs(ini+x-1,true)})`).join(', ')}. Para restaurar, edite a compra.`;
+  return ` <span class="cc-man cc-exc" title="${escAttr(tit)}">${exc.length===1?`sem a ${exc[0]}/${n}`:`sem ${exc.length} parcelas`}</span>`;
+}
+// Valor da compra: com parcela excluída, o original riscado e o que ela vale agora
+function valorCompraHtml(g){
+  return parcExcDaCompra(g).length
+    ? `<s class="cc-val-orig" title="Valor original da compra">${fmtR(g.val)}</s> ${fmtR(valorEfetivoCompra(g))}`
+    : fmtR(g.val);
+}
+// "1/3 e 2/3" — as parcelas que ficam (muitas: só a quantidade)
+function descParcelasQueFicam(nums, n){
+  if(nums.length>4) return `ficam ${nums.length} parcelas`;
+  const r=nums.map(x=>`${x}/${n}`);
+  return `${nums.length===1?'fica a parcela':'ficam as parcelas'} ${r.length>1?r.slice(0,-1).join(', ')+' e '+r[r.length-1]:r[0]}`;
+}
+function abrirExcluirParcCompra(ccId, gId, num){
+  const d=gs(), c=(d.ccs||[]).find(x=>x.id===ccId), g=c&&(c.gastos||[]).find(x=>x.id===gId);
+  if(!g||g.refContaId) return;
+  const n=Math.max(1,parseInt(g.parc)||1), vals=valoresParcelasCompra(g), v=vals[num-1];
+  if(v==null) return;                        // já excluída
+  const k=competenciaGasto(g,c), inf=infoFatura(c,k.ano*12+k.mes+num-1,0);
+  _delParc=null; _delParcCompra={ ccId, gId, num };
+  const $=x=>document.getElementById(x);
+  set('xp-sub', `${c.nome} · fatura de ${inf.rotulo}`);
+  set('xp-desc', `${g.desc||'Compra'} — parcela ${num}/${n}`);
+  set('xp-venc', `Compra em ${fmtDataBR(g.data)} · a fatura vence ${fmtDataBR(inf.venc)}`);
+  set('xp-valor', fmtR(v));
+  const botao=(cls, titulo, sub, acao)=>`
+    <button class="btn ${cls}" style="justify-content:flex-start;gap:12px;padding:12px 16px;width:100%;text-align:left" onclick="${acao}">
+      <div><div style="font-size:13px;font-weight:600">${titulo}</div><div style="font-size:11px;opacity:.75;font-weight:400">${sub}</div></div>
+    </button>`;
+  if(inf.paga){
+    $('xp-aviso').innerHTML=`🔒 <strong>Esta parcela está numa fatura já paga.</strong> Parcela em fatura paga não pode ser excluída: para excluir, desfaça o pagamento da fatura de ${inf.rotulo}.`;
+    $('xp-opcoes').innerHTML=botao('btn-ghost','↩ Desfazer o pagamento da fatura','A fatura volta a ficar em aberto; o lançamento do pagamento é removido',
+      `closeM('m-del-parc');desfazerPagFat('${c.id}','${inf.pg.id}')`);
+    openM('m-del-parc');
+    return;
+  }
+  const ficam=vals.map((x,i)=>x==null||i===num-1?0:i+1).filter(Boolean);
+  if(!ficam.length){
+    $('xp-aviso').innerHTML=`É a única parcela que sobrou de “${escHtml(g.desc||'Compra')}”: tirá-la é o mesmo que excluir a compra.`;
+    $('xp-opcoes').innerHTML=botao('btn-red','✕ Excluir a compra',`Sai da fatura de ${inf.rotulo} (${fmtR(v)})`,`closeM('m-del-parc');delGasto('${c.id}','${g.id}')`);
+    openM('m-del-parc');
+    return;
+  }
+  const fatAntes=getFaturaMes(c,inf.mes,inf.ano), compraAntes=valorEfetivoCompra(g);
+  $('xp-aviso').innerHTML=`<div class="xpc-efeitos">
+    <div>🧾 A fatura de <b>${inf.rotulo}</b> passa de <b>${fmtR(fatAntes)}</b> para <b>${fmtR(fatAntes-v)}</b>.</div>
+    <div>🛍️ A compra passa de <b>${fmtR(compraAntes)}</b> para <b>${fmtR(compraAntes-v)}</b>: ${descParcelasQueFicam(ficam,n)}, com o mesmo valor e a mesma numeração.</div>
+    <div>💳 O limite do cartão libera <b>${fmtR(v)}</b>.</div>
+  </div>`;
+  $('xp-opcoes').innerHTML=botao('btn-red','✕ Excluir só esta parcela','As outras parcelas continuam como estão. Dá para desfazer logo depois ou restaurar editando a compra.','excluirParcCompra()');
+  openM('m-del-parc');
+}
+function excluirParcCompra(){
+  const x=_delParcCompra; if(!x) return;
+  const d=gs(), c=(d.ccs||[]).find(cc=>cc.id===x.ccId), g=c&&(c.gastos||[]).find(y=>y.id===x.gId);
+  if(!g||g.refContaId) return;
+  const n=Math.max(1,parseInt(g.parc)||1), vals=valoresParcelasCompra(g);
+  if(vals[x.num-1]==null||vals.filter(v=>v!=null).length<=1) return;   // já excluída, ou a última que sobrou
+  const k=competenciaGasto(g,c), inf=infoFatura(c,k.ano*12+k.mes+x.num-1,0);
+  if(inf.paga) return;                                                   // fatura paga fica travada
+  const antes=getFaturaMes(c,inf.mes,inf.ano);
+  g.parcExc=[...parcExcDaCompra(g),x.num].sort((a,b)=>a-b);
+  g.editadoEm=new Date().toISOString();
+  _ccUltimaMov=null;
+  _ccUltimaExc={ ccId:c.id, gId:g.id, num:x.num, n, desc:g.desc, chave:inf.chave, de:antes, para:getFaturaMes(c,inf.mes,inf.ano) };
+  _delParcCompra=null;
+  ss(d); closeM('m-del-parc'); renderCartoes(); refreshAll();
+}
+function desfazerExcParcCompra(){
+  const ex=_ccUltimaExc; _ccUltimaExc=null;
+  if(ex) restaurarParcCompra(ex.ccId, ex.gId, ex.num); else renderCartoes();
+}
+// Devolve a parcela excluída para a fatura dela (se essa fatura já foi paga, fica travada)
+function restaurarParcCompra(ccId, gId, num){
+  const d=gs(), c=(d.ccs||[]).find(x=>x.id===ccId), g=c&&(c.gastos||[]).find(x=>x.id===gId);
+  if(!g||!parcExcDaCompra(g).includes(num)) return false;
+  const n=Math.max(1,parseInt(g.parc)||1), k=competenciaGasto(g,c), inf=infoFatura(c,k.ano*12+k.mes+num-1,0);
+  if(inf.paga){ alert(`🔒 A fatura de ${inf.rotulo} já foi paga.\n\nPara devolver a parcela ${num}/${n} a ela, desfaça o pagamento da fatura.`); return false; }
+  const exc=parcExcDaCompra(g).filter(x=>x!==num);
+  if(exc.length) g.parcExc=exc; else delete g.parcExc;
+  g.editadoEm=new Date().toISOString();
+  if(_ccUltimaExc&&_ccUltimaExc.gId===gId&&_ccUltimaExc.num===num) _ccUltimaExc=null;
+  ss(d); renderCartoes(); refreshAll();
+  // a edição desta compra está aberta: atualiza o quadro e a prévia
+  if(document.getElementById('m-gasto')?.style.display==='flex'&&document.getElementById('g-edit-id')?.value===gId){
+    if(_gOrig) _gOrig.exc=exc;
+    renderExcGasto(c,g); updGastoPreview();
+  }
+  return true;
+}
+// Quadro da edição: quais parcelas estão excluídas, de que fatura, com "↺ Restaurar"
+function renderExcGasto(c, g){
+  const el=document.getElementById('g-exc'); if(!el) return;
+  const exc=g?parcExcDaCompra(g):[];
+  if(!exc.length){ el.style.display='none'; el.innerHTML=''; return; }
+  const n=Math.max(1,parseInt(g.parc)||1), k=competenciaGasto(g,c), ini=k.ano*12+k.mes, vals=dividirParcelas(g.val||0,n);
+  el.style.display='block';
+  el.innerHTML=`<div class="g-exc-tit">✕ ${exc.length===1?'Parcela excluída':'Parcelas excluídas'} · a compra vale ${fmtR(valorEfetivoCompra(g))} nas faturas</div>`
+    +exc.map(num=>{ const inf=infoFatura(c,ini+num-1,0);
+      return `<div class="g-exc-lin"><span>Parcela <b>${num}/${n}</b> · fatura de ${inf.rotulo} · ${fmtR(vals[num-1])}</span>${inf.paga
+        ?'<span class="g-exc-trava" title="Fatura paga: desfaça o pagamento para restaurar">🔒 fatura paga</span>'
+        :`<button type="button" class="btn btn-ghost btn-xs" onclick="restaurarParcCompra('${c.id}','${g.id}',${num})">↺ Restaurar</button>`}</div>`; }).join('');
+}
 // Nova compra já apontada para uma fatura (a automática pela data, se for a mesma)
 function novaCompraNaFatura(ccId, mes, ano){
   const c=(gs().ccs||[]).find(x=>x.id===ccId);
@@ -13938,10 +14157,7 @@ function faturasPagasNoIntervalo(c, ini, n){
 function excluirGastoDoModal(){
   const id=document.getElementById('g-edit-id')?.value;
   if(!id||!_ccSel) return;
-  const qtd=()=>((gs().ccs||[]).find(x=>x.id===_ccSel)?.gastos||[]).length;
-  const antes=qtd();
-  delGasto(_ccSel,id);
-  if(qtd()<antes) closeM('m-gasto');
+  if(delGasto(_ccSel,id)) closeM('m-gasto');   // excluída (ou só as parcelas em aberto)
 }
 
 function renderTabelaGastos(c){
@@ -13955,9 +14171,9 @@ function renderTabelaGastos(c){
       <td class="mono" style="color:var(--t3)">${fmtDataBR(g.data)}</td>
       <td style="color:var(--t1)">${g.desc}${g.refContaId?' <span class="badge bdg-gray" style="font-size:8px" title="Lançada em Contas a Pagar — edite por lá">📄 Conta a pagar</span>':''}</td>
       <td><span class="cat-tag" style="font-size:9px">${g.cat||'—'}</span></td>
-      <td style="color:var(--t3)">${n>1?`${n}x`:'À vista'}</td>
+      <td style="color:var(--t3)">${n>1?`${n}x`:'À vista'}${seloExcCompra(g,c)}</td>
       <td class="mono" style="color:var(--t3)">${MESES3[comp.mes]}/${String(comp.ano).slice(2)}${g.fatura?' <span class="cc-man" title="Fatura escolhida à mão no lançamento">à mão</span>':''}</td>
-      <td class="mono" style="color:var(--t1)">${fmtR(g.val)}</td>
+      <td class="mono" style="color:var(--t1)">${valorCompraHtml(g)}</td>
       <td class="mono" style="color:var(--purple)">${fmtR(dividirParcelas(g.val||0,n)[0])}</td>
       <td style="white-space:nowrap">
         <button class="btn btn-ghost btn-xs" title="Editar" onclick="editGasto('${c.id}','${g.id}')">✎</button>
@@ -13993,6 +14209,7 @@ function resetModalGasto(){
   const $=x=>document.getElementById(x);
   _gFatura=''; _gOrig=null;
   const ctxE=$('g-edit-ctx'); if(ctxE){ ctxE.style.display='none'; ctxE.textContent=''; }
+  renderExcGasto(null,null);
   const exE=$('g-excluir'); if(exE) exE.style.display='none';
   if($('g-edit-id')) $('g-edit-id').value='';
   if($('m-gasto-titulo')) $('m-gasto-titulo').textContent='Registrar Gasto no Cartão';
@@ -14059,13 +14276,24 @@ function updGastoPreview(){
     if(dst.inf.abs!==_gOrig.abs) extras.push(`<div class="g-dest-nota muda">↪ Ao salvar, a compra sai da fatura de ${rotuloAbs(_gOrig.abs)} e vai para a de ${dst.inf.rotulo}.</div>`);
     if(_gOrig.pagas.length) extras.push(`<div class="g-dest-nota aviso">⚠️ Esta compra tem parcela em fatura já paga (${_gOrig.pagas.join(', ')}): mudar valor, data ou parcelas também muda o que aparece nela — o pagamento registrado continua o mesmo.</div>`);
   }
+  let valLim=val;   // quanto a compra ocupa do limite (a parcela excluída não ocupa)
+  if(editId&&_gOrig&&_gOrig.exc&&_gOrig.exc.length){
+    const ex=_gOrig.exc;
+    if(parc!==_gOrig.n) extras.push(`<div class="g-dest-nota muda">↺ Ao mudar o número de parcelas, ${ex.length===1?`a parcela excluída (${ex[0]}/${_gOrig.n}) volta`:`as ${ex.length} parcelas excluídas voltam`} para as faturas.</div>`);
+    else if(val>0){
+      const vs=dividirParcelas(val,parc), fora=ex.reduce((a,x)=>a+(vs[x-1]||0),0);
+      valLim=+(val-fora).toFixed(2);
+      // o quadro "Parcela excluída" já diz o valor de hoje; aqui só quando o valor muda
+      if(Math.abs(val-_gOrig.val)>=0.005) extras.push(`<div class="g-dest-nota exc">✕ Sem ${ex.length===1?`a parcela ${ex[0]}/${parc}`:`${ex.length} parcelas`} (excluída${ex.length>1?'s':''}): a compra vale <b>${fmtR(valLim)}</b> nas faturas.</div>`);
+    }
+  }
   const outrasPagas=faturasPagasNoIntervalo(c,dst.inf.abs+1,dst.n-1).map(i=>i.curto);   // a 1ª já tem aviso próprio
   if(outrasPagas.length&&!(editId&&_gOrig&&_gOrig.pagas.length)) extras.push(`<div class="g-dest-nota aviso">⚠️ Há parcelas em fatura já paga: ${outrasPagas.join(', ')}.</div>`);
   // a compra já está nessa fatura paga: o aviso da edição já diz isso
-  el.innerHTML=htmlDestinoCompra(dst,val,extras,!!(editId&&_gOrig&&_gOrig.pagas.includes(dst.inf.curto)));
+  el.innerHTML=htmlDestinoCompra(dst,val,extras,!!(editId&&_gOrig&&_gOrig.pagas.includes(dst.inf.curto)),valLim);
   if(btn&&!editId) btn.textContent=`Registrar na fatura de ${dst.inf.curto}`;
 }
-function htmlDestinoCompra(dst,val,extras,jaNaPaga){
+function htmlDestinoCompra(dst,val,extras,jaNaPaga,valLim){
   const { inf, ult, n, anterior, manual, livre }=dst;
   const est=inf.paga?['paga','✓ paga','bdg-green']:inf.fechada?['fechada','🔒 fechada','bdg-blue']:['aberta','aberta','bdg-purple'];
   const vals=val>0?dividirParcelas(val,n):null;
@@ -14076,7 +14304,7 @@ function htmlDestinoCompra(dst,val,extras,jaNaPaga){
   else if(inf.fechada) notas.push(`<div class="g-dest-nota aviso">🔒 Esta fatura já está fechada${manual?'':': a compra foi feita até o dia do fechamento, por isso entra nela'}.</div>`);
   if(extras&&extras.length) notas.push(...extras);
   if(vals){
-    const depois=+(livre-val).toFixed(2);
+    const depois=+(livre-(valLim!=null?valLim:val)).toFixed(2);
     notas.push(`<div class="g-dest-lim${depois<0?' estoura':''}">Limite livre depois desta compra: <b>${fmtR(depois)}</b>${depois<0?' — passa do limite do cartão':''}</div>`);
   }
   return `<div class="g-dest st-${est[0]}">
@@ -14111,7 +14339,8 @@ function editGasto(ccId,gId){
   _gFatura=g.fatura||'';
   // de onde a compra sai: a fatura (ou as faturas das parcelas) em que ela está hoje
   const k=competenciaGasto(g,c), nP=Math.max(1,parseInt(g.parc)||1), ini=k.ano*12+k.mes;
-  _gOrig={ abs:ini, n:nP, pagas:faturasPagasNoIntervalo(c,ini,nP).map(i=>i.curto) };
+  _gOrig={ abs:ini, n:nP, pagas:faturasPagasNoIntervalo(c,ini,nP).map(i=>i.curto), exc:parcExcDaCompra(g), val:+g.val||0 };
+  renderExcGasto(c,g);
   const ctxE=$('g-edit-ctx');
   if(ctxE){ ctxE.style.display='block';
     ctxE.textContent=nP>1?`Hoje: ${nP}x, da fatura de ${rotuloAbs(ini)} até a de ${rotuloAbs(ini+nP-1)}`:`Hoje na fatura de ${rotuloAbs(ini)}`; }
@@ -14142,7 +14371,11 @@ function saveGasto(){
   const fatura=RX_COMP_FAT.test(_gFatura)&&_gFatura!==chaveCompFat(auto.mes,auto.ano)?_gFatura:'';
   if(editId){
     const g=c.gastos.find(x=>x.id===editId);
-    if(g){ Object.assign(g,{data,val,desc,cat,subcat,parc,editadoEm:new Date().toISOString()}); if(fatura) g.fatura=fatura; else delete g.fatura; }
+    if(g){ const nAntes=Math.max(1,parseInt(g.parc)||1);
+      Object.assign(g,{data,val,desc,cat,subcat,parc,editadoEm:new Date().toISOString()}); if(fatura) g.fatura=fatura; else delete g.fatura;
+      // parcela excluída continua excluída enquanto o número de parcelas não muda
+      const exc=parc===nAntes?parcExcDaCompra(g):[];
+      if(exc.length&&exc.length<parc) g.parcExc=exc; else delete g.parcExc; }
   } else {
     const g={id:uid(),data,val,desc,cat,subcat,parc,ts:Date.now()};
     if(fatura) g.fatura=fatura;
@@ -14150,15 +14383,34 @@ function saveGasto(){
   }
   ss(d);closeM('m-gasto');renderCartoes();refreshAll();
 }
+// Excluir a compra. Parcela em fatura já paga fica (como a conta paga): saem só as que estão em aberto;
+// se todas estão em faturas pagas, a compra fica travada até desfazer o pagamento. Devolve true se mudou algo.
 function delGasto(ccId,gId){
   const d=gs();const c=d.ccs.find(cc=>cc.id===ccId);
   const g=c&&(c.gastos||[]).find(x=>x.id===gId);
-  if(!g) return;
+  if(!g) return false;
   if(g.refContaId) return delConta(g.refContaId);    // exclui pela conta (única, parcelas ou série)
-  const n=Math.max(1,parseInt(g.parc)||1);
-  if(!confirm(`Excluir a compra "${g.desc}" de ${fmtR(g.val)}${n>1?` (${n}x)`:''}?\n\nAs parcelas serão removidas das faturas.`)) return;
+  const n=Math.max(1,parseInt(g.parc)||1), k=competenciaGasto(g,c), ini=k.ano*12+k.mes;
+  const pagas=[], abertas=[];
+  valoresParcelasCompra(g).forEach((v,i)=>{ if(v==null) return; const inf=infoFatura(c,ini+i,0); (inf.paga?pagas:abertas).push({ num:i+1, v, rot:inf.curto }); });
+  const lst=a=>a.map(x=>n>1?`${x.num}/${n} (${x.rot})`:x.rot).join(', ');
+  if(pagas.length&&!abertas.length){
+    alert(`🔒 "${g.desc}" está ${n>1?'toda em faturas já pagas':'numa fatura já paga'}: ${lst(pagas)}.\n\nCompra em fatura paga não pode ser excluída: para excluir, desfaça o pagamento da fatura.`);
+    return false;
+  }
+  if(pagas.length){
+    const soma=fmtR(abertas.reduce((a,x)=>a+x.v,0)), qt=(a,s1,sN)=>a.length===1?s1:sN.replace('#',a.length);
+    if(!confirm(`Excluir a compra "${g.desc}" (${n}x)?\n\n• ${qt(pagas,'A parcela em fatura já paga fica','As # parcelas em faturas já pagas ficam')}: ${lst(pagas)}.\n• ${qt(abertas,'Sai a parcela em aberto','Saem as # parcelas em aberto')}: ${lst(abertas)} — ${soma}.\n\nParcela em fatura paga não é excluída.`)) return false;
+    g.parcExc=[...parcExcDaCompra(g),...abertas.map(x=>x.num)].sort((a,b)=>a-b);
+    g.editadoEm=new Date().toISOString();
+    ss(d);renderCartoes();refreshAll();
+    return true;
+  }
+  const exc=parcExcDaCompra(g);
+  if(!confirm(`Excluir a compra "${g.desc}" de ${fmtR(valorEfetivoCompra(g))}${n>1?` (${n}x${exc.length?`, sem ${exc.length===1?`a ${exc[0]}/${n}`:`${exc.length} parcelas`}`:''})`:''}?\n\nAs parcelas serão removidas das faturas.`)) return false;
   c.gastos=c.gastos.filter(x=>x.id!==gId);
   ss(d);renderCartoes();refreshAll();
+  return true;
 }
 
 // ── Fechar a fatura à mão (ou ajustar o dia do fechamento) ──
