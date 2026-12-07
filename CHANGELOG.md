@@ -4,6 +4,47 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-07] Contas a Pagar: baixa parcial
+
+### Corrigido
+- **Pagar menos do que o valor quitava a conta.** O valor menor era tratado como "desconto" e a conta ia direto para "Pago". Agora, quando o valor pago é menor do que falta, a janela pergunta como registrar, já marcada em **Baixa parcial**:
+  - **Baixa parcial:** a conta fica **"Parcial"** e o resto continua em Contas a Pagar ("faltam R$ 120,00");
+  - **Quitar com desconto:** a conta fica paga, como antes.
+
+### Implementado
+- **Cada pagamento em parte é um lançamento próprio**, na data e na conta bancária em que o dinheiro saiu ("Luz — 1º pagamento", "Luz — 2º pagamento (quitação)"). O saldo do banco e o fluxo de caixa ficam certos.
+- **Pagar o restante.** A janela mostra "Já pago R$ 80,00 em 1 pagamento · falta R$ 120,00", sugere o que falta e já vem com a conta bancária do último pagamento. O pagamento que completa o valor quita a conta.
+- **Na lista:**
+  - **Linha:** selo azul "Parcial", o que falta ("R$ 120,00 · falta · de R$ 200,00") e o que já foi pago ("R$ 80,00 pago · último em 15/10/2026");
+  - **Menu ⋯:** "✓ Pagar o restante" e "↩ Desfazer o último pagamento";
+  - **Filtro:** novo status "Pago em parte".
+- **Detalhe da conta:** a seção **"Pagamentos desta conta"** lista cada pagamento (data, conta bancária, observação, valor), com **↩ Desfazer** em cada um e o total pago e o que falta. No rodapé, "✓ Pagar o restante".
+- **O que falta vale em todo o sistema:**
+  - totais de Contas a Pagar: "A pagar" conta só o que falta e "Pago" inclui os pagamentos em parte;
+  - dashboard, compromissos, projeção do fluxo de caixa e orçamento.
+- **Conta vencida paga em parte** continua em atraso pelo que falta: data em vermelho, "Venceu há 10d" e entra em "Vencidas".
+
+### Regras
+- **Exclusão:** conta com pagamento em parte fica travada, como a conta paga. A única opção é "↩ Desfazer o último pagamento". Ao excluir um parcelamento, as parcelas com pagamento (pagas ou em parte) ficam.
+- **Desfazer:** "Desfazer pagamento" numa conta paga em partes desfaz só o último pagamento, e a conta volta a ficar "Parcial".
+- **Edição da conta:**
+  - marcar como paga registra o que falta como pagamento final;
+  - voltar para "em aberto" desfaz o pagamento que quitou;
+  - se o valor da conta ficar menor ou igual ao já pago, ela fica quitada;
+  - não dá para passar para o cartão uma conta que já tem pagamento.
+- **Recorrência:** encerrar a recorrência não apaga uma ocorrência futura que já tem pagamento em parte.
+- **Valor a mais** continua sendo registrado como juros/multa.
+
+### Testes
+- Novo `tests/test-baixa-parcial.js` (31 verificações), cobrindo:
+  - a escolha na janela e o lançamento de cada pagamento, com o banco;
+  - a lista, os totais, o filtro, os compromissos e o "pagar o restante";
+  - a quitação, o detalhe, desfazer e quitar com desconto;
+  - a conta vencida, a trava da exclusão, a edição e a recorrência.
+- Suíte completa: 877/877.
+
+---
+
 ## [2026-12-02] Relatórios: aba Fluxo de Caixa redesenhada
 
 ### O que incomodava

@@ -1795,6 +1795,26 @@ body.theme-light{--fx-ent:#1baf7a;--fx-sai:#eb6834;--fx-total:#2a78d6}
   .tbl-fxdet .fx-d-cat{grid-area:cat}
   .tbl-fxdet .fx-d-sit{grid-area:sit;justify-self:end}
 }
+
+/* ── Baixa parcial (Contas a Pagar) ── */
+.pg-parciais{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px;color:var(--t2)}
+.pg-parciais b{color:var(--t1);font-family:'JetBrains Mono',monospace}
+.pg-modo{border:1px solid var(--line2);border-radius:var(--r2);padding:10px 12px;margin-bottom:12px;background:var(--surface2)}
+.pg-modo-tit{font-size:11px;font-weight:700;color:var(--t2);margin-bottom:6px}
+.pg-op{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.pg-op:has(input:checked){background:var(--surface1);border-color:var(--line2)}
+.pg-op input{margin-top:3px;width:15px;height:15px;accent-color:var(--blue);flex-shrink:0}
+.pg-op b{display:block;font-size:12.5px;color:var(--t1)}
+.pg-op small{display:block;font-size:11px;color:var(--t3);margin-top:1px}
+.cp-parc-pago{font-size:10px;color:var(--blue);font-weight:600}
+.cpd-baixas{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+.cpd-bx{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.cpd-bx:last-child{border-bottom:none}
+.cpd-bx-n{font:700 11px 'JetBrains Mono',monospace;color:var(--t3)}
+.cpd-bx-desc b{display:block;font:600 12px 'JetBrains Mono',monospace;color:var(--t1)}
+.cpd-bx-desc small{display:block;font-size:10.5px;color:var(--t3)}
+.cpd-bx-v{font:700 12.5px 'JetBrains Mono',monospace;color:var(--t1)}
+.cpd-baixas + .cpd-tot{margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -2889,7 +2909,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
           <option value="divida">📉 Dívidas</option>
         </select>
         <select class="fil-extra" id="cp-fil-st" onchange="renderContas()" style="background:var(--surface2);border:1px solid var(--line);color:var(--t1);padding:6px 10px;border-radius:var(--r2);font-size:11px;font-family:'Sora',sans-serif">
-          <option value="">Todos os status</option><option>Pendente</option><option>Pago</option><option>Vencida</option><option>No cartão</option>
+          <option value="">Todos os status</option><option>Pendente</option><option value="Parcial">Pago em parte</option><option>Pago</option><option>Vencida</option><option>No cartão</option>
         </select>
         <select class="fil-extra" id="cp-fil-cat" onchange="renderContas()" style="background:var(--surface2);border:1px solid var(--line);color:var(--t1);padding:6px 10px;border-radius:var(--r2);font-size:11px;font-family:'Sora',sans-serif"></select>
 <button type="button" class="fil-tgl" onclick="this.closest('.fil-mob').classList.toggle('aberto');atualizarFiltrosMob()" aria-expanded="false">⚙ Mais filtros</button>
@@ -4020,12 +4040,18 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
           <span style="font-size:11px;color:var(--t3)">Vence em <span id="pg-venc" style="color:var(--t2)">—</span></span>
           <span style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--amber)" id="pg-valor-orig">—</span>
         </div>
+        <div class="pg-parciais" id="pg-parciais" style="display:none"></div>
       </div>
       <div class="form-grid cols2" style="margin-bottom:12px">
         <div class="fg"><label>Data do pagamento *</label><input type="date" id="pg-data"></div>
         <div class="fg"><label>Valor pago *</label><input type="number" id="pg-valor" step="0.01" min="0" oninput="updPgDif()"></div>
       </div>
       <div id="pg-dif" style="display:none;font-size:11px;margin-bottom:12px"></div>
+      <div class="pg-modo" id="pg-modo" style="display:none" role="radiogroup" aria-labelledby="pg-modo-tit">
+        <div class="pg-modo-tit" id="pg-modo-tit">O valor é menor que o que falta pagar. Como registrar?</div>
+        <label class="pg-op"><input type="radio" name="pg-modo" value="parcial" checked onchange="updPgDif()"><span><b>Baixa parcial</b><small id="pg-op-parcial">—</small></span></label>
+        <label class="pg-op"><input type="radio" name="pg-modo" value="desconto" onchange="updPgDif()"><span><b>Quitar com desconto</b><small id="pg-op-desconto">—</small></span></label>
+      </div>
       <div class="form-grid" style="margin-bottom:12px">
         <div class="fg"><label>Conta bancária (débito)</label>
           <select id="pg-caixa"><option value="">— Sem vínculo de caixa —</option></select>
@@ -4037,7 +4063,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
     </div>
     <div class="modal-ft">
       <button class="btn btn-ghost btn-cancel" onclick="closeM('m-pagar')">Cancelar</button>
-      <button class="btn btn-green" onclick="confirmarPagamento()">✓ Confirmar Pagamento</button>
+      <button class="btn btn-green" id="pg-btn" onclick="confirmarPagamento()">✓ Confirmar Pagamento</button>
     </div>
   </div>
 </div>
@@ -6397,7 +6423,7 @@ const RELATORIOS = [
       const cats = categoriasCR(x.lancs('Despesa', p.ini, p.fim));
       const lista = pagaveis(d);
       const a30 = lista.filter(i => { const dd = diasAte(i.venc); return i.soma && i.aberto && !i.estimado && dd !== null && dd <= 30; });
-      const venc = a30.filter(i => i.status === 'Vencida');
+      const venc = a30.filter(vencidoPagar);
       const parcDiv = +(d.divs || []).reduce((a, dv) => a + (saldoDivida(dv) > 0 ? (+dv.mensal || 0) : 0), 0).toFixed(2);
       const recMes = R / p.n;
       const pctN = v => pctCR(v);
@@ -10380,8 +10406,9 @@ function consolidarOrcamento(d, mes, ano, comCartao){
   // Conta a pagar em aberto no mês também é dinheiro comprometido na categoria
   contasPend.forEach(c => {
     const g = pega('Despesa', c.cat || papel('outrasDespesas'));
-    g.pend += c.valor || 0;
-    if(c.subcat && g.subs[c.subcat]) g.subs[c.subcat].pend += c.valor || 0;
+    const falta = saldoConta(c);     // paga em parte: o que já saiu está nos lançamentos
+    g.pend += falta;
+    if(c.subcat && g.subs[c.subcat]) g.subs[c.subcat].pend += falta;
   });
   Object.values(cats).forEach(g => {
     g.real = +g.real.toFixed(2); g.pend = +g.pend.toFixed(2);
@@ -11212,22 +11239,38 @@ function diasAte(dateStr){
   if(!dateStr) return null;
   return Math.round((new Date(dateStr + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5);
 }
+// ── Baixa parcial ──
+// Pagar só uma parte da conta não a quita. Cada pagamento em parte fica guardado na conta:
+//   c.pags = [{ id, data, valor, caixaId, caixaNome, obs, em }]
+// e gera o seu próprio lançamento, na data em que o dinheiro saiu. A conta fica "Parcial", com o resto
+// em aberto, até o pagamento que completa o valor (ou a quitação com desconto).
+const baixasConta = c => (c && Array.isArray(c.pags) ? c.pags : []);
+const pagoParcialConta = c => +baixasConta(c).reduce((a, p) => a + (+p.valor || 0), 0).toFixed(2);
+// Quanto falta pagar da conta (paga = 0)
+function saldoConta(c){
+  if(!c || statusConta(c) === 'Pago') return 0;
+  return Math.max(0, +((+c.valor || 0) - pagoParcialConta(c)).toFixed(2));
+}
+
 // Status derivado da conta (compara datas, nunca horas: o que vence hoje NÃO está vencido)
 function statusConta(c){
   if(!c) return 'Pendente';
   // Conta atrelada a cartão: quem sai do caixa é a fatura, não a conta
   if(c.ccId) return 'No cartão';
   if(c.status === 'Pago' || c.dataPg) return 'Pago';
+  if(pagoParcialConta(c) > 0) return 'Parcial';    // pago em parte: o resto continua em aberto
   if(c.venc && c.venc < today()) return 'Vencida';
   return 'Pendente';
 }
 
-// Conta que ainda exige pagamento pelo caixa (pendente ou vencida). Conta no cartão fica
-// de fora: ela já está dentro da fatura, que é o compromisso de caixa de verdade.
+// Conta que ainda exige pagamento pelo caixa (pendente, vencida ou paga só em parte). Conta no cartão
+// fica de fora: ela já está dentro da fatura, que é o compromisso de caixa de verdade.
 function contaEmAberto(c){
   const st = statusConta(c);
-  return st === 'Pendente' || st === 'Vencida';
+  return st === 'Pendente' || st === 'Vencida' || st === 'Parcial';
 }
+// Item de Contas a Pagar em atraso (a conta paga em parte também atrasa, pelo que falta)
+const vencidoPagar = x => x.status === 'Vencida' || (x.status === 'Parcial' && !!x.atrasada);
 
 // ── Conta a pagar no cartão de crédito ──
 // A conta atrelada a um cartão vira uma compra espelho (1x) na fatura, na data do
@@ -11351,7 +11394,7 @@ function encerrarRecorrencia(serieId, removerFuturas){
   (d.contas || []).forEach(c => { if(c.serieId === serieId) c.recAtiva = false; });
   if(removerFuturas){
     d.contas = (d.contas || []).filter(c =>
-      !(c.serieId === serieId && statusConta(c) !== 'Pago' && c.venc > hoje));
+      !(c.serieId === serieId && statusConta(c) !== 'Pago' && !pagoParcialConta(c) && c.venc > hoje));
     sincronizarContasNoCartao(d);
   }
   ss(d);
@@ -11848,6 +11891,8 @@ function saveConta(){
     const c = d.contas.find(x => x.id === editId);
     if(!c) return;
     const eraPago = statusConta(c) === 'Pago';
+    const bs0 = baixasConta(c);
+    if(bs0.length && ccId) return falha('Esta conta já tem pagamento registrado (em partes): desfaça os pagamentos antes de lançá-la no cartão.');
 
     const aplicar = (alvo, primeira) => {
       const nl = alvo.totalParcelas > 1 ? ` (${alvo.parcela}/${alvo.totalParcelas})` : '';
@@ -11869,7 +11914,28 @@ function saveConta(){
     }
 
     // Status (no cartão não há pagamento próprio: desfaz o que houver e segue a fatura)
-    if(ccId){
+    if(bs0.length){
+      // paga em partes: os pagamentos feitos continuam; marcar como paga registra o que falta
+      if(st === 'Pago' && !eraPago){
+        const falta = saldoConta(c);
+        if(falta > 0){
+          const p = { id:uid(), data:dataPg || today(), valor:falta, caixaId, caixaNome:nomeCaixa(caixaId), obs:'', em:new Date().toISOString() };
+          c.pags.push(p); gerarLancDaBaixa(c, p, d);
+        }
+        Object.assign(c, { status:'Pago', dataPg:dataPg || today(), valorPago:pagoParcialConta(c), caixaId, caixaNome:nomeCaixa(caixaId) });
+      } else if(st !== 'Pago' && eraPago){
+        // voltar para "em aberto": desfaz o pagamento que quitou a conta
+        const p = c.pags[c.pags.length - 1];
+        removerLancDaBaixa(p, d); c.pags = c.pags.slice(0, -1); if(!c.pags.length) delete c.pags;
+        Object.assign(c, { status:'Pendente', dataPg:'', valorPago:null, caixaId:'', caixaNome:'' });
+      }
+      // o valor da conta ficou menor ou igual ao que já foi pago: está quitada
+      if(statusConta(c) === 'Parcial' && pagoParcialConta(c) >= (+c.valor || 0) - 0.005){
+        const u = c.pags[c.pags.length - 1];
+        Object.assign(c, { status:'Pago', dataPg:u.data, valorPago:pagoParcialConta(c), caixaId:u.caixaId || '', caixaNome:u.caixaNome || '' });
+      }
+      sincronizarLancsBaixas(c, d);
+    } else if(ccId){
       c.status = 'Pendente';
       c.dataPg = '';
       c.valorPago = null;
@@ -11951,6 +12017,7 @@ function saveConta(){
 
 // ── Lançamento espelho da conta paga ──
 function gerarLancDaConta(c, d){
+  if(baixasConta(c).length) return;     // paga em partes: cada pagamento já tem o seu lançamento
   if(d.lancs.some(l => l.refContaId === c.id && l.status !== 'cancelado')) return;
   const valor = c.valorPago != null ? c.valorPago : c.valor;
   const lanc = {
@@ -11967,6 +12034,60 @@ function gerarLancDaConta(c, d){
   };
   d.lancs.push(lanc);
   if(lanc.caixaId) lancToCaixa(lanc, d);
+}
+
+// Lançamento de um pagamento em parte (baixa), na data em que o dinheiro saiu
+function gerarLancDaBaixa(c, p, d){
+  if(d.lancs.some(l => l.refPagId === p.id)) return;
+  const lanc = {
+    id: uid(), data: p.data, tipo: 'Despesa',
+    cat: c.cat || papel('outrasDespesas'), subcat: c.subcat || '',
+    desc: c.desc, valor: +p.valor,
+    caixaId: p.caixaId || '', caixaNome: p.caixaNome || '',
+    pago: 'Pago',
+    obs: ['Gerado de Contas a Pagar (pagamento em partes)',
+          c.totalParcelas > 1 ? `parcela ${c.parcela}/${c.totalParcelas}` : '', p.obs || ''].filter(Boolean).join(' · '),
+    ts: Date.now(), status: 'ativo', origem: 'conta', refContaId: c.id, refPagId: p.id
+  };
+  d.lancs.push(lanc);
+  if(lanc.caixaId) lancToCaixa(lanc, d);
+}
+function removerLancDaBaixa(p, d){
+  d.lancs.filter(l => l.refPagId === p.id).forEach(l => {
+    (d.bancos || []).forEach(b => { b.movs = (b.movs || []).filter(m => m.refLancId !== l.id); });
+  });
+  d.lancs = d.lancs.filter(l => l.refPagId !== p.id);
+}
+// Numera os pagamentos ("Aluguel — 2º pagamento (quitação)") e acompanha a categoria da conta
+function sincronizarLancsBaixas(c, d){
+  const bs = baixasConta(c), quitada = statusConta(c) === 'Pago';
+  bs.forEach((p, i) => {
+    const l = d.lancs.find(x => x.refPagId === p.id);
+    if(!l) return;
+    l.desc = `${c.desc} — ${i + 1}º pagamento${quitada && i === bs.length - 1 ? ' (quitação)' : ''}`;
+    l.cat = c.cat || papel('outrasDespesas'); l.subcat = c.subcat || '';
+    (d.bancos || []).forEach(b => (b.movs || []).forEach(m => { if(m.refLancId === l.id){ m.desc = l.desc; m.cat = l.cat; } }));
+  });
+}
+// Desfaz um pagamento em parte: o lançamento sai e o valor volta a ficar em aberto
+function desfazerBaixa(contaId, pagId){
+  const d = gs(), c = d.contas.find(x => x.id === contaId);
+  if(!c) return;
+  const bs = baixasConta(c), p = bs.find(x => x.id === pagId);
+  if(!p) return;
+  removerLancDaBaixa(p, d);
+  c.pags = bs.filter(x => x.id !== pagId);
+  if(!c.pags.length) delete c.pags;
+  if(c.status === 'Pago' || c.dataPg){      // deixa de estar quitada
+    Object.assign(c, { status:'Pendente', dataPg:'', valorPago:null, obsPagamento:'', caixaId:'', caixaNome:'' });
+  }
+  sincronizarLancsBaixas(c, d);
+  ss(d); refreshAll();
+}
+// Pelo detalhe: pede confirmação antes de desfazer um pagamento em parte
+function cpdDesfazerBaixa(contaId, pagId){
+  const c = gs().contas.find(x => x.id === contaId), p = c && baixasConta(c).find(x => x.id === pagId);
+  if(p && confirm(`Desfazer o pagamento de ${fmtR(p.valor)} feito em ${fmtDataBR(p.data)}?\n\nO lançamento dele é removido e o valor volta a ficar em aberto.`)) desfazerBaixa(contaId, pagId);
 }
 
 // Remove o lançamento (e a movimentação bancária) gerado por uma conta
@@ -11990,13 +12111,21 @@ function pagarConta(id){
   document.getElementById('pg-venc').textContent = (c.venc || '').split('-').reverse().join('/');
   document.getElementById('pg-valor-orig').textContent = fmtR(c.valor);
   document.getElementById('pg-data').value  = today();
-  document.getElementById('pg-valor').value = c.valor;
+  // já paga em parte: o valor sugerido é o que falta, e o quadro mostra o que já foi pago
+  const bs = baixasConta(c), falta = saldoConta(c);
+  document.getElementById('pg-valor').value = bs.length ? falta : c.valor;
   document.getElementById('pg-obs').value   = '';
+  const parc = document.getElementById('pg-parciais');
+  if(parc){ parc.style.display = bs.length ? 'block' : 'none';
+    parc.innerHTML = bs.length ? `Já pago <b>${fmtR(pagoParcialConta(c))}</b> em ${bs.length} pagamento${bs.length > 1 ? 's' : ''} · falta <b>${fmtR(falta)}</b>` : ''; }
+  const op = document.querySelector('input[name="pg-modo"][value="parcial"]'); if(op) op.checked = true;   // valor menor = baixa parcial
   const sub = document.getElementById('pg-sub');
   if(sub) sub.textContent = c.serieId
     ? `Ocorrência ${c.serieNum} · ${(PERIODICIDADES[c.rec]||{}).label || 'recorrente'}`
     : c.totalParcelas > 1 ? `Parcela ${c.parcela} de ${c.totalParcelas}` : 'Conta única';
-  if(c.caixaId){ const cx = document.getElementById('pg-caixa'); if(cx) cx.value = c.caixaId; }
+  // conta bancária: a da conta ou, se já foi paga em parte, a do último pagamento
+  const cxPadrao = c.caixaId || (bs.length ? bs[bs.length - 1].caixaId || '' : '');
+  if(cxPadrao){ const cx = document.getElementById('pg-caixa'); if(cx) cx.value = cxPadrao; }
   updPgDif();
   document.getElementById('m-pagar').style.display = 'flex';
 }
@@ -12023,19 +12152,27 @@ function abrirDivida(id){
   if(card) card.scrollIntoView({ behavior:'smooth', block:'start' });
 }
 
-// Mostra juros/multa ou desconto quando o valor pago difere do previsto
+// Valor diferente do que falta pagar: a mais = juros/multa; a menos = baixa parcial (o resto
+// continua em aberto) ou quitação com desconto — a escolha começa em "baixa parcial"
+const modoPagamento = () => document.querySelector('input[name="pg-modo"]:checked')?.value || 'parcial';
 function updPgDif(){
   const d = gs();
   const c = d.contas.find(x => x.id === document.getElementById('pg-conta-id')?.value);
-  const el = document.getElementById('pg-dif');
+  const el = document.getElementById('pg-dif'), modo = document.getElementById('pg-modo'), btn = document.getElementById('pg-btn');
   if(!c || !el) return;
   const pago = parseFloat(document.getElementById('pg-valor')?.value) || 0;
-  const dif  = +(pago - c.valor).toFixed(2);
-  if(Math.abs(dif) < 0.005){ el.style.display = 'none'; return; }
+  const temBaixas = baixasConta(c).length > 0, falta = temBaixas ? saldoConta(c) : +(c.valor || 0);
+  const dif  = +(pago - falta).toFixed(2);
+  const menor = pago > 0 && dif <= -0.005, parcial = menor && modoPagamento() === 'parcial';
+  if(modo) modo.style.display = menor ? 'block' : 'none';
+  if(menor){
+    set('pg-op-parcial', `Fica como pago em parte: faltam ${fmtR(-dif)}, que continuam em Contas a Pagar.`);
+    set('pg-op-desconto', `A conta fica paga, com ${fmtR(-dif)} de desconto.`);
+  }
+  if(btn) btn.textContent = parcial ? 'Registrar baixa parcial' : menor ? '✓ Quitar com desconto' : temBaixas ? '✓ Pagar o restante' : '✓ Confirmar Pagamento';
+  if(menor || Math.abs(dif) < 0.005){ el.style.display = 'none'; return; }
   el.style.display = 'block';
-  el.innerHTML = dif > 0
-    ? `<span style="color:var(--amber)">↑ ${fmtR(dif)} a mais que o previsto (juros/multa)</span>`
-    : `<span style="color:var(--green)">↓ ${fmtR(-dif)} de desconto</span>`;
+  el.innerHTML = `<span style="color:var(--amber)">↑ ${fmtR(dif)} a mais que ${temBaixas ? 'o que falta' : 'o previsto'} (juros/multa)</span>`;
 }
 
 function confirmarPagamento(){
@@ -12047,25 +12184,37 @@ function confirmarPagamento(){
   const caixa = document.getElementById('pg-caixa')?.value || '';
   const obs   = document.getElementById('pg-obs')?.value?.trim() || '';
   if(!valor || valor <= 0){ alert('Informe o valor pago.'); return; }
+  const caixaNome = caixa ? ((d.bancos||[]).find(b => b.id === caixa)?.nome || '') : '';
+  const temBaixas = baixasConta(c).length > 0, falta = temBaixas ? saldoConta(c) : +(c.valor || 0);
+  const parcial = valor < falta - 0.005 && modoPagamento() === 'parcial';
 
-  c.status    = 'Pago';
-  c.dataPg    = data;
-  c.valorPago = +valor.toFixed(2);
-  c.caixaId   = caixa;
-  c.caixaNome = caixa ? ((d.bancos||[]).find(b => b.id === caixa)?.nome || '') : '';
-  c.obsPagamento = obs;
-  removerLancDaConta(c, d);
-  gerarLancDaConta(c, d);
+  if(parcial || temBaixas){
+    // pagamento em partes: cada pagamento tem o seu lançamento, na data em que o dinheiro saiu
+    const p = { id:uid(), data, valor:+valor.toFixed(2), caixaId:caixa, caixaNome, obs, em:new Date().toISOString() };
+    c.pags = [...baixasConta(c), p];
+    if(!parcial)   // este pagamento completa a conta (ou a quita com desconto/juros)
+      Object.assign(c, { status:'Pago', dataPg:data, valorPago:pagoParcialConta(c), caixaId:caixa, caixaNome, obsPagamento:obs });
+    gerarLancDaBaixa(c, p, d);
+    sincronizarLancsBaixas(c, d);
+  } else {
+    // de uma vez: quita a conta (valor diferente do previsto = juros/multa ou desconto)
+    Object.assign(c, { status:'Pago', dataPg:data, valorPago:+valor.toFixed(2), caixaId:caixa, caixaNome, obsPagamento:obs });
+    removerLancDaConta(c, d);
+    gerarLancDaConta(c, d);
+  }
   ss(d);
   closeM('m-pagar');
   refreshAll();
 }
 
 // Desfaz o pagamento: a conta volta a pendente e o lançamento é removido
+// (paga em partes: desfaz o último pagamento — a conta volta a ficar parcial ou em aberto)
 function desfazerPagamento(id){
   const d = gs();
   const c = d.contas.find(x => x.id === id);
   if(!c) return;
+  const bs = baixasConta(c);
+  if(bs.length) return desfazerBaixa(c.id, bs[bs.length - 1].id);
   removerLancDaConta(c, d);
   c.status = 'Pendente';
   c.dataPg = '';
@@ -12078,7 +12227,7 @@ function desfazerPagamento(id){
 // ── Exclusão com escopo (conta única, parcelamento ou série recorrente) ──
 // Conta paga fica travada: só se exclui depois de voltar a ficar em aberta (desfazendo o pagamento).
 // A conta lançada no cartão fica travada quando a fatura em que ela entrou já foi paga.
-const contaPagaTravada = (c, d) => statusConta(c) === 'Pago' || (!!c.ccId && !!(faturaDaConta(c, d) || {}).paga);
+const contaPagaTravada = (c, d) => statusConta(c) === 'Pago' || pagoParcialConta(c) > 0 || (!!c.ccId && !!(faturaDaConta(c, d) || {}).paga);
 function delConta(id){
   const d = gs();
   const c = d.contas.find(x => x.id === id);
@@ -12099,13 +12248,18 @@ function delConta(id){
     </button>`;
 
   if(contaPagaTravada(c, d)){
-    const noCartao = statusConta(c) !== 'Pago';
+    const stC = statusConta(c), noCartao = !!c.ccId && stC !== 'Pago', parcial = stC === 'Parcial';
+    const ultB = baixasConta(c).slice(-1)[0];
     aviso.innerHTML = noCartao
       ? '🔒 <strong>Esta conta já foi paga junto com a fatura do cartão.</strong> Para excluí-la, desfaça antes o pagamento da fatura.'
-      : `🔒 <strong>Esta conta está paga${c.dataPg ? ` (em ${fmtDataBR(c.dataPg)})` : ''}.</strong> Conta paga não pode ser excluída: para excluir, desfaça o pagamento e ela volta a ficar em aberto.`;
+      : parcial
+        ? `🔒 <strong>Esta conta tem pagamento parcial (${fmtR(pagoParcialConta(c))} de ${fmtR(c.valor)}).</strong> Conta com pagamento não pode ser excluída: para excluir, desfaça os pagamentos.`
+        : `🔒 <strong>Esta conta está paga${c.dataPg ? ` (em ${fmtDataBR(c.dataPg)})` : ''}.</strong> Conta paga não pode ser excluída: para excluir, desfaça o pagamento e ela volta a ficar em aberto.`;
     opts.innerHTML = noCartao
       ? botao('btn-ghost', '💳 Ver a fatura do cartão', 'Lá dá para desfazer o pagamento da fatura', `closeM('m-del-conta');abrirFaturaDaConta('${c.id}')`)
-      : botao('btn-ghost', '↩ Desfazer o pagamento', 'A conta volta a ficar em aberto; o lançamento do pagamento é removido', `desfazerPagamento('${c.id}');delConta('${c.id}')`);
+      : ultB
+        ? botao('btn-ghost', '↩ Desfazer o último pagamento', `O pagamento de ${fmtR(ultB.valor)} (${fmtDataBR(ultB.data)}) é removido e o valor volta a ficar em aberto`, `desfazerPagamento('${c.id}');delConta('${c.id}')`)
+        : botao('btn-ghost', '↩ Desfazer o pagamento', 'A conta volta a ficar em aberto; o lançamento do pagamento é removido', `desfazerPagamento('${c.id}');delConta('${c.id}')`);
   } else if(c.serieId){
     const serie   = d.contas.filter(x => x.serieId === c.serieId);
     const futuras = serie.filter(x => x.venc > c.venc && statusConta(x) !== 'Pago').length;
@@ -12117,8 +12271,11 @@ function delConta(id){
   } else if(c.grupoId && c.totalParcelas > 1){
     const grupo = d.contas.filter(x => x.grupoId === c.grupoId);
     const pagas = grupo.filter(x => contaPagaTravada(x, d)).length, abertas = grupo.length - pagas;
+    const parciais = grupo.filter(x => statusConta(x) === 'Parcial').length;
     aviso.innerHTML = `Esta é a parcela <strong>${c.parcela} de ${c.totalParcelas}</strong> de um parcelamento com ${grupo.length} parcela(s) cadastrada(s)`
-      + (pagas ? `, sendo <strong>${pagas} já paga(s)</strong>. As pagas ficam: não são excluídas.` : '.');
+      + (!pagas ? '.' : parciais
+        ? `, sendo <strong>${pagas} com pagamento</strong> (${parciais} paga${parciais > 1 ? 's' : ''} em parte). As que têm pagamento ficam: não são excluídas.`
+        : `, sendo <strong>${pagas} já paga(s)</strong>. As pagas ficam: não são excluídas.`);
     opts.innerHTML =
       botao('btn-red btn-out', 'Excluir somente esta parcela', 'As demais parcelas continuam', `execDelConta('uma')`) +
       botao('btn-red',   pagas ? `Excluir as ${abertas} parcela(s) em aberto` : 'Excluir todo o parcelamento',
@@ -12215,10 +12372,13 @@ function pagaveis(d){
         aberto:false, soma:false, fat:faturaDaConta(c, d) });
       return;
     }
-    const pago = st === 'Pago';
+    const pago = st === 'Pago', parcial = st === 'Parcial';
+    const ultB = parcial ? baixasConta(c).slice(-1)[0] : null;
+    // paga em parte: vale o que falta; o que já foi pago fica em pagoParcial
     out.push({ ...base, tipo:'conta', origem:'conta',
-      valor:+((pago && c.valorPago != null ? c.valorPago : c.valor) || 0).toFixed(2),
-      aberto:!pago, soma:true, dataPg:c.dataPg || '', caixaNome:c.caixaNome || '' });
+      valor:+((pago ? (c.valorPago != null ? c.valorPago : c.valor) : parcial ? saldoConta(c) : c.valor) || 0).toFixed(2),
+      aberto:!pago, soma:true, dataPg:c.dataPg || '', caixaNome:c.caixaNome || (ultB ? ultB.caixaNome || '' : ''),
+      ...(parcial ? { pagoParcial:pagoParcialConta(c), valorConta:+(c.valor || 0), atrasada:c.venc < hj, ultBaixa:ultB } : {}) });
   });
 
   // ── Faturas de cartão: o valor da fatura no mês em que ela vence ──
@@ -12424,15 +12584,16 @@ function renderContas(){
   const soma = l => +l.reduce((a, x) => a + x.valor, 0).toFixed(2);
   const somados  = items.filter(x => x.soma);
   const abertos  = somados.filter(x => x.aberto);
-  const vencidos = somados.filter(x => x.status === 'Vencida');
+  const vencidos = somados.filter(vencidoPagar);
   const em7 = abertos.filter(x => { if(x.estimado) return false; const dd = diasAte(x.venc); return dd !== null && dd >= 0 && dd <= 7; });
   const faturasAb = abertos.filter(x => x.tipo === 'fatura');
   set('ck-total-lbl', 'Total a pagar' + (temMes ? ` · ${MESES3[parseInt(mesF)]}/${anoF || anoRef()}` : anoF ? ` · ${anoF}` : ''));
-  set('ck-total', fmtR(soma(somados)));
+  const emParte = l => +l.reduce((a, x) => a + (x.pagoParcial || 0), 0).toFixed(2);   // pago em parte (conta Parcial)
+  set('ck-total', fmtR(soma(somados) + emParte(somados)));
   set('ck-total-sub', resumoQtdPagar(somados));
   set('ck-pend', fmtR(soma(abertos)));
   set('ck-pend-sub', faturasAb.length ? `inclui 💳 ${fmtR(soma(faturasAb))} de cartão` : '');
-  set('ck-pago', fmtR(soma(somados.filter(x => !x.aberto))));
+  set('ck-pago', fmtR(soma(somados.filter(x => !x.aberto)) + emParte(somados)));
   setC('ck-venc', fmtR(soma(vencidos)), vencidos.length ? 'var(--red)' : '');
   set('ck-venc-sub', vencidos.length ? `${resumoQtdPagar(vencidos)} em atraso` : 'nenhuma em atraso');
   set('ck-7d', fmtR(soma(em7)));
@@ -12534,7 +12695,7 @@ function celulaVencPagar(x){
     : dias <= 7 ? `<div style="font-size:9px;color:var(--amber)">Vence em ${dias}d</div>`
     : '';
   return `<td>
-        <div class="mono" style="color:${x.status==='Vencida'?'var(--red)':'var(--t2)'}">${x.venc}</div>
+        <div class="mono" style="color:${vencidoPagar(x)?'var(--red)':'var(--t2)'}">${x.venc}</div>
         ${diasLabel}
       </td>`;
 }
@@ -12611,10 +12772,12 @@ function linhaContaPagar(x, d){
     ? `<span class="badge bdg-blue" style="font-size:9px">${c.parcela}/${c.totalParcelas}</span>` : '';
   const recLabel = c.serieId
     ? `<span class="cp-rec-badge" title="Conta recorrente${c.recAtiva===false?' (encerrada)':''}">🔁 ${(PERIODICIDADES[c.rec]||{}).curto || ''}${c.recAtiva===false?' (fim)':''}</span>` : '';
-  const valorMostrado = st === 'Pago' && c.valorPago != null ? c.valorPago : c.valor;
-  const difPg = st === 'Pago' && c.valorPago != null && Math.abs(c.valorPago - c.valor) > 0.005
+  const parcial = st === 'Parcial';
+  const valorMostrado = parcial ? x.valor : st === 'Pago' && c.valorPago != null ? c.valorPago : c.valor;
+  const difPg = parcial ? `<div class="cp-nota">falta · de ${fmtR(c.valor)}</div>`
+    : st === 'Pago' && c.valorPago != null && Math.abs(c.valorPago - c.valor) > 0.005
     ? `<div style="font-size:9px;color:${c.valorPago > c.valor ? 'var(--amber)' : 'var(--green)'}">previsto ${fmtR(c.valor)}</div>` : '';
-  const stBdg = { Pago:'bdg-green', Pendente:'bdg-amber', Vencida:'bdg-red', 'No cartão':'bdg-purple' };
+  const stBdg = { Pago:'bdg-green', Pendente:'bdg-amber', Vencida:'bdg-red', 'No cartão':'bdg-purple', Parcial:'bdg-blue' };
   return `<tr class="cp-clic${c.serieId ? ' cp-serie-row' : ''}" data-chave="${escAttr(x.chave)}" onclick="cpLinhaClique(event, this.dataset.chave)">
       ${celulaVencPagar(x)}
       <td style="color:var(--t1)">
@@ -12627,14 +12790,17 @@ function linhaContaPagar(x, d){
       <td class="mono" style="color:var(--t3)">
         ${fat ? `<div style="font-size:10px;color:var(--purple)">💳 ${escHtml(fat.cc.nome)}</div>
                  <div style="font-size:9px;color:var(--t3)">fatura ${MESES3[fat.mes]}/${String(fat.ano).slice(2)} · ${fat.paga ? 'paga ✓' : 'vence ' + fmtDataBR(fat.venc)}</div>`
+              : parcial ? `<div class="cp-parc-pago">${fmtR(x.pagoParcial)} pago</div><div style="font-size:9px;color:var(--t3)">último em ${fmtDataBR(x.ultBaixa.data)}</div>`
               : (c.dataPg||'—')}
-        ${c.caixaNome ? `<div style="font-size:9px;color:var(--t3)">🏦 ${c.caixaNome}</div>` : ''}
+        ${x.caixaNome ? `<div style="font-size:9px;color:var(--t3)">🏦 ${x.caixaNome}</div>` : ''}
       </td>
-      <td><span class="badge ${fat && fat.paga ? 'bdg-green' : (stBdg[st]||'bdg-gray')}" ${fat ? 'title="Paga junto com a fatura do cartão"' : ''}>${fat ? (fat.paga ? '💳 Fatura paga' : '💳 No cartão') : st}</span></td>
+      <td><span class="badge ${fat && fat.paga ? 'bdg-green' : (stBdg[st]||'bdg-gray')}" ${fat ? 'title="Paga junto com a fatura do cartão"' : parcial ? `title="Pago ${escAttr(fmtR(x.pagoParcial))} de ${escAttr(fmtR(c.valor))}; falta ${escAttr(fmtR(x.valor))}"` : ''}>${fat ? (fat.paga ? '💳 Fatura paga' : '💳 No cartão') : parcial ? 'Parcial' : st}</span></td>
       ${acoesPagar(c.desc, [
         fat ? { r:'💳 Ver fatura do cartão', f:`abrirFaturaDaConta('${c.id}')` }
+          : parcial ? { r:'✓ Pagar o restante', f:`pagarConta('${c.id}')`, c:'btn-green' }
           : st !== 'Pago' ? { r:'✓ Pagar', f:`pagarConta('${c.id}')`, c:'btn-green' }
-          : { r:'↩ Desfazer pagamento', f:`desfazerPagamento('${c.id}')` },
+          : { r:baixasConta(c).length ? '↩ Desfazer o último pagamento' : '↩ Desfazer pagamento', f:`desfazerPagamento('${c.id}')` },
+        parcial ? { r:'↩ Desfazer o último pagamento', f:`desfazerPagamento('${c.id}')` } : null,
         { r:'✎ Editar', f:`editConta('${c.id}')` },
         { r:'🔎 Detalhes e parcelas', f:`abrirDetalhePagar('${x.chave}')` },
         { r:'✕ Excluir', f:`delConta('${c.id}')`, c:'btn-red' } ])}
@@ -12724,7 +12890,7 @@ function linhaDividaPagar(x){
 // abrem por cima dele, e ele se redesenha sozinho quando os dados mudam (refreshAll).
 let _cpDet = null, _cpDetFiltro = 'todas';
 const nomeSemParcela = s => String(s || '').replace(/\s*\(\d+\/\d+\)\s*$/, '');
-const BDG_PAGAR = { Pago:'bdg-green', Pendente:'bdg-amber', Vencida:'bdg-red', 'No cartão':'bdg-purple', Estimada:'bdg-gray' };
+const BDG_PAGAR = { Pago:'bdg-green', Pendente:'bdg-amber', Vencida:'bdg-red', 'No cartão':'bdg-purple', Estimada:'bdg-gray', Parcial:'bdg-blue' };
 // Clique na linha da lista (fora dos botões dela)
 function cpLinhaClique(ev, chave){
   if(ev.target.closest('button, a, input, select, label, .cp-acoes')) return;
@@ -12779,6 +12945,8 @@ function situacaoPagarTxt(y){
     : y.fat.paga ? `paga na fatura de ${mesAno(y.fat.mes, y.fat.ano)}` : `na fatura de ${mesAno(y.fat.mes, y.fat.ano)}, que vence ${fmtDataBR(y.fat.venc)}`;
   if(y.status === 'Pago') return (y.dataPg ? `paga em ${fmtDataBR(y.dataPg)}` : 'paga') + (y.caixaNome ? ` · ${y.caixaNome}` : '');
   const dd = diasAte(y.venc);
+  if(y.status === 'Parcial') return `pago ${fmtR(y.pagoParcial)} de ${fmtR(y.valorConta)}`
+    + (dd === null ? '' : dd < 0 ? ` · venceu há ${-dd} ${dd === -1 ? 'dia' : 'dias'}` : dd === 0 ? ' · vence hoje' : ` · vence em ${dd} ${dd === 1 ? 'dia' : 'dias'}`);
   if(dd === null) return '';
   if(dd < 0) return `venceu há ${-dd} ${dd === -1 ? 'dia' : 'dias'}`;
   return dd === 0 ? 'vence hoje' : `vence em ${dd} ${dd === 1 ? 'dia' : 'dias'}`;
@@ -12833,7 +13001,8 @@ function renderDetalhePagar(){
   const info = [
     kv('Vencimento', x.estimado ? `${MESES[x.mes]}/${x.ano}` : fmtDataBR(x.venc), x.estimado ? 'sem dia definido' : ''),
     kv(pagoPagar(x) && v.pago != null ? 'Valor pago' : 'Valor', fmtR(pagoPagar(x) && v.pago != null ? v.pago : v.prev),
-      Math.abs(dif) >= 0.01 ? `previsto ${fmtR(v.prev)} · ${dif > 0 ? 'juros/multa' : 'desconto'} de ${fmtR(Math.abs(dif))}` : ''),
+      x.status === 'Parcial' ? `pago ${fmtR(x.pagoParcial)} · falta ${fmtR(x.valor)}`
+        : Math.abs(dif) >= 0.01 ? `previsto ${fmtR(v.prev)} · ${dif > 0 ? 'juros/multa' : 'desconto'} de ${fmtR(Math.abs(dif))}` : ''),
     kv('Situação', `<span class="badge ${stBdg}">${escHtml(stTxt)}</span>`, escHtml(situacaoPagarTxt(x))),
     kv(x.tipo === 'conta-cartao' ? 'No cartão' : 'Pago com', pagoCom, x.tipo === 'conta-cartao' && x.fat ? `fatura de ${MESES[x.fat.mes].toLowerCase()}/${x.fat.ano}` : ''),
     kv('Categoria', escHtml(x.cat || '—'), escHtml(x.subcat || '')),
@@ -12857,7 +13026,8 @@ function renderDetalhePagar(){
       : '<div class="dash-vazio">Nenhuma compra lançada nesta fatura.</div>'}`;
   } else if(g.itens.length > 1){
     const soma = l => +l.reduce((a, y) => a + (y.valor || 0), 0).toFixed(2);
-    const pagos = g.itens.filter(pagoPagar), abertos = g.itens.filter(y => !pagoPagar(y)), vencidas = abertos.filter(y => y.status === 'Vencida');
+    const pagos = g.itens.filter(pagoPagar), abertos = g.itens.filter(y => !pagoPagar(y)), vencidas = abertos.filter(vencidoPagar);
+    const pagoEmParte = +abertos.reduce((a, y) => a + (y.pagoParcial || 0), 0).toFixed(2), nParciais = abertos.filter(y => y.status === 'Parcial').length;
     const prox = abertos.slice().sort((a, b) => (a.venc || '').localeCompare(b.venc || ''))[0];
     const n = g.itens.length, pl = (k, um, varios) => `${k} ${k === 1 ? um : varios}`;
     const nome = g.tipo === 'serie' ? ['ocorrência', 'ocorrências'] : ['parcela', 'parcelas'];
@@ -12872,7 +13042,7 @@ function renderDetalhePagar(){
         ['Saldo devedor', fmtR(saldoDivida(x.dv)), `${pl(abertos.length, 'parcela', 'parcelas')} em aberto${vencidas.length ? ` · ${vencidas.length} vencida${vencidas.length > 1 ? 's' : ''}` : ''}`],
       ] : [
         ['Total', fmtR(soma(g.itens)), g.tipo === 'serie' ? `${pl(n, 'ocorrência gerada', 'ocorrências geradas')}` : pl(n, 'parcela', 'parcelas')],
-        ['Pagas', fmtR(soma(pagos)), `${pagos.length} de ${n}`],
+        ['Pagas', fmtR(soma(pagos) + pagoEmParte), `${pagos.length} de ${n}${nParciais ? ` · ${nParciais} em parte` : ''}`],
         ['Em aberto', fmtR(soma(abertos)), `${pl(abertos.length, nome[0], nome[1])}${vencidas.length ? ` · ${vencidas.length} vencida${vencidas.length > 1 ? 's' : ''}` : ''}`],
       ];
     tiles.push(['Próxima', prox ? (prox.estimado ? `${MESES3[prox.mes]}/${prox.ano}` : fmtDataBR(prox.venc)) : 'Tudo pago ✓',
@@ -12881,7 +13051,7 @@ function renderDetalhePagar(){
     const est = g.tipo === 'divida-est', totDv = +(x.dv && x.dv.total) || 0, pagoDv = est ? Math.max(0, totDv - saldoDivida(x.dv)) : 0;
     const pctPago = est ? (totDv > 0 ? Math.round(pagoDv / totDv * 100) : 0) : Math.round(pagos.length / n * 100);
     const progTxt = est ? `${pctPago}% pago · ${fmtR(pagoDv)} de ${fmtR(totDv)}` : `${pctPago}% pago · ${pagos.length} de ${n} ${nome[1]}`;
-    const filtro = { todas:() => true, abertas:y => !pagoPagar(y), pagas:pagoPagar, vencidas:y => y.status === 'Vencida' }[_cpDetFiltro] || (() => true);
+    const filtro = { todas:() => true, abertas:y => !pagoPagar(y), pagas:pagoPagar, vencidas:vencidoPagar }[_cpDetFiltro] || (() => true);
     const vis = g.itens.filter(filtro);
     const chip = (f, rot, k) => `<button type="button" class="cpd-chip" aria-pressed="${_cpDetFiltro === f}" onclick="cpdFiltrar('${f}')">${rot} <b>${k}</b></button>`;
     const linhas = vis.map(y => {
@@ -12916,7 +13086,16 @@ function renderDetalhePagar(){
     parcelas = `<div class="cpd-nota">${g.tipo === 'serie' ? 'Recorrência com uma ocorrência só gerada até agora.' : 'Pagamento único: esta conta não é parcelada.'}</div>`;
   }
   const corpo = document.getElementById('cpd-corpo');
-  if(corpo) corpo.innerHTML = `<div><div class="cpd-qual">${escHtml(qual)}</div><div class="cpd-info">${info}</div></div><div>${parcelas}</div>`;
+  const bxs = c ? baixasConta(c) : [];
+  const baixasHtml = bxs.length ? `<div class="cpd-sec"><span>Pagamentos desta conta</span></div>
+    <div class="cpd-baixas">${bxs.map((p, i) => `<div class="cpd-bx">
+        <span class="cpd-bx-n">${i + 1}º</span>
+        <span class="cpd-bx-desc"><b>${fmtDataBR(p.data)}</b><small>${[p.caixaNome ? '🏦 ' + escHtml(p.caixaNome) : 'sem conta bancária', p.obs ? escHtml(p.obs) : ''].filter(Boolean).join(' · ')}</small></span>
+        <span class="cpd-bx-v">${fmtR(p.valor)}</span>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="cpdDesfazerBaixa('${c.id}','${p.id}')" title="Desfazer este pagamento">↩ Desfazer</button>
+      </div>`).join('')}</div>
+    <div class="cpd-tot"><span>Pago: <b>${fmtR(pagoParcialConta(c))}</b> de ${fmtR(c.valor)}</span><span>${statusConta(c) === 'Pago' ? 'Quitada ✓' : `Falta: <b>${fmtR(saldoConta(c))}</b>`}</span></div>` : '';
+  if(corpo) corpo.innerHTML = `<div><div class="cpd-qual">${escHtml(qual)}</div><div class="cpd-info">${info}</div>${baixasHtml}</div><div>${parcelas}</div>`;
   const ft = document.getElementById('cpd-ft');
   if(ft) ft.innerHTML = acoesDetalhePagar(x);
   return true;
@@ -12933,12 +13112,15 @@ function acoesDetalhePagar(x){
   const c = x.conta;
   return b('✕ Excluir', `delConta('${c.id}')`, 'btn-red btn-out', true) + b('✎ Editar', `editConta('${c.id}')`)
     + (x.tipo === 'conta-cartao' ? b('💳 Ver fatura do cartão', sai(`abrirFaturaDaConta('${c.id}')`))
-      : x.aberto ? b('✓ Pagar', `pagarConta('${c.id}')`, 'btn-green') : b('↩ Desfazer pagamento', `cpdDesfazerConta('${c.id}')`));
+      : x.aberto ? b(x.status === 'Parcial' ? '✓ Pagar o restante' : '✓ Pagar', `pagarConta('${c.id}')`, 'btn-green') : b('↩ Desfazer pagamento', `cpdDesfazerConta('${c.id}')`));
 }
 // Desfazer pelo detalhe pede confirmação (o lançamento gerado pelo pagamento sai junto)
 function cpdDesfazerConta(id){
   const c = gs().contas.find(x => x.id === id);
-  if(c && confirm(`Desfazer o pagamento de "${c.desc}"?\n\nO lançamento gerado pelo pagamento é removido e a conta volta a ficar em aberto.`)) desfazerPagamento(id);
+  const ultB = c && baixasConta(c).slice(-1)[0];
+  if(c && confirm(ultB
+    ? `Desfazer o último pagamento de "${c.desc}" (${fmtR(ultB.valor)} em ${fmtDataBR(ultB.data)})?\n\nO lançamento dele é removido e o valor volta a ficar em aberto.`
+    : `Desfazer o pagamento de "${c.desc}"?\n\nO lançamento gerado pelo pagamento é removido e a conta volta a ficar em aberto.`)) desfazerPagamento(id);
 }
 
 function cpAlternarFatura(chave){
@@ -14940,7 +15122,7 @@ function compromissosFuturos(d, opts){
   // ── Contas a pagar em aberto ──
   (d.contas || []).forEach(c => {
     if(!contaEmAberto(c) || !c.venc) return;   // no cartão: vem pela fatura, logo abaixo
-    out.push({ data:c.venc, valor:+(c.valor || 0).toFixed(2), tipo:'conta',
+    out.push({ data:c.venc, valor:saldoConta(c), tipo:'conta',   // paga em parte: só o que falta
       desc:c.desc || 'Conta a pagar', cat:c.cat || papel('outrasDespesas'),
       refId:c.id, origemId:c.id, vencido:c.venc < hj });
   });
