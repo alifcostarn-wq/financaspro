@@ -4,6 +4,42 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-09] Novo design "Noite Clara" (só aparência)
+
+### Alterado
+- **Paleta mais calma.** O fundo agora é azul-noite (`#070b12`), as superfícies são mais escuras e as bordas mais discretas. O verde da marca ficou mais claro (`#34e3a0`) e aparece nas ações e nas receitas.
+- **Despesas em laranja.** Os números de despesa usam o laranja `#ff9470`, no claro `#c2522e`. O vermelho continua reservado para o que é urgente: vencidas, exclusões e erros.
+- **Tipografia.** Os textos usam **Inter**, os títulos continuam em **Sora** e os valores em **JetBrains Mono**.
+- **Textos secundários mais legíveis.** O cinza dos rótulos ficou mais claro (`#7a8ba3`, antes `#4d6178`) e passa no contraste mínimo.
+
+### Melhorado
+- **Menu lateral:**
+  - o item ativo virou uma pílula arredondada com o ícone em verde, sem o traço na lateral;
+  - o saldo no rodapé fica num cartão.
+- **Cabeçalho das páginas:** título maior (28 px) e mais espaço em volta.
+- **Números do topo:**
+  - cartões com cantos de 16 px, sem a mancha colorida no canto;
+  - valores maiores;
+  - no Dashboard, o "Saldo do mês" ganha destaque em verde suave.
+- **Precisa de atenção:** cada aviso é um cartão. O urgente tem fundo cor de tijolo e o de atenção um contorno âmbar, no lugar do traço lateral.
+- **Botões, campos e janelas:**
+  - cantos mais arredondados e campos mais altos, mais fáceis de tocar;
+  - as janelas têm mais respiro e títulos maiores.
+- **Tabelas:**
+  - mais espaço entre as linhas;
+  - os selos ("Pendente", "Pago") não quebram mais em duas linhas.
+- **Tema claro:** recebeu os mesmos ajustes, com fundo `#f3f6fa` e cartões brancos.
+- **Celular:** as mesmas cores e cantos. As medidas que os testes conferem continuam iguais.
+
+### Regras
+- **Nenhuma lógica financeira foi alterada.** A mudança é um bloco de estilo (`<style id="design-v2">`) no fim do `<head>`, mais a fonte Inter. Não há mudança em JavaScript, nos cálculos nem nos dados salvos.
+- **As cores dos gráficos foram mantidas.** São as validadas para daltonismo (`--viz-*`).
+
+### Testes
+- Suíte completa: 877/877.
+
+---
+
 ## [2026-12-07] Contas a Pagar: baixa parcial
 
 ### Corrigido

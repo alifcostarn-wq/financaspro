@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="Logotipo FinançasPro — Controle Financeiro">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -1815,6 +1815,133 @@ body.theme-light{--fx-ent:#1baf7a;--fx-sai:#eb6834;--fx-total:#2a78d6}
 .cpd-bx-desc small{display:block;font-size:10.5px;color:var(--t3)}
 .cpd-bx-v{font:700 12.5px 'JetBrains Mono',monospace;color:var(--t1)}
 .cpd-baixas + .cpd-tot{margin-bottom:16px}
+</style>
+<!-- ═══ Design v2 "Noite Clara" — só aparência: nenhuma regra de cálculo depende destas linhas ═══ -->
+<style id="design-v2">
+:root{
+  --bg:#070b12;--surface0:#0b111b;--surface1:#0e1420;--surface2:#111a28;--surface3:#172131;--surface4:#1f2a3c;
+  --line:#1c2636;--line2:#2a3a50;
+  --t2:#93a4bc;--t3:#7a8ba3;--t4:#4f627a;
+  --green:#34e3a0;--green-dim:#34e3a01f;--green-dark:#1fb57d;
+  --blue:#6cb8ff;--blue-dim:#6cb8ff1f;
+  --amber:#ffd166;--amber-dim:#ffd1661f;
+  --despesa:#ff9470;
+  --r:16px;--r2:12px;--r3:8px;
+  --fonte-texto:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fonte-titulo:'Sora',sans-serif;
+}
+body.theme-light{
+  --bg:#f3f6fa;--surface0:#ffffff;--surface1:#ffffff;--surface2:#f1f4f9;--surface3:#e6ebf2;--surface4:#d9e0ea;
+  --line:#e1e7ef;--line2:#c9d3e0;
+  --t2:#3a5068;--t3:#5b7189;--t4:#94a8bc;
+  --despesa:#c2522e;
+}
+body{font-family:var(--fonte-texto);font-size:13.5px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.topbar-left h1,.card-title,.modal-hd h2,.logo-text{font-family:var(--fonte-titulo)}
+.btn,.fg input,.fg select,.fg textarea,.mtab,.dash-modo button,.dash-link,.dash-mais,.dash-cont{font-family:var(--fonte-texto)}
+
+/* Menu lateral */
+.sidebar{background:var(--surface0);border-right-color:var(--line)}
+.logo{border-bottom:none;padding-bottom:10px}
+.nav-section{color:var(--t4);padding:18px 20px 6px}
+.nav-btn{margin:1px 12px;padding:10px 12px;border-left:none;border-radius:10px;font-size:13.5px}
+.nav-btn.active{background:#12202a;color:var(--t1);border-left-color:transparent}
+.nav-btn.active svg{color:var(--green)}
+body.theme-light .nav-btn.active{background:#e6f7ef}
+.nav-btn .pill{background:#3a2416;color:#ffb38f}
+body.theme-light .nav-btn .pill{background:#fde7dc;color:#a8431f}
+.sidebar-footer{border-top:none}
+#sb-saldo{background:var(--surface1);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left}
+
+/* Cabeçalho das páginas */
+@media (min-width:769px){.page{padding:32px 40px 104px}}
+.topbar{margin-bottom:28px}
+.topbar-left h1{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.topbar-left p{font-size:13px;color:var(--t3);margin-top:6px}
+
+/* Números do topo */
+.kpi-grid{gap:16px}
+.kpi{background:var(--surface1);border-color:var(--line);border-radius:var(--r);padding:20px}
+.kpi::before{display:none}
+.kpi-label{font-size:11px;color:var(--t2);font-weight:500;letter-spacing:.04em;margin-bottom:10px}
+.kpi-val{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.kpi-val.r{color:var(--despesa)}
+.kpi-sub,.dk-nota{font-size:12px}
+.dash-kpis .kpi:last-child{background:linear-gradient(160deg,#10241e,var(--surface1) 70%);border-color:#1d3a30}
+body.theme-light .dash-kpis .kpi:last-child{background:linear-gradient(160deg,#e3f8ee,#fff 70%);border-color:#bfe9d4}
+
+/* Cartões */
+.card{background:var(--surface1);border-color:var(--line);border-radius:var(--r);padding:24px}
+.card-title{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.card-sub,.dash-sub{font-size:12px}
+.dash-linha{gap:16px}
+.dash-link{color:var(--green);font-size:12.5px;font-weight:500}
+.dash-link:hover,.dash-link:focus-visible{color:var(--t1)}
+
+/* Precisa de atenção: cartões em vez de traço lateral */
+.dk-at{border-left:none;border-radius:var(--r2);padding:12px;background:var(--surface2)}
+.dk-at.urgente{background:#1a1210;box-shadow:inset 0 0 0 1px #3a2416}
+.dk-at.atencao{box-shadow:inset 0 0 0 1px #2e2712}
+body.theme-light .dk-at.urgente{background:#fff3ee;box-shadow:inset 0 0 0 1px #f6d2c2}
+body.theme-light .dk-at.atencao{box-shadow:inset 0 0 0 1px #f1e2b5}
+.dk-at + .dk-at{margin-top:8px}
+.dk-at-txt b{font-size:13.5px;font-weight:500}
+.dk-at-txt small{font-size:12px}
+
+/* Botões */
+.btn{border-radius:var(--r2);padding:10px 18px;font-size:13.5px;letter-spacing:0}
+.btn-green{color:#04140d}.btn-green:hover{background:#5ef0b8}
+body.theme-light .btn-green{color:#fff}body.theme-light .btn-green:hover{background:var(--green-dark)}
+.btn-ghost{background:var(--surface1);border-color:var(--line2);color:var(--t1)}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:10px}
+.btn-xs{padding:4px 9px;font-size:11px;border-radius:8px}
+.dash-modo{background:var(--surface1);border-color:var(--line);border-radius:var(--r2);padding:4px}
+.dash-modo button{font-size:13px;font-weight:500;padding:7px 14px;border-radius:9px;color:var(--t2)}
+.dash-modo button.on{background:var(--surface3)}
+.mtab{border-radius:99px;font-weight:500;padding:6px 14px}
+
+/* Formulários */
+.fg label{font-size:12px;font-weight:500;letter-spacing:0}
+.fg input,.fg select,.fg textarea{background:var(--surface0);border-color:var(--line2);border-radius:var(--r2);padding:11px 14px;font-size:14px}
+.fg select option{background:var(--surface1)}
+
+/* Tabelas */
+.tbl{font-size:13px}
+.tbl th{background:var(--surface0);color:var(--t3);font-weight:500;padding:11px 14px}
+.tbl td{padding:13px 14px;border-bottom-color:var(--line);color:var(--t2)}
+.tbl tr:hover td{background:var(--surface2)}
+
+/* Selos e barras */
+.badge{border-radius:7px;font-weight:600;border-color:transparent}
+.tbl .badge{white-space:nowrap}
+.prog-track{background:var(--surface3)}
+.dk-cat-bar{height:6px;border-radius:6px}
+
+/* Janelas */
+.overlay{background:rgba(3,6,11,.72)}
+.modal{background:var(--surface1);border-color:var(--line2);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.modal-hd{padding:22px 28px;border-bottom-color:var(--line)}
+.modal-hd h2{font-size:19px;font-weight:600}
+.modal-bd{padding:24px 28px}
+.modal-ft{padding:18px 28px;border-top-color:var(--line)}
+.cp-tipo-btn{border-radius:var(--r2)}
+
+/* Avisos: fundo suave, sem traço lateral grosso */
+.alert{border-left-width:0;border-radius:var(--r2);padding:12px 16px}
+
+/* Entrada */
+body #login-overlay{background:#070b12}
+body #login-card{background:#0e1420;border-color:#1c2636;border-radius:20px}
+body #login-card input{background:#0b111b;border-color:#2a3a50;border-radius:12px}
+body #login-card button{border-radius:12px;color:#04140d}
+
+@media (max-width:768px){
+  .kpi-label{font-size:10.5px}
+  .topbar-left h1{font-size:22px}
+  .kpi{padding:16px}
+  .kpi-val{font-size:20px}
+  .card{padding:18px}
+}
 </style>
 </head>
 <body>
