@@ -31,12 +31,38 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 - **Tema claro:** recebeu os mesmos ajustes, com fundo `#f3f6fa` e cartões brancos.
 - **Celular:** as mesmas cores e cantos. As medidas que os testes conferem continuam iguais.
 
+### Implementado (parcelas)
+- **Selo de parcela "3/10" com barrinha de progresso.** A barra fica azul e verde na última parcela. Aparece em:
+  - **Contas a Pagar**, no lugar do selo azul antigo;
+  - **Lançamentos**, embaixo da descrição, em toda descrição que termina em "(3/10)" ou "parcela 3/10";
+  - **Dashboard**, em "Últimos lançamentos".
+- **Detalhe do parcelamento: linha do tempo.** Ao abrir uma conta parcelada (ou dívida, ou recorrência), uma faixa mostra um trecho por parcela:
+  - verde: paga;
+  - amarelo: a próxima;
+  - vermelho: vencida;
+  - meio verde: paga em parte;
+  - cinza: em aberto.
+
+  A parcela aberta fica contornada, e ao passar o mouse aparecem número, data e situação. Fica acima da barra de progresso, que não mudou.
+- **Nova conta parcelada: prévia em destaque.**
+  - No topo da prévia, o valor de cada parcela em letras grandes ("10 × R$ 459,90") e o período ("Ago/2026 → Mai/2027").
+  - Quando o 1º vencimento está no passado, a prévia avisa quantas já venceram ("3 já venceram") e cada uma ganha a marca **venceu** na tabela.
+
 ### Regras
-- **Nenhuma lógica financeira foi alterada.** A mudança é um bloco de estilo (`<style id="design-v2">`) no fim do `<head>`, mais a fonte Inter. Não há mudança em JavaScript, nos cálculos nem nos dados salvos.
+- **Nenhuma lógica financeira foi alterada.**
+  - As cores, fontes e componentes são um bloco de estilo (`<style id="design-v2">`) no fim do `<head>`.
+  - As parcelas usam três funções novas que só montam HTML (`seloParcela`, `seloParcelaDaDesc` e a linha do tempo no detalhe), com os números que o sistema já calculava.
+  - Nada muda nos cálculos, nos totais nem nos dados salvos.
+- **O texto das listas continua igual.** Em Lançamentos e no Dashboard, o número do selo vem do estilo, porque a descrição já traz o "(3/10)".
 - **As cores dos gráficos foram mantidas.** São as validadas para daltonismo (`--viz-*`).
 
 ### Testes
-- Suíte completa: 877/877.
+- Novo `tests/test-design-v2.js` (18 verificações), cobrindo:
+  - o bloco de estilo, a fonte e a cor das despesas;
+  - o selo em Contas a Pagar, Lançamentos e Dashboard;
+  - a linha do tempo no detalhe;
+  - o destaque e as parcelas vencidas na prévia.
+- Suíte completa: 895/895.
 
 ---
 

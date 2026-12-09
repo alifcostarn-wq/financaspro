@@ -1935,6 +1935,30 @@ body #login-card{background:#0e1420;border-color:#1c2636;border-radius:20px}
 body #login-card input{background:#0b111b;border-color:#2a3a50;border-radius:12px}
 body #login-card button{border-radius:12px;color:#04140d}
 
+/* Selo de parcela "3/10" com barrinha */
+.parc-selo{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.parc-selo b,.parc-selo.so-barra::before{font:600 10.5px 'JetBrains Mono',monospace;color:#a9d4ff;background:#12263a;padding:1px 6px;border-radius:6px;line-height:16px}
+.parc-selo.so-barra::before{content:attr(data-n)}
+.parc-selo-barra{display:inline-block;width:52px;height:4px;border-radius:4px;background:var(--surface3);overflow:hidden}
+.parc-selo-barra s{display:block;height:100%;border-radius:4px;background:var(--blue);text-decoration:none}
+.parc-selo.ult .parc-selo-barra s{background:var(--green)}
+body.theme-light .parc-selo b,body.theme-light .parc-selo.so-barra::before{background:#e3f0ff;color:#1d5fa8}
+#l-tbody .parc-selo,.dk-ul-txt .parc-selo{margin:3px 0 1px}
+/* Detalhe: linha do tempo das parcelas */
+.cpd-tempo{display:flex;gap:3px;margin:4px 0 8px}
+.cpd-tempo i{flex:1;height:8px;border-radius:4px;background:var(--surface3);min-width:3px}
+.cpd-tempo i.paga{background:var(--green)}
+.cpd-tempo i.parte{background:linear-gradient(90deg,var(--green) 50%,var(--surface3) 50%)}
+.cpd-tempo i.prox{background:var(--amber)}
+.cpd-tempo i.venc{background:var(--red)}
+.cpd-tempo i.atual{box-shadow:0 0 0 2px var(--surface1),0 0 0 3px var(--t2)}
+/* Nova conta parcelada: valor de cada parcela em destaque e parcelas que já venceram */
+.cp-pl-destaque{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.cp-pl-destaque b{font:600 22px 'JetBrains Mono',monospace;color:var(--t1);letter-spacing:-.02em}
+.cp-pl-destaque span{font-size:12px;color:var(--t3)}
+.cp-pl-destaque em{font-style:normal;color:var(--amber);font-weight:600}
+#m-conta .cp-pl-lin.passou .cp-pl-num::after{content:'venceu';display:block;font:600 9px var(--fonte-texto);color:var(--amber)}
+
 @media (max-width:768px){
   .kpi-label{font-size:10.5px}
   .topbar-left h1{font-size:22px}
@@ -6187,7 +6211,7 @@ function renderDash(){
   document.getElementById('dash-ultimos').innerHTML = ult.length ? ult.map(l => {
     const cls = l.tipo === 'Receita' ? 'rec' : l.tipo === 'Investimento' ? 'inv' : l.tipo === 'Resgate' ? 'resg' : 'des';
     return `<div class="dk-ul">
-      <span class="dk-ul-txt"><b>${escHtml(l.desc || '—')}</b><small>${fmtDataBR(l.data).slice(0, 5)} · ${escHtml(l.cat || '—')}</small></span>
+      <span class="dk-ul-txt"><b>${escHtml(l.desc || '—')}</b>${seloParcelaDaDesc(l.desc)}<small>${fmtDataBR(l.data).slice(0, 5)} · ${escHtml(l.cat || '—')}</small></span>
       <span class="dk-ul-val ${cls}">${entraNoCaixa(l.tipo) ? '+' : '−'}${fmtR(l.valor)}</span>
     </div>`; }).join('') : '<div class="dash-vazio">Nenhum lançamento ainda.</div>';
 
@@ -10276,6 +10300,7 @@ function renderLanc(){
       <td class="mono" style="color:var(--t3);white-space:nowrap">${l.data}</td>
       <td style="max-width:160px">
         <div style="color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">${l.desc}</div>
+        ${seloParcelaDaDesc(l.desc)}
         ${l.obs?`<div style="font-size:9px;color:var(--t3);margin-top:1px">${l.obs}</div>`:''}
         ${isTransf && l.transfPar?`<div style="font-size:9px;color:var(--cyan);margin-top:1px">⇄ ${l.transfDir==='saida'?'→':'←'} ${l.transfPar}</div>`:''}
       </td>
@@ -11790,7 +11815,12 @@ function cpPintarParcelas(el, pl, linhaCartao, fmtBR){
   const valorTxt = igual
     ? `de <strong style="color:var(--green)">${fmtR(prim.valor)}</strong>${Math.abs(ult.valor - prim.valor) >= 0.005 ? ` (a última de ${fmtR(ult.valor)} ajusta os centavos)` : ''}`
     : `<strong style="color:var(--green)">com valores diferentes</strong>`;
-  const resumo = `<strong style="color:var(--t1)">${n} parcelas</strong> ${como} ${valorTxt}, de <strong style="color:var(--t1)">${fmtBR(prim.venc)}</strong> até <strong style="color:var(--t1)">${fmtBR(ult.venc)}</strong>.`
+  // Design v2: o valor de cada parcela em destaque e as parcelas com data já passada marcadas
+  const _h = new Date(), hojeIso = `${_h.getFullYear()}-${String(_h.getMonth() + 1).padStart(2, '0')}-${String(_h.getDate()).padStart(2, '0')}`;
+  const passou = l => !!l.venc && l.venc < hojeIso, nPassou = pl.linhas.filter(passou).length;
+  const destaque = `<div class="cp-pl-destaque"><b>${igual ? `${n} × ${fmtR(prim.valor)}` : `${n} parcelas · ${fmtR(pl.total)}`}</b>`
+    + `<span>${MESES3[getMes(prim.venc)] || ''}/${getAno(prim.venc) || ''} → ${MESES3[getMes(ult.venc)] || ''}/${getAno(ult.venc) || ''}${nPassou ? ` · <em>${nPassou} já ${nPassou === 1 ? 'venceu' : 'venceram'}</em>` : ''}</span></div>`;
+  const resumo = destaque + `<strong style="color:var(--t1)">${n} parcelas</strong> ${como} ${valorTxt}, de <strong style="color:var(--t1)">${fmtBR(prim.venc)}</strong> até <strong style="color:var(--t1)">${fmtBR(ult.venc)}</strong>.`
     + `<div style="font-size:11px;color:var(--t3);margin-top:4px">Total: ${fmtR(pl.total)} — cada parcela vira uma conta própria.</div>`;
   const erro = pl.erro ? `<div class="cp-pl-erro">⚠️ ${escHtml(pl.erro)}</div>` : '';
   let cartao = '';
@@ -11812,6 +11842,7 @@ function cpPintarParcelas(el, pl, linhaCartao, fmtBR){
       const d = lin.querySelector('.cp-pl-data'), v = lin.querySelector('.cp-pl-valor');
       d.value = l.venc; v.value = l.valor ? l.valor.toFixed(2) : '';
       d.classList.toggle('ed', l.dEd); v.classList.toggle('ed', l.vEd);
+      lin.classList.toggle('passou', passou(l));
       lin.querySelector('.cp-pl-reset').style.visibility = (l.dEd || l.vEd) ? '' : 'hidden';
     });
     return;
@@ -11820,7 +11851,7 @@ function cpPintarParcelas(el, pl, linhaCartao, fmtBR){
     <div class="cp-pl"><div class="cp-pl-erro-box">${erro}</div>
       <div class="cp-pl-cab"><span title="Parcela">Nº</span><span>Vencimento</span><span>Valor (R$)</span><span></span></div>
       <div class="cp-pl-lista">${pl.linhas.map((l, i) => `
-        <div class="cp-pl-lin" data-i="${i}">
+        <div class="cp-pl-lin${passou(l) ? ' passou' : ''}" data-i="${i}">
           <span class="cp-pl-num">${i + 1}/${n}</span>
           <input type="date" class="cp-pl-data${l.dEd ? ' ed' : ''}" value="${l.venc}" aria-label="Vencimento da parcela ${i + 1}" onchange="cpEditarParcela(${i},'venc',this.value)">
           <input type="number" class="cp-pl-valor${l.vEd ? ' ed' : ''}" step="0.01" min="0.01" value="${l.valor ? l.valor.toFixed(2) : ''}" aria-label="Valor da parcela ${i + 1}" onchange="cpEditarParcela(${i},'valor',this.value)">
@@ -12892,11 +12923,27 @@ function cpPosAcoes(){
   pop.style.top  = `${Math.max(8, cabeEmbaixo ? r.bottom + 6 : r.top - h - 6)}px`;
   pop.style.left = `${Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))}px`;
 }
+// ── Design v2: selo de parcela "3/10" com barrinha de progresso (só aparência) ──
+// comTexto=false: o número vem do CSS (attr), para não repetir no texto quando a descrição já tem "(3/10)"
+function seloParcela(num, total, comTexto){
+  num = +num; total = +total;
+  if(!(total > 1) || !(num >= 1)) return '';
+  const pct = Math.max(0, Math.min(100, Math.round(num / total * 100))), ult = num >= total;
+  const barra = `<i class="parc-selo-barra"><s style="width:${pct}%"></s></i>`;
+  return comTexto
+    ? `<span class="parc-selo${ult ? ' ult' : ''}" title="Parcela ${num} de ${total}"><b>${num}/${total}</b>${barra}</span>`
+    : `<span class="parc-selo so-barra${ult ? ' ult' : ''}" data-n="${num}/${total}" aria-hidden="true">${barra}</span>`;
+}
+// Número da parcela na descrição: "Notebook (3/10)" ou "Empréstimo — parcela 3/10"
+function seloParcelaDaDesc(desc){
+  const m = /(?:\(|parcela\s+)(\d{1,3})\/(\d{1,3})\)?\s*$/i.exec(String(desc || ''));
+  return m ? seloParcela(m[1], m[2], false) : '';
+}
 function linhaContaPagar(x, d){
   const c = x.conta, st = x.status;
   const fat = x.tipo === 'conta-cartao' ? x.fat : null;
   const parcLabel = c.totalParcelas > 1
-    ? `<span class="badge bdg-blue" style="font-size:9px">${c.parcela}/${c.totalParcelas}</span>` : '';
+    ? seloParcela(c.parcela, c.totalParcelas, true) : '';
   const recLabel = c.serieId
     ? `<span class="cp-rec-badge" title="Conta recorrente${c.recAtiva===false?' (encerrada)':''}">🔁 ${(PERIODICIDADES[c.rec]||{}).curto || ''}${c.recAtiva===false?' (fim)':''}</span>` : '';
   const parcial = st === 'Parcial';
@@ -13201,6 +13248,8 @@ function renderDetalhePagar(){
     parcelas = `
       <div class="cpd-sec"><span>${g.tipo === 'serie' ? 'Ocorrências' : g.tipo === 'divida' ? 'Parcelas da dívida' : g.tipo === 'divida-est' ? 'Parcelas estimadas' : 'Parcelas'}</span></div>
       <div class="cpd-tiles">${tiles.map(([r, val, s]) => `<div><small>${r}</small><b>${val}</b>${s ? `<em>${s}</em>` : ''}</div>`).join('')}</div>
+      ${!est && n > 1 && n <= 72 ? `<div class="cpd-tempo" role="img" aria-label="Linha do tempo: ${pagos.length} de ${n} ${nome[1]} pagas">${g.itens.map(y =>
+        `<i class="${pagoPagar(y) ? 'paga' : y === prox ? 'prox' : vencidoPagar(y) ? 'venc' : y.status === 'Parcial' ? 'parte' : ''}${y.chave === x.chave ? ' atual' : ''}" title="${escAttr([numPagar(y), y.estimado ? `${MESES3[y.mes]}/${y.ano}` : fmtDataBR(y.venc), selStatusPagar(y)[0]].filter(Boolean).join(' · '))}"></i>`).join('')}</div>` : ''}
       <div class="cpd-prog"><div class="prog-track"><div class="prog-fill" style="width:${pctPago}%;background:var(--green)"></div></div><span>${progTxt}</span></div>
       ${g.tipo === 'divida-est' ? '<div class="cpd-nota">A dívida não tem parcelas cadastradas: os valores são estimados pela parcela mensal até o saldo acabar.</div>' : ''}
       ${g.tipo === 'serie' ? `<div class="cpd-nota">O sistema mantém as ocorrências dos próximos ${HORIZONTE_REC_MESES} meses geradas.</div>` : ''}
