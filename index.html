@@ -596,6 +596,29 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .orc-tr-click{cursor:pointer}
 .orc-tr-click:hover td{background:var(--surface2)}
 .orc-tr-sel td{background:var(--blue-dim)}
+/* seletores do acompanhamento e da matriz */
+.orc-sel-grupo{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.orc-sel{background:var(--surface2);border:1px solid var(--line);color:var(--t1);padding:6px 10px;border-radius:var(--r2);font-size:11px;font-family:'Sora',sans-serif}
+.orc-per-rot{color:var(--t2);font-weight:600}
+/* matriz do ano (categoria × mês) */
+.orc-mz-wrap{overflow-x:auto;max-width:100%}
+.tbl.orc-mz{border-collapse:separate;border-spacing:0;font-size:11px;min-width:max-content}
+.tbl.orc-mz th,.tbl.orc-mz td{padding:6px 8px;white-space:nowrap}
+.tbl.orc-mz th{text-align:center}
+.tbl.orc-mz td.mz-v{text-align:right;font-family:'JetBrains Mono',monospace;font-size:10.5px}
+.tbl.orc-mz td.mz-o{color:var(--t3)}
+.tbl.orc-mz .mz-b{border-left:1px solid var(--line)}
+.tbl.orc-mz .mz-cat{position:sticky;left:0;z-index:2;background:var(--surface1);text-align:left;min-width:170px;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.tbl.orc-mz th.mz-cat{background:var(--surface0)}
+.tbl.orc-mz th.mz-mes{cursor:pointer}
+.tbl.orc-mz th.mz-mes:hover{color:var(--t1)}
+.tbl.orc-mz th.mz-agora{color:var(--green)}
+.tbl.orc-mz th small{display:block;font-size:8.5px;font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--t3)}
+.tbl.orc-mz .mz-ruim{color:var(--red);font-weight:600}
+.tbl.orc-mz .mz-bom{color:var(--green);font-weight:600}
+.tbl.orc-mz tr.mz-tot td{font-weight:600;color:var(--t1);border-top:1px solid var(--line2)}
+.tbl.orc-mz tr.mz-res td{font-weight:700;color:var(--t1);border-top:2px solid var(--line2)}
+.tbl.orc-mz tr.orc-tr-grupo td.mz-cat{background:var(--surface2)}
 @media (max-width:760px){
   .orc-pie-grid{grid-template-columns:1fr}
   .orc-pie-wrap{height:170px;max-width:220px;margin:0 auto;width:100%}
@@ -2918,6 +2941,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div class="tgl"        data-v="ajustar" onclick="setOrcView('ajustar')">🎚 Ajustar Metas</div>
       <div class="tgl"        data-v="acomp"   onclick="setOrcView('acomp')">📋 Acompanhamento</div>
       <div class="tgl"        data-v="anual"   onclick="setOrcView('anual')">📅 Anual</div>
+      <div class="tgl"        data-v="matriz"  onclick="setOrcView('matriz')">🗂 Matriz</div>
     </div>
     <label class="orc-chk">
       <input type="checkbox" id="orc-cartao" onchange="renderOrc()">
@@ -3044,12 +3068,18 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
     <div class="card">
       <div class="card-header">
         <div><span class="card-title">Acompanhamento por Categoria e Subcategoria</span>
-          <div class="card-sub">Realizado = pago ou recebido · Pendente = lançamentos em aberto e contas a pagar do mês</div></div>
-        <select id="orc-fil-tipo-acomp" onchange="renderOrc()" aria-label="Filtrar por tipo"
-          style="background:var(--surface2);border:1px solid var(--line);color:var(--t1);padding:6px 10px;border-radius:var(--r2);font-size:11px;font-family:'Sora',sans-serif">
+          <div class="card-sub">Realizado = pago ou recebido · Pendente = lançamentos em aberto e contas a pagar do período</div>
+          <div class="card-sub orc-per-rot" id="orc-acomp-per"></div></div>
+        <div class="orc-sel-grupo">
+        <select id="orc-per-acomp" class="orc-sel" onchange="renderOrc()" aria-label="Período do acompanhamento">
+          <option value="mes">Mês selecionado</option><option value="tri">Trimestre do mês</option>
+          <option value="acum">Acumulado do ano</option><option value="ano">Ano inteiro</option>
+        </select>
+        <select id="orc-fil-tipo-acomp" class="orc-sel" onchange="renderOrc()" aria-label="Filtrar por tipo">
           <option value="">Todos os tipos</option><option value="Despesa">Despesas</option>
           <option value="Investimento">Investimentos</option><option value="Receita">Receitas</option>
         </select>
+        </div>
       </div>
       <div class="tbl-wrap"><table class="tbl orc-tbl">
         <thead><tr><th>Categoria</th><th>Meta</th><th>Realizado</th><th>Pendente</th><th>Projetado</th><th>Saldo</th><th>%</th><th>Situação</th></tr></thead>
@@ -3076,6 +3106,27 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
         <tbody id="orc-anual-tbody"></tbody>
         <tfoot id="orc-anual-tfoot"></tfoot>
       </table></div>
+    </div>
+  </div>
+
+  <!-- ── Matriz do ano: categoria × mês (realizado e orçado lado a lado) ── -->
+  <div id="orc-view-matriz" style="display:none">
+    <div class="card">
+      <div class="card-header">
+        <div><span class="card-title">Matriz do Ano — Categoria × Mês</span>
+          <div class="card-sub" id="orc-mz-sub">Realizado e orçado de cada categoria, mês a mês</div></div>
+        <div class="orc-sel-grupo">
+        <select id="orc-mz-modo" class="orc-sel" onchange="renderOrc()" aria-label="O que mostrar em cada mês">
+          <option value="ambos">Realizado e orçado</option><option value="real">Só realizado</option><option value="orc">Só orçado</option>
+        </select>
+        <select id="orc-mz-tipo" class="orc-sel" onchange="renderOrc()" aria-label="Filtrar por tipo">
+          <option value="">Todos os tipos</option><option value="Receita">Receitas</option>
+          <option value="Despesa">Despesas</option><option value="Investimento">Investimentos</option>
+        </select>
+        </div>
+      </div>
+      <div class="tbl-wrap orc-mz-wrap"><table class="tbl orc-tbl orc-mz" id="orc-mz"></table></div>
+      <div class="orc-nota" style="margin-top:10px">💡 Clique no nome de um mês para abri-lo na Visão Geral. Em vermelho: despesa acima do orçado. Em verde: receita que atingiu a previsão. Resultado = receitas − despesas − investimentos.</div>
     </div>
   </div>
 </div>
@@ -7068,40 +7119,70 @@ const RELATORIOS = [
     } },
 
   { id:'orcado', grupo:'Receitas e despesas', icone:'🎯', titulo:'Orçado × Realizado',
-    desc:'As metas de despesa do orçamento contra o que foi gasto, mês a mês e por categoria.',
+    desc:'Receitas previstas, metas de despesa e investimento contra o que de fato aconteceu, com o resultado orçado e o realizado.',
     formatos:['barras','linhas'],
     montar(x){
-      const orcMes = a => {
-        const ms = metasDoMes(x.d, a % 12, Math.floor(a / 12)).filter(m => m.tipo === 'Despesa');
+      // Meta do mês por categoria: a meta da categoria, ou a soma das subcategorias (mesma regra do Orçamento)
+      const metasMes = (a, tipo) => {
+        const ms = metasDoMes(x.d, a % 12, Math.floor(a / 12)).filter(m => m.tipo === tipo);
         const porCat = {};
         ms.forEach(m => { const g = porCat[m.cat] || (porCat[m.cat] = { cat:null, sub:0 }); if(m.subcat) g.sub += +m.val || 0; else g.cat = (g.cat || 0) + (+m.val || 0); });
         const out = {}; Object.keys(porCat).forEach(k => { out[k] = porCat[k].cat != null ? porCat[k].cat : porCat[k].sub; });
         return out;
       };
-      const orc = x.meses.map(orcMes);
-      const O = orc.map(o => +Object.values(o).reduce((a, v) => a + v, 0).toFixed(2));
-      const Rm = x.porMes('Despesa');
-      const cats = {};
-      x.meses.forEach((a, i) => Object.entries(orc[i]).forEach(([k, v]) => { (cats[k] = cats[k] || { o:0, r:0 }).o += v; }));
-      x.lancs('Despesa', x.p.ini, x.p.fim).forEach(l => { const k = l.cat || '(sem categoria)'; (cats[k] = cats[k] || { o:0, r:0 }).r += l.valor || 0; });
-      const rows = Object.entries(cats).map(([k, g]) => ({ k, o:+g.o.toFixed(2), r:+g.r.toFixed(2) })).sort((a, b) => b.o - a.o || b.r - a.r);
-      const tO = +O.reduce((a, v) => a + v, 0).toFixed(2), tR = x.total('Despesa');
-      const estouro = rows.filter(r => r.o > 0 && r.r > r.o + 0.005);
+      const TIPOS = ['Receita', 'Despesa', 'Investimento'];
+      const r2 = v => +v.toFixed(2);
+      const dados = {};
+      TIPOS.forEach(t => {
+        const orc = x.meses.map(a => metasMes(a, t));
+        const O = orc.map(o => r2(Object.values(o).reduce((a, v) => a + v, 0)));
+        const cats = {};
+        x.meses.forEach((a, i) => Object.entries(orc[i]).forEach(([k, v]) => { (cats[k] = cats[k] || { o:0, r:0 }).o += v; }));
+        x.lancs(t, x.p.ini, x.p.fim).forEach(l => { const k = l.cat || '(sem categoria)'; (cats[k] = cats[k] || { o:0, r:0 }).r += l.valor || 0; });
+        const rows = Object.entries(cats).map(([k, g]) => ({ k, o:r2(g.o), r:r2(g.r) })).filter(r => r.o || r.r).sort((a, b) => b.o - a.o || b.r - a.r);
+        dados[t] = { O, R:x.porMes(t), rows, tO:r2(O.reduce((a, v) => a + v, 0)), tR:x.total(t) };
+      });
+      const Rc = dados.Receita, Dp = dados.Despesa, Iv = dados.Investimento;
+      const resO = r2(Rc.tO - Dp.tO - Iv.tO), resR = r2(Rc.tR - Dp.tR - Iv.tR);
+      const estouro = Dp.rows.filter(r => r.o > 0 && r.r > r.o + 0.005);
+      // Diferença "a favor": na despesa, o que sobrou do orçado; na receita e no investimento, o que passou da meta
+      const favor = (t, r) => t === 'Despesa' ? r.o - r.r : r.r - r.o;
+      const situacao = (t, r) => !r.o ? { v:'Sem meta', h:'<span class="cr-var neutro">sem meta</span>' }
+        : t === 'Despesa' ? (r.r > r.o + 0.005 ? { v:'Estourou', h:'<span class="cr-var ruim">▲ estourou</span>' } : { v:'Dentro', h:'<span class="cr-var bom">✓ dentro</span>' })
+        : (r.r >= r.o - 0.005 ? { v:'Atingida', h:'<span class="cr-var bom">✓ atingida</span>' } : { v:'Abaixo', h:'<span class="cr-var ruim">▼ abaixo</span>' });
+      const celFavor = v => ({ v:r2(v), h:`<span style="color:${v < -0.004 ? 'var(--red)' : 'var(--t1)'}">${fmtR(v)}</span>`, num:true });
+      const pctAt = r => r.o ? celPct(r.r / r.o * 100) : { v:'', h:'—', num:true };
+      const linhas = [];
+      TIPOS.forEach(t => {
+        const g = dados[t];
+        if(!g.rows.length) return;
+        g.rows.forEach(r => linhas.push([r.k, rotuloTipo(t), celMoeda(r.o), celMoeda(r.r), celFavor(favor(t, r)), pctAt(r), situacao(t, r)]));
+        const tot = { o:g.tO, r:g.tR };
+        linhas.push([{ v:`Total de ${rotuloTipo(t).toLowerCase()}`, h:`<b>Total de ${rotuloTipo(t).toLowerCase()}</b>` }, rotuloTipo(t),
+          celMoeda(tot.o), celMoeda(tot.r), celFavor(favor(t, tot)), pctAt(tot), '']);
+      });
+      const series = [];
+      if(Rc.tO || Rc.tR) series.push({ nome:'Receita prevista', dados:Rc.O, cor:x.pal.cat[2] }, { nome:'Receita recebida', dados:Rc.R, cor:x.pal.cat[0] });
+      series.push({ nome:'Despesa orçada', dados:Dp.O, cor:x.pal.cat[3] }, { nome:'Despesa realizada', dados:Dp.R, cor:x.pal.cat[1] });
+      const melhor = resR >= resO - 0.005;
       return {
         kpis:[
-          kpiCR('Orçado', fmtR(tO), `${rows.filter(r => r.o > 0).length} categorias com meta`),
-          kpiCR('Realizado', fmtR(tR), tO ? `${pctCR(tR / tO * 100)} do orçado` : 'sem metas no período', { tom:tO && tR > tO ? 'ruim' : '' }),
-          kpiCR(tR > tO ? 'Acima do orçado' : 'Abaixo do orçado', fmtR(Math.abs(tO - tR)), tR > tO ? '<span class="cr-var ruim">▲ gastou mais que o planejado</span>' : '<span class="cr-var bom">▼ dentro do planejado</span>'),
+          kpiCR('Receita recebida', fmtR(Rc.tR), Rc.tO ? `${pctCR(Rc.tR / Rc.tO * 100)} da prevista (${fmtR(Rc.tO)})` : 'sem receita prevista no período',
+            { tom:Rc.tO && Rc.tR < Rc.tO - 0.005 ? 'ruim' : '' }),
+          kpiCR('Despesa realizada', fmtR(Dp.tR), Dp.tO ? `${pctCR(Dp.tR / Dp.tO * 100)} do orçado (${fmtR(Dp.tO)})` : 'sem metas de despesa no período',
+            { tom:Dp.tO && Dp.tR > Dp.tO + 0.005 ? 'ruim' : '' }),
+          kpiCR('Resultado realizado', fmtR(resR),
+            `orçado ${fmtR(resO)} · <span class="cr-var ${melhor ? 'bom' : 'ruim'}">${melhor ? '▲ melhor' : '▼ pior'} que o planejado</span>`,
+            { tom:resR < 0 ? 'ruim' : 'bom' }),
           kpiCR('Categorias estouradas', String(estouro.length), estouro.length ? escHtml(estouro.slice(0, 3).map(r => r.k).join(', ')) : 'nenhuma 👏', { tom:estouro.length ? 'ruim' : 'bom' }),
         ],
-        grafico:{ labels:x.meses.map(a => rotuloAbs(a, true)),
-          series:[ { nome:'Orçado', dados:O, cor:x.pal.cat[0] }, { nome:'Realizado', dados:Rm, cor:x.pal.cat[1] } ] },
-        tabela:{ colunas:['Categoria', 'Orçado', 'Realizado', 'Diferença', '% usado', 'Situação'],
-          linhas:rows.map(r => { const u = r.o ? r.r / r.o * 100 : null;
-            return [r.k, celMoeda(r.o), celMoeda(r.r), celMoeda(r.o - r.r), u == null ? { v:'', h:'—', num:true } : celPct(u),
-              { v:!r.o ? 'Sem meta' : r.r > r.o + 0.005 ? 'Estourou' : 'Dentro', h:!r.o ? '<span class="cr-var neutro">sem meta</span>' : r.r > r.o + 0.005 ? '<span class="cr-var ruim">▲ estourou</span>' : '<span class="cr-var bom">✓ dentro</span>' }]; }),
-          rodape:['Total', celMoeda(tO), celMoeda(tR), celMoeda(tO - tR), celPct(tO ? tR / tO * 100 : 0), ''] },
-        vazio:!tO && !tR ? 'Sem metas nem despesas no período.' : '',
+        grafico:{ labels:x.meses.map(a => rotuloAbs(a, true)), series },
+        tabela:{ colunas:['Categoria', 'Tipo', 'Orçado', 'Realizado', 'Diferença a favor', '% atingido', 'Situação'],
+          linhas,
+          rodape:['Resultado (receitas − despesas − investimentos)', '', celMoeda(resO), celMoeda(resR), celFavor(resR - resO), '', ''] },
+        notas:['Diferença a favor: na despesa, quanto sobrou do orçado; na receita e no investimento, quanto passou da meta. Valor negativo é contra o planejado.',
+               'Resultado = receitas − despesas − investimentos, o mesmo critério do Orçamento.'],
+        vazio:!Rc.tO && !Rc.tR && !Dp.tO && !Dp.tR && !Iv.tO && !Iv.tR ? 'Sem metas nem lançamentos no período.' : '',
       };
     } },
 
@@ -10559,7 +10640,8 @@ function parcelasComoLancs(d, mes, ano){
 const orcComCartao = () => { const e = document.getElementById('orc-cartao'); return e ? e.checked : false; };
 
 let _orcMes   = curMes();
-let _orcView  = 'geral';     // 'geral' | 'receitas' | 'ajustar' | 'acomp' | 'anual'
+let _orcView  = 'geral';     // 'geral' | 'receitas' | 'ajustar' | 'acomp' | 'anual' | 'matriz'
+let _orcPer   = 'mes';       // período do Acompanhamento: 'mes' | 'tri' | 'acum' | 'ano'
 let _orcCache = null;        // último cálculo: base dos sliders ao vivo
 const _orcSaveT = {};         // gravação atrasada dos botões ±, uma por meta
 
@@ -10743,7 +10825,7 @@ function setOrcView(v){
   v = ({ previsto:'ajustar', realizado:'acomp', comparativo:'geral' })[v] || v;
   _orcView = v;
   document.querySelectorAll('#orc-views .tgl').forEach(b => b.classList.toggle('active', b.dataset.v === v));
-  ['geral','receitas','ajustar','acomp','anual'].forEach(x => {
+  ['geral','receitas','ajustar','acomp','anual','matriz'].forEach(x => {
     const el = document.getElementById('orc-view-' + x);
     if(el) el.style.display = x === v ? 'block' : 'none';
   });
@@ -10811,8 +10893,9 @@ function renderOrc(){
   if(_orcView === 'geral')   renderOrcGeral(cons, tot, renda);
   if(_orcView === 'receitas') renderOrcReceitas(cons, mediaGastos(d, mes, ano, 3, comCartao, 'Receita'));
   if(_orcView === 'ajustar') renderOrcAjustar(cons, media);
-  if(_orcView === 'acomp')   renderOrcAcomp(cons, media);
+  if(_orcView === 'acomp')   renderOrcAcompPeriodo(d, cons, media, mes, ano, comCartao);
   if(_orcView === 'anual')   renderOrcAnual(d, ano, comCartao);
+  if(_orcView === 'matriz')  renderOrcMatriz(d, ano, comCartao);
 }
 
 function orcSubtitulo(mes, ano, renda){
@@ -11458,7 +11541,7 @@ function renderOrcAcomp(cons, media){
     });
   });
   tb.innerHTML = linhas.length ? linhas.join('')
-    : `<tr><td colspan="8" style="text-align:center;color:var(--t3);padding:24px">Sem metas nem gastos em ${MESES[cons.mes]}/${cons.ano}.</td></tr>`;
+    : `<tr><td colspan="8" style="text-align:center;color:var(--t3);padding:24px">Sem metas nem gastos em ${cons.rotulo || MESES[cons.mes] + '/' + cons.ano}.</td></tr>`;
   const t = totaisOrcamento(cons);
   const tl = (nome, meta, real, pend, entra, cls) => {
     const saldo = entra ? real + pend - meta : meta - real - pend;
@@ -11493,8 +11576,154 @@ function linhaAcomp(nome, g, meta, temMeta, media, eSub){
     <td class="mono" style="color:${!temMeta ? 'var(--t4)' : (despesa ? saldo >= 0 : saldo <= 0) ? 'var(--green)' : 'var(--red)'}">${temMeta ? (despesa ? fmtR(saldo) : saldo > 0 ? `faltam ${fmtR(saldo)}` : `+${fmtR(-saldo)}`) : '—'}</td>
     <td class="mono">${p != null ? pct(p) : '—'}</td>
     <td>${g.st ? `<span class="badge ${g.st.cls}" style="font-size:9px">${g.st.icone} ${g.st.label}</span>` : ''}
-        ${!temMeta && !eSub ? `<button class="btn btn-blue btn-xs" style="margin-left:4px" onclick="orcCriarMetaRapida('${g.tipo}', &quot;${nome.replace(/"/g,'&quot;')}&quot;, ${arred10(Math.max(g.projetado, media || 0))})">+ Meta</button>` : ''}</td>
+        ${!temMeta && !eSub && _orcPer === 'mes' ? `<button class="btn btn-blue btn-xs" style="margin-left:4px" onclick="orcCriarMetaRapida('${g.tipo}', &quot;${nome.replace(/"/g,'&quot;')}&quot;, ${arred10(Math.max(g.projetado, media || 0))})">+ Meta</button>` : ''}</td>
   </tr>`;
+}
+
+// ══ Períodos maiores que um mês (trimestre, acumulado do ano, ano) ══════
+// Só somam o que consolidarOrcamento() já calcula mês a mês: nenhuma regra nova de
+// realizado, pendente ou meta. A situação de cada linha usa a mesma orcStatus().
+function orcMesesDoAno(d, ano, comCartao){
+  return MESES.map((_, m) => consolidarOrcamento(d, m, ano, comCartao));
+}
+// Último mês do ano com algum realizado (pago ou recebido). No ano corrente para no
+// mês de hoje; num ano futuro não há realizado. −1 quando não há nenhum.
+function orcUltimoMesRealizado(consAno, ano){
+  const hj = new Date(), aHj = hj.getFullYear();
+  const teto = ano < aHj ? 11 : ano === aHj ? hj.getMonth() : -1;
+  for(let m = teto; m >= 0; m--) if(consAno[m].cats.some(g => Math.abs(g.real) > 0.004)) return m;
+  return -1;
+}
+// Faixa de meses (0–11) de cada período. O acumulado vai de janeiro até o último mês
+// com realizado: orçado e realizado cobrem os mesmos meses (como na planilha).
+function orcFaixaPeriodo(per, mesSel, consAno, ano){
+  if(per === 'tri'){ const i = mesSel - mesSel % 3;
+    return { ini:i, fim:i + 2, rotulo:`${i / 3 + 1}º trimestre de ${ano} (${MESES3[i].toLowerCase()}–${MESES3[i + 2].toLowerCase()})` }; }
+  if(per === 'ano') return { ini:0, fim:11, rotulo:`Ano de ${ano} inteiro (jan–dez)` };
+  if(per === 'acum'){
+    const u = orcUltimoMesRealizado(consAno, ano);
+    if(u < 0) return { ini:0, fim:mesSel, rotulo:`Acumulado de ${ano}: jan–${MESES3[mesSel].toLowerCase()}`,
+      nota:'ainda sem realizado no ano, vai até o mês selecionado' };
+    return { ini:0, fim:u, rotulo:`Acumulado de ${ano}: jan–${MESES3[u].toLowerCase()}`,
+      nota:'até o último mês com realizado, para comparar os mesmos meses' };
+  }
+  return { ini:mesSel, fim:mesSel, rotulo:`${MESES[mesSel]} de ${ano}` };
+}
+// Soma os meses ini..fim no mesmo formato de consolidarOrcamento()
+function consolidarPeriodo(consAno, ini, fim, ano){
+  const cats = {}, r2 = v => +v.toFixed(2);
+  for(let m = ini; m <= fim; m++) consAno[m].cats.forEach(g => {
+    const k = g.tipo + '|' + g.cat;
+    const a = cats[k] || (cats[k] = { tipo:g.tipo, cat:g.cat, metaCat:null, temMeta:false, meta:0, real:0, pend:0, qtd:0, subs:{} });
+    if(g.temMeta){ a.temMeta = true; a.meta += g.meta; }
+    if(g.metaCat) a.metaCat = g.metaCat;
+    a.real += g.real; a.pend += g.pend; a.qtd += g.qtd || 0;
+    Object.values(g.subs).forEach(s => {
+      const b = a.subs[s.subcat] || (a.subs[s.subcat] = { subcat:s.subcat, meta:null, metaVal:0, real:0, pend:0 });
+      if(s.meta){ b.meta = s.meta; b.metaVal += s.metaVal || 0; }
+      b.real += s.real; b.pend += s.pend;
+    });
+  });
+  Object.values(cats).forEach(a => {
+    a.meta = r2(a.meta); a.real = r2(a.real); a.pend = r2(a.pend);
+    a.projetado = r2(a.real + a.pend);
+    a.pct = a.meta > 0 ? a.real / a.meta * 100 : null;
+    a.st = orcStatus(a);
+    Object.values(a.subs).forEach(s => {
+      s.metaVal = r2(s.metaVal); s.real = r2(s.real); s.pend = r2(s.pend); s.projetado = r2(s.real + s.pend);
+      s.st = s.meta ? orcStatus({ tipo:a.tipo, temMeta:true, meta:s.metaVal, real:s.real, projetado:s.projetado }) : null;
+    });
+  });
+  return { mes:ini, ano, cats:Object.values(cats) };
+}
+function renderOrcAcompPeriodo(d, cons, media, mes, ano, comCartao){
+  const sel = document.getElementById('orc-per-acomp');
+  _orcPer = sel && sel.value ? sel.value : 'mes';
+  const rot = document.getElementById('orc-acomp-per');
+  if(_orcPer === 'mes'){
+    if(rot) rot.textContent = `Período: ${MESES[mes]} de ${ano}`;
+    return renderOrcAcomp(cons, media);
+  }
+  const ca = orcMesesDoAno(d, ano, comCartao);
+  const f = orcFaixaPeriodo(_orcPer, mes, ca, ano);
+  const agg = consolidarPeriodo(ca, f.ini, f.fim, ano);
+  agg.rotulo = f.rotulo;
+  if(rot) rot.textContent = `Período: ${f.rotulo}${f.nota ? ' · ' + f.nota : ''}`;
+  renderOrcAcomp(agg, {});
+}
+
+// ══ Matriz do ano: categoria × mês ══════════════════════════════
+function renderOrcMatriz(d, ano, comCartao){
+  const tb = document.getElementById('orc-mz');
+  if(!tb) return;
+  const modo = (document.getElementById('orc-mz-modo') || {}).value || 'ambos';
+  const tipoFil = (document.getElementById('orc-mz-tipo') || {}).value || '';
+  const ca = orcMesesDoAno(d, ano, comCartao);
+  const ult = orcUltimoMesRealizado(ca, ano);
+  const hj = new Date(), mesHj = ano === hj.getFullYear() ? hj.getMonth() : -1;
+  const z12 = () => Array(12).fill(0);
+  const linhas = {};
+  ca.forEach((c, m) => c.cats.forEach(g => {
+    const k = g.tipo + '|' + g.cat;
+    const L = linhas[k] || (linhas[k] = { tipo:g.tipo, cat:g.cat, real:z12(), meta:z12(), tem:Array(12).fill(false) });
+    L.real[m] = g.real; L.meta[m] = g.temMeta ? g.meta : 0; L.tem[m] = g.temMeta;
+  }));
+  const soma = (arr, a, b) => +arr.slice(a, b + 1).reduce((s, v) => s + v, 0).toFixed(2);
+  const fmtMz = v => Math.abs(v) < 0.005 ? '—' : Math.round(v).toLocaleString('pt-BR');
+  const cols = modo === 'real' ? ['r'] : modo === 'orc' ? ['o'] : ['r', 'o'];
+  const n = cols.length, nCols = 1 + 12 * n + n + 1 + n;
+  const titulo = (v, k, rot) => `${rot} — ${k === 'r' ? 'realizado' : 'orçado'}: ${fmtR(v)}`;
+  // Cor do realizado: despesa acima do orçado (ruim) e receita que atingiu a previsão (bom)
+  const classe = (tipo, real, meta) => !(meta > 0) ? '' : tipo === 'Despesa'
+    ? (real > meta + 0.005 ? ' mz-ruim' : '') : (real >= meta - 0.005 && real > 0 ? ' mz-bom' : '');
+  const bloco = (real, meta, tipo, rot, sinal) => cols.map((k, i) => {
+    const v = k === 'r' ? real : meta;
+    const cl = 'mz-v' + (i === 0 ? ' mz-b' : '') + (k === 'o' ? ' mz-o' : (sinal ? (v < -0.004 ? ' mz-ruim' : '') : classe(tipo, real, meta)));
+    return `<td class="${cl}" title="${escAttr(titulo(v, k, rot))}">${fmtMz(v)}</td>`;
+  }).join('');
+  const temAc = ult >= 0;
+  const pctCel = (tipo, real, meta) => {
+    if(!temAc || !(meta > 0) || tipo === 'Res') return '<td class="mz-v mz-b mz-o">—</td>';
+    const p = real / meta * 100;
+    const cl = tipo === 'Despesa' ? (p > 100.0001 ? ' mz-ruim' : '') : tipo === 'Res' ? '' : (p >= 99.9999 ? ' mz-bom' : '');
+    return `<td class="mz-v mz-b${cl}">${p.toFixed(0)}%</td>`;
+  };
+  const linhaHtml = (nome, real, meta, tipo, cls, sinal) => {
+    const acR = temAc ? soma(real, 0, ult) : 0, acM = temAc ? soma(meta, 0, ult) : 0;
+    return `<tr${cls ? ` class="${cls}"` : ''}><td class="mz-cat" title="${escAttr(nome)}">${escHtml(nome)}</td>
+      ${real.map((v, m) => bloco(v, meta[m], tipo, `${nome} · ${MESES[m]}`, sinal)).join('')}
+      ${temAc ? bloco(acR, acM, tipo, `${nome} · acumulado`, sinal) : cols.map((_, i) => `<td class="mz-v mz-o${i ? '' : ' mz-b'}">—</td>`).join('')}
+      ${pctCel(sinal ? 'Res' : tipo, acR, acM)}
+      ${bloco(soma(real, 0, 11), soma(meta, 0, 11), tipo, `${nome} · ano`, sinal)}</tr>`;
+  };
+  const head = `<thead><tr><th class="mz-cat" rowspan="2">Categoria</th>
+    ${MESES3.map((m, i) => `<th class="mz-mes mz-b${i === mesHj ? ' mz-agora' : ''}" colspan="${n}" title="Abrir ${MESES[i]} na Visão Geral" onclick="orcIrMes(${i}, ${ano}); setOrcView('geral')">${m}</th>`).join('')}
+    <th class="mz-b" colspan="${n}">Acumulado<small>${temAc ? `jan–${MESES3[ult].toLowerCase()}` : 'sem realizado'}</small></th>
+    <th class="mz-b" rowspan="2">% ating.<small>acumulado</small></th>
+    <th class="mz-b" colspan="${n}">Total ${ano}</th></tr>
+    <tr>${Array(14).fill(0).map(() => cols.map((k, i) => `<th class="${i ? '' : 'mz-b'}">${k === 'r' ? 'Real' : 'Orç'}</th>`).join('')).join('')}</tr></thead>`;
+  const corpo = [], totTipo = {};
+  TIPOS_VIS.forEach(tipo => {
+    const ls = Object.values(linhas).filter(L => L.tipo === tipo && L.real.concat(L.meta).some(v => Math.abs(v) > 0.004))
+      .sort((a, b) => soma(b.meta, 0, 11) - soma(a.meta, 0, 11) || soma(b.real, 0, 11) - soma(a.real, 0, 11) || a.cat.localeCompare(b.cat));
+    const tR = z12(), tM = z12();
+    ls.forEach(L => L.real.forEach((v, m) => { tR[m] += v; tM[m] += L.meta[m]; }));
+    totTipo[tipo] = { r:tR.map(v => +v.toFixed(2)), m:tM.map(v => +v.toFixed(2)) };
+    if(!ls.length || (tipoFil && tipoFil !== tipo)) return;
+    corpo.push(`<tr class="orc-tr-grupo"><td class="mz-cat">${nomeTipoOrc(tipo)}</td><td colspan="${nCols - 1}"></td></tr>`);
+    ls.forEach(L => corpo.push(linhaHtml(L.cat, L.real, L.meta, tipo, '')));
+    corpo.push(linhaHtml(`Total de ${nomeTipoOrc(tipo).toLowerCase()}`, totTipo[tipo].r, totTipo[tipo].m, tipo, 'mz-tot'));
+  });
+  if(!tipoFil && corpo.length){
+    const t = totTipo, f = k => z12().map((_, m) => +(t.Receita[k][m] - t.Despesa[k][m] - t.Investimento[k][m]).toFixed(2));
+    corpo.push(linhaHtml('Resultado', f('r'), f('m'), 'Res', 'mz-res', true));   // receitas − despesas − investimentos
+  }
+  tb.innerHTML = head + `<tbody>${corpo.length ? corpo.join('')
+    : `<tr><td class="mz-cat" style="color:var(--t3)">Sem metas nem realizado em ${ano}.</td><td colspan="${nCols - 1}"></td></tr>`}</tbody>`;
+  const sub = document.getElementById('orc-mz-sub');
+  if(sub) sub.textContent = `Realizado = pago ou recebido. ` + (temAc
+    ? `O acumulado vai de janeiro a ${MESES[ult].toLowerCase()}, o último mês com realizado, para comparar os mesmos meses.`
+    : `Ainda não há realizado em ${ano}; o acumulado aparece quando houver.`);
 }
 
 // ══ Visão Anual ═════════════════════════════════════════════════

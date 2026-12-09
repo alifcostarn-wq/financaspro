@@ -4,6 +4,32 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-09] Orçamento: matriz do ano, acumulado do ano e receitas no Orçado × Realizado
+
+Ideias trazidas da planilha "ORÇAMENTO MENSAL". Nenhuma regra de cálculo existente mudou: as telas novas só somam o que o Orçamento já calcula mês a mês.
+
+### Implementado
+- **Aba "🗂 Matriz" no Orçamento.** Uma tabela com as categorias nas linhas e os 12 meses nas colunas, com realizado e orçado lado a lado.
+  - Agrupada em Receitas, Despesas e Investimentos, com total de cada grupo e a linha **Resultado** (receitas − despesas − investimentos).
+  - Colunas finais: **Acumulado** (de janeiro até o último mês com realizado), **% atingido** do acumulado e **Total do ano**.
+  - Despesa acima do orçado fica em vermelho; receita que atingiu a previsão fica em verde.
+  - Opções para mostrar só o realizado ou só o orçado e para filtrar por tipo. Clicar num mês abre esse mês na Visão Geral.
+  - No celular a tabela rola de lado e a coluna da categoria fica fixa.
+- **Período no Acompanhamento:** além do mês selecionado, agora dá para ver o **trimestre do mês**, o **acumulado do ano** e o **ano inteiro**, com metas, realizado, pendente, saldo, % e situação somados no período.
+  - O acumulado vai só até o último mês com realizado (no ano atual, no máximo até o mês de hoje). Assim o orçado e o realizado cobrem os mesmos meses.
+
+### Alterado
+- **Relatório "Orçado × Realizado"** (Central de Relatórios) agora mostra receitas e investimentos, além das despesas:
+  - indicadores de receita recebida contra a prevista, despesa realizada contra a orçada e **resultado realizado contra o orçado**;
+  - gráfico com receita prevista, receita recebida, despesa orçada e despesa realizada;
+  - tabela com a coluna Tipo, total de cada tipo, "Diferença a favor" e "% atingido", e o resultado orçado × realizado no rodapé.
+
+### Melhorado
+- No acumulado, trimestre e ano, o botão "+ Meta" do Acompanhamento some, porque ele cria a meta de um mês só.
+- Testes novos (`tests/test-orcamento-matriz.js`, 34 verificações) conferem a matriz, os períodos e o relatório com valores calculados à mão.
+
+---
+
 ## [2026-12-09] Orçamento reorganizado: receitas com o mesmo peso das despesas
 
 ### Implementado
