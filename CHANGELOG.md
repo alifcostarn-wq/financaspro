@@ -4,6 +4,68 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-09] Novo design "Noite Clara" (só aparência)
+
+### Alterado
+- **Paleta mais calma.** O fundo agora é azul-noite (`#070b12`), as superfícies são mais escuras e as bordas mais discretas. O verde da marca ficou mais claro (`#34e3a0`) e aparece nas ações e nas receitas.
+- **Despesas em laranja.** Os números de despesa usam o laranja `#ff9470`, no claro `#c2522e`. O vermelho continua reservado para o que é urgente: vencidas, exclusões e erros.
+- **Tipografia.** Os textos usam **Inter**, os títulos continuam em **Sora** e os valores em **JetBrains Mono**.
+- **Textos secundários mais legíveis.** O cinza dos rótulos ficou mais claro (`#7a8ba3`, antes `#4d6178`) e passa no contraste mínimo.
+
+### Melhorado
+- **Menu lateral:**
+  - o item ativo virou uma pílula arredondada com o ícone em verde, sem o traço na lateral;
+  - o saldo no rodapé fica num cartão.
+- **Cabeçalho das páginas:** título maior (28 px) e mais espaço em volta.
+- **Números do topo:**
+  - cartões com cantos de 16 px, sem a mancha colorida no canto;
+  - valores maiores;
+  - no Dashboard, o "Saldo do mês" ganha destaque em verde suave.
+- **Precisa de atenção:** cada aviso é um cartão. O urgente tem fundo cor de tijolo e o de atenção um contorno âmbar, no lugar do traço lateral.
+- **Botões, campos e janelas:**
+  - cantos mais arredondados e campos mais altos, mais fáceis de tocar;
+  - as janelas têm mais respiro e títulos maiores.
+- **Tabelas:**
+  - mais espaço entre as linhas;
+  - os selos ("Pendente", "Pago") não quebram mais em duas linhas.
+- **Tema claro:** recebeu os mesmos ajustes, com fundo `#f3f6fa` e cartões brancos.
+- **Celular:** as mesmas cores e cantos. As medidas que os testes conferem continuam iguais.
+
+### Implementado (parcelas)
+- **Selo de parcela "3/10" com barrinha de progresso.** A barra fica azul e verde na última parcela. Aparece em:
+  - **Contas a Pagar**, no lugar do selo azul antigo;
+  - **Lançamentos**, embaixo da descrição, em toda descrição que termina em "(3/10)" ou "parcela 3/10";
+  - **Dashboard**, em "Últimos lançamentos".
+- **Detalhe do parcelamento: linha do tempo.** Ao abrir uma conta parcelada (ou dívida, ou recorrência), uma faixa mostra um trecho por parcela:
+  - verde: paga;
+  - amarelo: a próxima;
+  - vermelho: vencida;
+  - meio verde: paga em parte;
+  - cinza: em aberto.
+
+  A parcela aberta fica contornada, e ao passar o mouse aparecem número, data e situação. Fica acima da barra de progresso, que não mudou.
+- **Nova conta parcelada: prévia em destaque.**
+  - No topo da prévia, o valor de cada parcela em letras grandes ("10 × R$ 459,90") e o período ("Ago/2026 → Mai/2027").
+  - Quando o 1º vencimento está no passado, a prévia avisa quantas já venceram ("3 já venceram") e cada uma ganha a marca **venceu** na tabela.
+
+### Regras
+- **Nenhuma lógica financeira foi alterada.**
+  - As cores, fontes e componentes são um bloco de estilo (`<style id="design-v2">`) no fim do `<head>`.
+  - As parcelas usam três funções novas que só montam HTML (`seloParcela`, `seloParcelaDaDesc` e a linha do tempo no detalhe), com os números que o sistema já calculava.
+  - Nada muda nos cálculos, nos totais nem nos dados salvos.
+- **O texto das listas continua igual.** Em Lançamentos e no Dashboard, o número do selo vem do estilo, porque a descrição já traz o "(3/10)".
+- **As cores dos gráficos foram mantidas.** São as validadas para daltonismo (`--viz-*`).
+
+### Testes
+- Novo `tests/test-design-v2.js` (18 verificações), cobrindo:
+  - o bloco de estilo, a fonte e a cor das despesas;
+  - o selo em Contas a Pagar, Lançamentos e Dashboard;
+  - a linha do tempo no detalhe;
+  - o destaque e as parcelas vencidas na prévia.
+- Suíte completa: 895/895.
+
+---
+
 ## [2026-12-07] Contas a Pagar: baixa parcial
 
 ### Corrigido
