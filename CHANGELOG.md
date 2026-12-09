@@ -4,6 +4,43 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-09] Orçamento reorganizado: receitas com o mesmo peso das despesas
+
+### Implementado
+- **Aba "💰 Receitas" no Orçamento.** Lista cada fonte de receita (categoria e subcategorias) com Previsto, Recebido, A receber, Falta, % e Situação.
+  - O valor previsto é digitado direto na linha e grava ao sair do campo. Digitar 0 remove a previsão.
+  - Atalhos só de receitas: copiar do mês anterior, replicar para os próximos meses e sugerir pela média recebida em 3 meses (arredonda para baixo).
+  - Gráfico de colunas Previsto × Recebido por fonte.
+  - Fontes que receberam dinheiro sem previsão aparecem como "Não previsto".
+- **Botão "+ Receita prevista"** no topo da tela, ao lado de "+ Meta de despesa". O modal já abre no tipo certo, com título e rótulo próprios.
+- **Quadro do Mês** na Visão Geral: Receitas, Despesas, Investimentos e Saldo, com Previsto, Realizado, Pendente, Projetado e Diferença.
+- **Sem receita prevista no mês**, a tela avisa qual referência está usando (salário das Configurações ou receita recebida) e oferece um botão para transformar esse valor em receita prevista.
+
+### Alterado
+- **Topo do Orçamento:** os 6 indicadores focados em despesa viraram 3 blocos do mesmo tamanho:
+  - **Receitas:** previsto, recebido, a receber e quanto falta entrar;
+  - **Despesas:** orçado, pago, pendente e quanto ainda cabe;
+  - **Saldo do mês:** previsto (receitas − despesas − investimentos), realizado até agora e projetado com os pendentes.
+- **"Renda de referência" saiu da tela.** O texto agora fala em "receita prevista" e só cita o salário quando não há previsão.
+- **Visão Anual:** a tabela ganhou Receita prevista, Receita recebida, Saldo previsto e Saldo realizado. O gráfico mostra as receitas em linhas sobre as colunas de despesa.
+- **Acompanhamento e Ajustar Metas:** as receitas vêm primeiro. O rodapé mostra os totais de receitas, despesas, investimentos e o saldo, e não só as despesas.
+- **Títulos das pizzas e colunas** da Visão Geral deixam claro que são de despesas.
+
+### Melhorado
+- **Leitura do Orçamento:** passa a avisar quando não há receita prevista, quando falta receita para entrar e quando entrou mais que o previsto.
+- **Modal de meta:** mostra a média dos últimos 3 meses também para receitas.
+- **Celular:** os três blocos do resumo ficam um embaixo do outro, sem estourar a largura.
+
+### Regras
+- **Cálculos de despesa iguais.** Realizado, pendente, hierarquia categoria/subcategoria e regra 50/30/20 continuam os mesmos.
+- **Dados salvos compatíveis, sem migração.** As receitas previstas usam as mesmas metas do tipo Receita que já existiam (`orcs`). Metas antigas sem ano continuam valendo.
+
+### Testes
+- Novo `tests/test-orcamento-receitas.js` (44 verificações, no computador e no celular).
+- Suíte completa: 939/939.
+
+---
+
 ## [2026-12-09] Relatórios no design "Noite Clara" (só aparência)
 
 ### Alterado
