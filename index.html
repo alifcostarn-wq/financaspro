@@ -1935,6 +1935,50 @@ body #login-card{background:#0e1420;border-color:#1c2636;border-radius:20px}
 body #login-card input{background:#0b111b;border-color:#2a3a50;border-radius:12px}
 body #login-card button{border-radius:12px;color:#04140d}
 
+/* ── Relatórios no design v2 (só aparência) ── */
+/* abas: controle segmentado, igual ao Realizado/Previsto do Dashboard */
+.toggle-row{background:var(--surface1);border-color:var(--line);border-radius:var(--r2);padding:4px;gap:2px;flex-wrap:wrap}
+.tgl{font:500 13px var(--fonte-texto);padding:8px 14px;border-radius:9px;color:var(--t2)}
+.tgl:hover{color:var(--t1)}
+.tgl.active{background:var(--surface3);color:var(--t1)}
+#page-rel .tgl-central{color:var(--green)}
+#page-rel .tgl-central.active{background:#12202a;color:var(--green)}
+body.theme-light #page-rel .tgl-central.active{background:#e6f7ef}
+/* despesas em laranja também nos relatórios; prejuízo e queda continuam com o sinal (−) e as setas */
+#page-rel{--red:var(--despesa);--red-dim:#ff94701f}
+body.theme-light #page-rel{--red-dim:#c2522e18}
+/* números do topo: só receitas (verde) e despesas (laranja) têm cor; o resto em texto claro */
+#page-rel .kpi-val.a,#page-rel .kpi-val.p,#page-rel .kpi-val.b,#page-rel .kpi-val.c{color:var(--t1)}
+/* campos e botões com estilo próprio no HTML */
+#page-rel select{font-family:var(--fonte-texto)!important;font-size:13px!important;border-radius:var(--r2)!important;padding:9px 12px!important;background:var(--surface0)!important}
+#rel-btn-prev,#rel-btn-real{font-family:var(--fonte-texto)!important;font-size:13px!important;font-weight:500!important;padding:8px 14px!important}
+/* Central de Relatórios */
+#rel-central .cr-f{font-size:11px;font-weight:500;color:var(--t2);text-transform:none;letter-spacing:0}
+#rel-central .cr-menu-gp{font-size:11px;font-weight:600;color:var(--t4);letter-spacing:.06em}
+#rel-central .cr-menu-it{font:500 13px var(--fonte-texto);padding:9px 10px;border-radius:10px}
+#rel-central .cr-menu-it.on{background:#12202a;color:var(--t1);box-shadow:none}
+#rel-central .cr-menu-it.on .cr-ic{color:var(--green)}
+body.theme-light #rel-central .cr-menu-it.on{background:#e6f7ef}
+#rel-central .cr-cab h2,#rel-central .cr-painel-cab h2{font:600 18px var(--fonte-titulo);letter-spacing:-.01em}
+#rel-central .cr-cab p,#rel-central .cr-painel-cab p{font-size:13px}
+#rel-central .cr-kpi{background:var(--surface2);border-color:transparent;border-radius:14px;padding:14px 16px}
+#rel-central .cr-kpi.ruim{box-shadow:inset 0 0 0 1px #3a2416;background:#1a1210}
+#rel-central .cr-kpi.bom{box-shadow:inset 0 0 0 1px #1d3a30;background:#0f1d19}
+body.theme-light #rel-central .cr-kpi.ruim{box-shadow:inset 0 0 0 1px #f6d2c2;background:#fff3ee}
+body.theme-light #rel-central .cr-kpi.bom{box-shadow:inset 0 0 0 1px #bfe9d4;background:#ecfaf3}
+#rel-central .cr-kpi-l{font-size:11px;font-weight:500;color:var(--t2);letter-spacing:.04em}
+#rel-central .cr-kpi-v{font-weight:600;font-size:20px;letter-spacing:-.02em}
+#rel-central .cr-kpi-s{font-size:12px}
+#rel-central .cr-bloco{border-radius:var(--r);padding:16px 18px}
+#rel-central .cr-bloco-tit{font:600 14px var(--fonte-titulo)}
+#rel-central .cr-sub-tit{font:600 14px var(--fonte-titulo)}
+#rel-central .cr-cab-faixa{font-size:12px;border-radius:99px}
+#rel-central .cr-aviso{border-radius:var(--r2);font-size:12.5px}
+/* Leitura do período: sem a faixa colorida na lateral (a cor já está no texto) */
+#dp-insights .sum-row{padding:10px 0}
+#dp-insights .sum-row > span:last-child{display:none}
+#dp-insights .sum-row > span:nth-child(2){font-size:13px!important}
+
 /* Selo de parcela "3/10" com barrinha */
 .parc-selo{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
 .parc-selo b,.parc-selo.so-barra::before{font:600 10.5px 'JetBrains Mono',monospace;color:#a9d4ff;background:#12263a;padding:1px 6px;border-radius:6px;line-height:16px}

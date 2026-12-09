@@ -4,6 +4,41 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-09] Relatórios no design "Noite Clara" (só aparência)
+
+### Alterado
+- **Abas dos Relatórios** (Central, Visão Anual, Por Categoria, Despesas Pessoais, Fluxo de Caixa e DRE Mensal, Semanal e Diário):
+  - viraram um controle segmentado, igual ao Realizado/Previsto do Dashboard;
+  - o texto ficou maior (13 px), em Inter;
+  - a Central de Relatórios fica em verde.
+- **Despesas em laranja nos relatórios.** Valores de despesa nas tabelas, no DRE e nos números do topo seguem o laranja do Dashboard, no lugar do vermelho. Quedas e prejuízos continuam com o sinal (−) e as setas ▲/▼.
+- **Números do topo com menos cores.** Só receitas (verde) e despesas (laranja) têm cor. Média, maior despesa, quantidade e demais números ficam em texto claro, sem o amarelo, o roxo e o azul misturados.
+
+### Melhorado
+- **Seletores de período, fonte e comparação:** Inter, cantos de 12 px e campos mais altos.
+- **Botões Previsto e Realizado:** maiores e na fonte nova.
+- **Central de Relatórios:**
+  - o item escolhido no menu virou uma pílula com o ícone em verde;
+  - os títulos ficaram maiores;
+  - os rótulos estão em letra normal, sem tudo em maiúsculas.
+- **Indicadores da Central:**
+  - o que está bom ganha um fundo verde suave, e o que pede atenção um fundo cor de tijolo, no lugar do traço na lateral;
+  - os valores ficaram maiores.
+- **Painel fixado:** blocos com mais respiro e títulos em Sora.
+- **Leitura do Período (Despesas Pessoais):**
+  - saiu a faixa colorida na lateral de cada linha, porque a cor já aparece no texto;
+  - o texto ficou maior.
+- **Tema claro:** recebeu os mesmos ajustes.
+
+### Regras
+- **Nenhuma lógica financeira foi alterada.** A mudança é só CSS no bloco `design-v2`, válida apenas dentro da página de Relatórios. Cálculos, totais, gráficos e dados salvos continuam iguais.
+- **As cores dos gráficos foram mantidas.** São as validadas para daltonismo (`--viz-*`).
+
+### Testes
+- Suíte completa: 895/895.
+
+---
+
 ## [2026-12-09] Novo design "Noite Clara" (só aparência)
 
 ### Alterado
