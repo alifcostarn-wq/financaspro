@@ -31,6 +31,28 @@ Inspirado no Desafio das 52 semanas (só a ideia, feito do zero no visual Noite 
 
 ---
 
+## [2026-12-10] Fluxo de Caixa no modelo de planilha
+
+O Fluxo de Caixa ganhou um demonstrativo no formato das planilhas clássicas de fluxo de caixa: os períodos nas colunas e as entradas e saídas por categoria nas linhas. É só outra forma de mostrar os mesmos números da tela. Nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Demonstrativo do fluxo de caixa** (Relatórios › Fluxo de Caixa), logo abaixo da conta do caixa:
+  - Linhas como na planilha: Saldo inicial, **( + ) Entradas** por categoria, Total de entradas, **( − ) Saídas** por categoria, Total de saídas, Saldo do período e Saldo final.
+  - Colunas: os meses do ano, as semanas ou os dias do mês, conforme o botão Mensal / Semanal / Diário. No diário aparecem os 31 dias com o dia da semana.
+  - À direita, a coluna **Total** e a **Participação** de cada categoria no total de entradas ou de saídas.
+  - Categorias numeradas ("1 - Moradia", "2 - Alimentação"...) e ordenadas pelo total.
+  - Segue o Realizado / Previsto e a opção de incluir contas, faturas e dívidas em aberto. O período atual fica destacado e a projeção aparece em itálico.
+  - Clicar no título de um período abre as movimentações dele.
+  - Botão **⬇ CSV** que exporta o demonstrativo no mesmo formato.
+
+### Alterado
+- O cartão "Período a período" e os gráficos continuam como estavam, agora abaixo do demonstrativo.
+
+### Melhorado
+- 11 verificações novas em `tests/test-fluxo-caixa.js` (agora 44). Elas conferem que cada coluna do demonstrativo soma exatamente as entradas e saídas do período a período e que os saldos batem com a conta do caixa.
+
+---
+
 ## [2026-12-10] Apuração mensal, matriz por conta, gráfico de uma categoria e medidores de metas
 
 Mais quatro ideias das planilhas (J-Fin e orçamento do provedor), no mesmo estilo de demonstrativo da Apuração do ano. Elas só mostram de outro jeito os números que o app já calcula. Nenhuma regra de cálculo mudou.

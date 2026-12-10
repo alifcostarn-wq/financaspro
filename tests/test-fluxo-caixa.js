@@ -46,6 +46,28 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
     return [...tr.cells].map(td => td.textContent.replace(/\s+/g, ' ').trim()).join(' # '); }), 'Out agora # R$ 8.064,00 # R$ 4.566,40 # ▲ R$ 3.497,60 # R$ 72.602,50');
   eq('total no rodapé', await txt('#fx-tfoot td'), 'Total | R$ 85.680,00 | R$ 63.770,50 | ▲ R$ 21.909,50 | R$ 72.602,50');
 
+  // ══ Demonstrativo no modelo de planilha ══
+  const demoRot = () => p.evaluate(() => [...document.querySelectorAll('#fx-demo tbody tr:not(.vao) td.cat')].map(c => c.textContent.trim()).join(' | '));
+  const demoLin = rot => p.evaluate(rot => { const tr = [...document.querySelectorAll('#fx-demo tbody tr')].find(t => t.children[0].textContent.trim() === rot);
+    return tr ? [...tr.children].slice(1).map(c => c.textContent.trim()).join(' ') : 'sem linha'; }, rot);
+  eq('demonstrativo: meses nas colunas, Total e Participação', await txt('#fx-demo thead th'), 'Fluxo de caixa | Jan | Fev | Mar | Abr | Mai | Jun | Jul | Ago | Set | Out | Total | Participação');
+  eq('demonstrativo: blocos da planilha (saldo, entradas, saídas, saldo do mês, saldo final)', (await demoRot()).replace(/\d+ - [^|]+\| /g, '# | '),
+    'Saldo inicial | ( + ) Entradas | # | Total de entradas | ( − ) Saídas | # | # | # | # | # | # | # | # | # | Total de saídas | Saldo do mês | Saldo final');
+  eq('demonstrativo: categorias numeradas pelo total', (await demoRot()).split(' | ').filter(x => /^\d+ - /.test(x)).slice(0, 4).join(' | '), '1 - Receitas | 1 - Moradia | 2 - Alimentação | 3 - Educação');
+  eq('demonstrativo: totais = o período a período (nada recalculado)', await p.evaluate(() => { const c = _fxCache, g = dadosDemoFluxo(c.linhas);
+    return c.linhas.every((l, i) => Math.abs(g.ent.reduce((a, x) => a + x.vals[i], 0) - l.ent) < 0.01 && Math.abs(g.sai.reduce((a, x) => a + x.vals[i], 0) - l.sai) < 0.01); }), true);
+  eq('demonstrativo: total de entradas', await demoLin('Total de entradas'), '9.744 8.064 8.064 9.744 8.064 8.064 9.744 8.064 8.064 8.064 85.680 100%');
+  eq('demonstrativo: saldo inicial e final batem com a conta do caixa', `${(await demoLin('Saldo inicial')).trim().split(' ').pop()}|${(await demoLin('Saldo final')).trim().split(' ').pop()}`, '50.693|72.603');
+  eq('demonstrativo: participação das saídas soma 100%', await p.evaluate(() => { const g = dadosDemoFluxo(_fxCache.linhas), t = g.sai.reduce((a, x) => a + x.tot, 0);
+    return Math.abs(t - _fxCache.linhas.reduce((a, l) => a + l.sai, 0)) < 0.01; }), true);
+  eq('demonstrativo: visual de demonstrativo e mês atual em destaque', await p.evaluate(() => { const t = document.getElementById('fx-demo');
+    return [t.classList.contains('demo-tbl'), t.querySelectorAll('tr.res').length, t.querySelector('thead th.agora').textContent].join('|'); }), 'true|5|Out');
+  await p.click('#fx-demo thead th.per:nth-child(10)');
+  eq('demonstrativo: clicar no mês abre as movimentações', `${await p.evaluate(() => getComputedStyle(document.getElementById('fx-detalhe-card')).display)}|${await txt('#fx-demo thead th.sel')}`, 'block|Set');
+  await p.click('#fx-demo thead th.per:nth-child(10)');
+  eq('demonstrativo: CSV no modelo da planilha', await p.evaluate(() => { let nome = ''; const orig = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ nome = this.download; };
+    try { exportarDemoFluxoCSV(); } finally { HTMLAnchorElement.prototype.click = orig; } return nome; }), 'fluxo-de-caixa-demonstrativo-mensal-2026.csv');
+
   // ══ Previsto: o ano todo, com a projeção ══
   await p.click('#fx-modo .fx-link');
   eq('previsto: os 12 meses, com o atalho de volta e os compromissos', `${await txt('#fx-periodo-lbl')}|${await linhas()}|${await txt('#fx-modo .fx-chip')}|${await txt('#fx-modo .fx-link')}`,
@@ -70,6 +92,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   await p.evaluate(() => { setRelView('realizado'); setFxGran('semanal', [...document.querySelectorAll('#rel-fluxo .toggle-row .tgl')][1]); });
   eq('semanal realizado: só as semanas até hoje', `${await txt('#fx-periodo-lbl')}|${await linhas()}|${await txt('#fx-tab-titulo')}`, 'Semanas de outubro de 2026 · até hoje|3|Semana a semana');
   await p.evaluate(() => { setRelView('previsto'); setFxGran('diario', [...document.querySelectorAll('#rel-fluxo .toggle-row .tgl')][2]); });
+  eq('demonstrativo diário: 31 dias nas colunas, com o dia da semana', `${await p.evaluate(() => document.querySelectorAll('#fx-demo thead th.per').length)}|${await txt('#fx-demo thead th.per:nth-child(2) small')}|${(await demoRot()).includes('Saldo do dia')}`, '31|Qui|true');
   eq('diário previsto: 31 dias, com o dia da semana', `${await linhas()}|${await txt('#fx-tbody tr.fx-row:nth-child(2) .fx-sub')}|${await txt('#fx-ch-titulo')}`, '31|Qui|Saldo no fim de cada dia');
   eq('média por dia sem prazo absurdo ("dura 6875 dias")', await p.evaluate(() => { const t = document.getElementById('fx-alertas').textContent; return t.includes('Faltam em média R$ 4,49 por dia') && !t.includes('dura cerca'); }), true);
   await p.evaluate(() => setFxGran('mensal', [...document.querySelectorAll('#rel-fluxo .toggle-row .tgl')][0]));
