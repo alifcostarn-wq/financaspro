@@ -94,7 +94,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   await p.click('.dash-seg button[data-met="sal"]');
   g = await dia();
   eq('dia a dia: saldo, último ponto = o cartão', g.a[14] + '|' + await txt(p, '#dk-sal'), '3497.6|R$ 3.497,60');
-  eq('dia a dia: botão escolhido marcado', await p.evaluate(() => [...document.querySelectorAll('.dash-seg button')].map(b => b.getAttribute('aria-pressed')).join(',')), 'false,false,true');
+  eq('dia a dia: botão escolhido marcado', await p.evaluate(() => [...document.querySelectorAll('.dash-dia-card .dash-seg button')].map(b => b.getAttribute('aria-pressed')).join(',')), 'false,false,true');
   await p.click('#dash-btn-prev');
   g = await dia();
   eq('dia a dia: no Previsto a linha vai até o fim do mês e fecha no saldo previsto', g.a.filter(v => v !== null).length + '|' + g.a[30] + '|' + await txt(p, '#dk-sal'), '31|3160.8|R$ 3.160,80');

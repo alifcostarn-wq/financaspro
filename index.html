@@ -414,6 +414,48 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .rc-matriz td.cat.link{cursor:pointer}
 .rc-matriz td.cat.link:hover{color:var(--blue)}
 .rc-matriz tfoot td{font-weight:700;color:var(--t1)}
+.rc-mat-hd{flex-wrap:wrap;gap:10px}
+.rc-mat-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rc-mat-sel{background:var(--surface2);border:1px solid var(--line2);color:var(--t1);padding:5px 8px;border-radius:var(--r2);font-size:12px;font-family:var(--fonte-texto, 'Sora'), sans-serif;max-width:200px}
+.rc-matriz thead th[onclick]{cursor:pointer;user-select:none}
+.rc-matriz thead th:hover{color:var(--blue)}
+.rc-matriz thead th.ord{color:var(--t1)}
+.rc-mat-tg,.rc-mat-tg-v{display:inline-block;width:16px;margin-right:4px;text-align:center}
+.rc-mat-tg{border:none;background:none;color:var(--t3);cursor:pointer;padding:0;font-size:11px}
+.rc-mat-tg:hover,.rc-mat-tg:focus-visible{color:var(--t1)}
+.rc-matriz tr.rc-mat-subl td{font-size:10px}
+.rc-matriz tr.rc-mat-subl td.cat{font-weight:400;color:var(--t2)}
+.rc-mat-sub-n{padding-left:22px;display:inline-block}
+/* ── Demonstrativos em grade (Apuração do ano e Mês a mês): linhas zebradas, colunas
+   separadas, rótulos numa coluna sombreada, total destacado e resultados em faixa ── */
+.demo-tbl{border-collapse:separate;border-spacing:0;width:100%}
+.demo-tbl th,.demo-tbl td{white-space:nowrap;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 10px}
+.demo-tbl td.num,.demo-tbl th.num{text-align:right;font-family:'JetBrains Mono',monospace;font-size:10.5px}
+.demo-tbl thead th{background:var(--surface2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);color:var(--t2);font-size:10.5px;font-weight:600;letter-spacing:.3px;text-align:center}
+.demo-tbl thead th.num{text-align:center}
+.demo-tbl th:first-child,.demo-tbl td:first-child{border-left:1px solid var(--line2)}
+.demo-tbl tbody tr:nth-child(even) td{background:color-mix(in srgb, var(--surface2) 45%, transparent)}
+.demo-tbl td.cat,.demo-tbl th.cat{background:var(--surface2) !important;color:var(--t1);font-weight:600;font-size:12px;text-align:left;position:sticky;left:0;z-index:1}
+.demo-tbl td.num.zero{color:var(--t4) !important}
+.demo-tbl th.tot,.demo-tbl td.tot{border-left:2px solid var(--line2);border-right:1px solid var(--line2);font-weight:700;color:var(--t1)}
+.demo-tbl tr.res td{font-weight:700;background:color-mix(in srgb, var(--surface3) 70%, transparent) !important;border-top:1px solid var(--line2)}
+.demo-tbl tr.res td.tot{background:rgba(34,211,238,.13) !important}
+.demo-tbl tr.fim td{border-top:2px solid var(--line2)}
+.demo-tbl tr.vao td{height:10px;padding:0;border:none;background:transparent !important;position:static}
+.demo-tbl tr.vao + tr td{border-top:1px solid var(--line2)}
+.demo-tbl tr.sub td.cat,.demo-sub{font-weight:400;font-style:italic;color:var(--t2)}
+.demo-tbl th.pct,.demo-tbl td.pct{border:none !important;background:transparent !important;color:var(--t3);font-weight:400}
+.demo-tbl th.nro,.demo-tbl td.nro{border:none !important;background:transparent !important;color:var(--t4);font:500 10px 'JetBrains Mono',monospace;text-align:right;padding:9px 6px 9px 0;width:18px}
+.demo-tbl th.nro + th,.demo-tbl td.nro + td{border-left:1px solid var(--line2)}
+.rel-apur th.agora,.rel-apur td.agora{box-shadow:inset 0 0 0 9999px rgba(34,211,238,.05)}
+.rel-apur thead th.agora{color:var(--cyan)}
+.demo-filtro{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 2px;font-size:11px;color:var(--t2)}
+.demo-filtro i{font-style:normal;color:var(--t4);margin:0 7px}
+.demo-alerta{color:var(--red);font-weight:600;font-size:11px;margin-left:10px}
+.demo-dica{display:block;font-size:10.5px;color:var(--t3);margin-top:3px}
+.rc-matriz.demo-tbl td.sel{box-shadow:inset 0 0 0 9999px rgba(57,135,229,.07)}
+.rc-matriz.demo-tbl tfoot td{border-bottom:1px solid var(--line2)}
+.rc-matriz.demo-tbl tfoot td.nro,.rc-matriz.demo-tbl tfoot td.pct{background:transparent !important;border-top:none}
 .rc-matriz td.tot{color:var(--t1);font-weight:600}
 @media (max-width:768px){
   .rc-chips{order:-1;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
@@ -2592,6 +2634,10 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div class="chart-box" style="height:280px"><canvas id="ch-rel-ano"></canvas></div>
     </div>
     <div class="card">
+      <div class="card-header"><div><span class="card-title">Apuração do ano</span><div class="card-sub" id="rel-apur-sub"></div></div></div>
+      <div class="tbl-wrap"><table class="tbl demo-tbl rel-apur" id="rel-apur"><thead></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
       <div class="card-header"><span class="card-title">Resumo Anual</span></div>
       <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th>Mês</th><th>Receita</th><th>Despesa</th><th>Investimento</th><th>Saldo</th><th>Taxa Poupança</th></tr></thead>
@@ -2664,8 +2710,18 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
     </div>
 
     <div class="card">
-      <div class="card-header"><div><span class="card-title" id="rc-mat-titulo">Mês a mês por categoria</span><div class="card-sub">Tom mais forte = mês de maior valor na linha · clique no mês ou na categoria para detalhar</div></div></div>
-      <div class="tbl-wrap"><table class="tbl rc-matriz" id="rc-matriz"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <div class="card-header rc-mat-hd">
+        <div><span class="card-title" id="rc-mat-titulo">Mês a mês por categoria</span><div class="card-sub" id="rc-mat-sub">Tom mais forte = mês de maior valor na linha · clique no título da coluna para ordenar · clique na categoria para detalhar</div></div>
+        <div class="rc-mat-ctrl">
+          <div class="dash-seg" role="group" aria-label="Quais valores mostrar na tabela">
+            <button type="button" data-st="topo" class="on" aria-pressed="true" onclick="rcMatSet('status','topo')" id="rc-mat-st-topo">Realizado</button>
+            <button type="button" data-st="pendente" aria-pressed="false" onclick="rcMatSet('status','pendente')" title="Só o que ainda falta pagar ou receber">Só pendente</button>
+          </div>
+          <select id="rc-mat-conta" class="rc-mat-sel" onchange="rcMatSet('conta',this.value)" aria-label="Filtrar por conta ou cartão"><option value="">Todas as contas</option></select>
+          <button type="button" class="btn btn-ghost btn-xs" id="rc-mat-abrir" onclick="rcMatAbrirTodas()">Abrir subcategorias</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table class="tbl demo-tbl rc-matriz" id="rc-matriz"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
     </div>
 
     <div class="card">
@@ -7738,6 +7794,8 @@ function renderRel(){
       </tr>`;}).join('');
   }
 
+  if(_relView==='anual') renderApuracaoAno(d, ano);
+
   // ── Por Categoria ──
   if(_relView==='cat') renderRelCategorias(d);
 
@@ -7754,6 +7812,66 @@ function renderRel(){
 
   // ── Central de Relatórios ──
   if(_relView==='central') renderCentral();
+}
+
+// ══ APURAÇÃO DO ANO ═════════════════════════════════════════════
+// Os 12 meses nas colunas: em cima o realizado (pago), embaixo o que ainda falta
+// (lançamentos pendentes ou agendados + contas, faturas e parcelas de dívida em aberto,
+// pelo vencimento) e, no fim, o resultado previsto do mês. Não depende do botão
+// Realizado/Previsto porque mostra os dois. Só soma o que já existe.
+function dadosApuracaoAno(d, ano){
+  ano = parseInt(ano);
+  const ativos = semReservas(d.lancs.filter(l => l.status !== 'cancelado' && l.data && getAno(l.data) === ano), d);
+  const z = () => new Array(12).fill(0);
+  const o = { rec:z(), des:z(), inv:z(), aRec:z(), aPag:z(), aInv:z(), comp:z() };
+  ativos.forEach(l => {
+    const m = getMes(l.data), pago = l.pago === 'Pago', v = l.valor || 0;
+    if(l.tipo === 'Receita') (pago ? o.rec : o.aRec)[m] += v;
+    else if(l.tipo === 'Despesa') (pago ? o.des : o.aPag)[m] += v;
+    else if(l.tipo === 'Investimento') (pago ? o.inv : o.aInv)[m] += v;
+    else if(l.tipo === 'Resgate') (pago ? o.inv : o.aInv)[m] -= v;   // investido líquido
+  });
+  // Compromissos em aberto que ainda não viraram lançamento (contas, faturas, dívidas)
+  compromissosFuturos(d, { de:`${ano}-01-01`, ate:`${ano}-12-31` }).forEach(x => { o.comp[parseInt(x.data.slice(5, 7)) - 1] += x.valor; });
+  const r2 = a => a.map(v => +v.toFixed(2));
+  Object.keys(o).forEach(k => { o[k] = r2(o[k]); });
+  o.aPagTot = r2(o.aPag.map((v, i) => v + o.comp[i]));
+  o.resReal = r2(o.rec.map((v, i) => v - o.des[i] - o.inv[i]));
+  o.resFalta = r2(o.aRec.map((v, i) => v - o.aPagTot[i] - o.aInv[i]));
+  o.resPrev = r2(o.resReal.map((v, i) => v + o.resFalta[i]));
+  return o;
+}
+function renderApuracaoAno(d, ano){
+  const tb = document.getElementById('rel-apur');
+  if(!tb) return;
+  const o = dadosApuracaoAno(d, ano);
+  const hoje = new Date(), mesHoje = parseInt(ano) === hoje.getFullYear() ? hoje.getMonth() : parseInt(ano) < hoje.getFullYear() ? 12 : -1;
+  const soma = a => +a.reduce((x, v) => x + v, 0).toFixed(2);
+  const cel = (v, cor, i) => `<td class="num${i === mesHoje ? ' agora' : ''}" style="color:${Math.abs(v) < 0.005 ? 'var(--t4)' : cor}">${Math.abs(v) < 0.005 ? '—' : numRC(v).replace(/^-/, '−')}</td>`;
+  const corRes = v => v >= 0 ? 'var(--green)' : 'var(--red)';
+  const linha = (rot, arr, cor, cls, dica, corRot) => `<tr class="${cls || ''}"><td class="cat"${dica ? ` title="${escAttr(dica)}"` : ''}${corRot ? ` style="color:${corRot}"` : ''}>${rot}</td>${arr.map((v, i) => cel(v, typeof cor === 'function' ? cor(v) : cor, i)).join('')}${(() => { const t = soma(arr); return `<td class="num tot" style="color:${Math.abs(t) < 0.005 ? 'var(--t4)' : typeof cor === 'function' ? cor(t) : cor}">${Math.abs(t) < 0.005 ? '—' : numRC(t).replace(/^-/, '−')}</td>`; })()}</tr>`;
+  const vao = () => `<tr class="vao" aria-hidden="true"><td colspan="14"></td></tr>`;   // separa os blocos, como na planilha
+  const temInv = o.inv.some(v => v) || o.aInv.some(v => v);
+  tb.tHead.innerHTML = `<tr><th class="cat"></th>${MESES3.map((m, i) => `<th class="num${i === mesHoje ? ' agora' : ''}">${m}</th>`).join('')}<th class="num tot">Total</th></tr>`;
+  const n = 'var(--t1)';
+  tb.tBodies[0].innerHTML = [
+    linha('Receitas realizadas', o.rec, n),
+    linha('Despesas realizadas', o.des, n),
+    temInv ? linha('<span class="demo-sub">└ Investido</span>', o.inv, 'var(--t2)', 'sub', 'Aplicações menos resgates') : '',
+    linha('Resultado realizado', o.resReal, corRes, 'res'),
+    vao(),
+    linha('Contas a receber', o.aRec, n, '', 'Receitas lançadas e ainda não recebidas', 'var(--green)'),
+    linha('Contas a pagar', o.aPagTot, n, '', 'Despesas lançadas e ainda não pagas + contas, faturas de cartão e parcelas de dívida em aberto, pelo vencimento', 'var(--red)'),
+    o.aInv.some(v => v) ? linha('<span class="demo-sub">└ A investir</span>', o.aInv, 'var(--t2)', 'sub', 'Aplicações agendadas menos resgates agendados') : '',
+    linha('Resultado a realizar', o.resFalta, corRes, 'res'),
+    vao(),
+    linha('Resultado previsto', o.resPrev, corRes, 'res fim', 'Realizado + a realizar'),
+  ].join('');
+  // Atraso: meses que já passaram e ainda têm algo a pagar
+  const atraso = o.aPagTot.map((v, i) => v > 0 && i < mesHoje ? i : -1).filter(i => i >= 0);
+  const sub = document.getElementById('rel-apur-sub');
+  if(sub) sub.innerHTML = `<span class="demo-filtro">Ano: ${parseInt(ano)}<i>•</i>Realizado e a realizar<i>•</i>Sem as contas de reserva</span>`
+    + (atraso.length ? ` <span class="demo-alerta">${atraso.length === 1 ? MESES[atraso[0]] + ' ainda tem' : atraso.length + ' meses que já passaram ainda têm'} contas a pagar</span>` : '');
 }
 
 // ══ RELATÓRIO POR CATEGORIA ════════════════════════════════════
@@ -7805,15 +7923,23 @@ function comparacaoRC(p, modo){
 // Lançamentos do tipo no intervalo, respeitando Previsto/Realizado e sem reservas.
 // Com cartão, cada compra entra pela categoria dela na competência da fatura — e o
 // pagamento da fatura sai, senão a mesma despesa contaria duas vezes.
-function lancsRC(d, ini, fim, tipo, cartao){
+function lancsRC(d, ini, fim, tipo, cartao, view){
   const ativos = d.lancs.filter(l => l.status !== 'cancelado');
-  let base = semReservas(filtrarPorView(ativos, _relFilterView), d)
+  const v = view || _relFilterView;
+  // "pendente" = o que ainda não foi pago (o complemento do Realizado dentro do Previsto)
+  let base = semReservas(v === 'pendente' ? ativos.filter(l => l.pago !== 'Pago') : filtrarPorView(ativos, v), d)
     .filter(l => (l.tipo === tipo || (tipo === 'Investimento' && l.tipo === 'Resgate')) && l.data && absData(l.data) >= ini && absData(l.data) <= fim);
   // Investimentos = aplicações − resgates: o resgate entra com valor negativo (não é receita)
   if(tipo === 'Investimento') base = base.map(l => l.tipo === 'Resgate' ? { ...l, valor:-(l.valor || 0) } : l);
   if(cartao && tipo === 'Despesa'){
     base = base.filter(l => l.origem !== 'fatura');
-    for(let a = ini; a <= fim; a++) base = base.concat(parcelasComoLancs(d, a % 12, Math.floor(a / 12)));
+    for(let a = ini; a <= fim; a++){
+      let pc = parcelasComoLancs(d, a % 12, Math.floor(a / 12));
+      // só pendente: só as compras de faturas que ainda não foram pagas
+      if(v === 'pendente') pc = pc.filter(l => { const c = (d.ccs || []).find(x => 'Cartão · ' + x.nome === l.caixaNome);
+        return c && !faturaPaga(c, a % 12, Math.floor(a / 12)); });
+      base = base.concat(pc);
+    }
   }
   return base;
 }
@@ -8086,42 +8212,146 @@ function renderRcEvolucao(r){
 }
 
 // Matriz categoria × mês — a tabela do gráfico, com o tom da linha mostrando o mês mais pesado
+// Mês a mês: categorias (abrindo as subcategorias na própria tabela) × os 12 meses.
+// Tem os próprios controles: Realizado/Previsto do topo ou só o pendente, filtro por
+// conta ou cartão e ordenação por qualquer coluna. Só reorganiza os mesmos lançamentos.
+const _rcMat = { status:'topo', conta:'', ord:'total', dir:-1, abertas:new Set() };
+const SEM_CONTA_RC = '(sem conta)';
+function rcMatSet(k, v){
+  _rcMat[k] = v;
+  renderRelCategorias();
+}
+function rcMatOrd(col){
+  const c = String(col);
+  if(_rcMat.ord === c) _rcMat.dir = -_rcMat.dir;
+  else { _rcMat.ord = c; _rcMat.dir = c === 'nome' ? 1 : -1; }
+  renderRelCategorias();
+}
+function rcMatAbrir(cat){
+  if(_rcMat.abertas.has(cat)) _rcMat.abertas.delete(cat); else _rcMat.abertas.add(cat);
+  renderRelCategorias();
+}
+let _rcMatNomes = [];
+function compromissosComoLancsRC(d, ini, fim, semFaturas){
+  const de = `${Math.floor(ini / 12)}-${String(ini % 12 + 1).padStart(2, '0')}-01`;
+  const ate = fimDoMes(Math.floor(fim / 12), fim % 12);
+  return compromissosFuturos(d, { de, ate }).filter(x => !(semFaturas && x.tipo === 'fatura')).map(x => {
+    const c = x.tipo === 'conta' ? (d.contas || []).find(k => k.id === x.refId) : null;
+    const cc = x.tipo === 'fatura' ? (d.ccs || []).find(k => k.id === x.origemId) : null;
+    return { data:x.data, valor:x.valor, tipo:'Despesa', cat:x.cat, subcat:c ? (c.subcat || '') : '', desc:x.desc,
+      caixaNome:c ? (c.caixaNome || '') : cc ? 'Cartão · ' + cc.nome : '' };
+  });
+}
+function rcMatAbrirTodas(){
+  const todas = _rcMatNomes.length && _rcMatNomes.every(n => _rcMat.abertas.has(n));
+  _rcMat.abertas = todas ? new Set() : new Set(_rcMatNomes);
+  renderRelCategorias();
+}
 function renderRcMatriz(r){
   const tb = document.getElementById('rc-matriz');
   if(!tb) return;
-  const pal = paletaRC();
-  const { meses, porMes, p } = r;
+  const d = gs();
+  const { meses, p } = r;
   const foco = _rc.foco;
   set('rc-mat-titulo', foco ? `Mês a mês — subcategorias de ${foco}` : 'Mês a mês por categoria');
-  const tot = {};
-  porMes.forEach(m => Object.values(m).forEach(g => { tot[g.nome] = (tot[g.nome] || 0) + g.total; }));
-  const nomes = Object.keys(tot).sort((a, b) => tot[b] - tot[a] || a.localeCompare(b));
-  const totalGeral = nomes.reduce((a, n) => a + tot[n], 0);
-  const mesesComDado = porMes.filter(m => somaRC(m) > 0).length || 1;
+
+  // Controles
+  const btTopo = document.getElementById('rc-mat-st-topo');
+  if(btTopo) btTopo.textContent = _relFilterView === 'realizado' ? 'Realizado' : 'Previsto';
+  document.querySelectorAll('.rc-mat-ctrl button[data-st]').forEach(b => {
+    b.classList.toggle('on', b.dataset.st === _rcMat.status); b.setAttribute('aria-pressed', String(b.dataset.st === _rcMat.status)); });
+
+  // Lançamentos da tabela: os 12 meses, no status escolhido, e da conta escolhida
+  let base = lancsRC(d, meses[0], meses[11], _rc.tipo, r.cartao, _rcMat.status === 'pendente' ? 'pendente' : null);
+  // Só pendente, em despesas: entram também as contas, faturas e parcelas de dívida em aberto
+  // (pelo vencimento), como no "A pagar" da Apuração do ano. Com o cartão ligado, a fatura
+  // já entra pelas compras de cada categoria, então ela mesma não entra.
+  if(_rcMat.status === 'pendente' && _rc.tipo === 'Despesa') base = base.concat(compromissosComoLancsRC(d, meses[0], meses[11], r.cartao));
+  base = base.filter(l => !foco || l.cat === foco);
+  const contaDe = l => l.caixaNome || SEM_CONTA_RC;
+  const contas = [...new Set(base.map(contaDe))].sort((a, b) => a.localeCompare(b));
+  if(_rcMat.conta && !contas.includes(_rcMat.conta)) contas.push(_rcMat.conta);
+  const selConta = document.getElementById('rc-mat-conta');
+  if(selConta){
+    selConta.innerHTML = '<option value="">Todas as contas</option>' + contas.map(c => `<option value="${escAttr(c)}">${escHtml(c)}</option>`).join('');
+    selConta.value = _rcMat.conta;
+  }
+  const lancs = _rcMat.conta ? base.filter(l => contaDe(l) === _rcMat.conta) : base;
+
+  // Agrupa: linha → 12 valores (categoria e, dentro dela, subcategoria)
+  const idx = a => meses.indexOf(a);
+  const linhas = {};
+  const linha = (mapa, nome) => mapa[nome] || (mapa[nome] = { nome, vals:new Array(12).fill(0), subs:{} });
+  lancs.forEach(l => {
+    const i = idx(absData(l.data));
+    if(i < 0) return;
+    const v = l.valor || 0;
+    if(foco){ linha(linhas, l.subcat || SEM_SUB_RC).vals[i] += v; return; }
+    const c = linha(linhas, l.cat || '(sem categoria)');
+    c.vals[i] += v;
+    linha(c.subs, l.subcat || SEM_SUB_RC).vals[i] += v;
+  });
+  const fecha = g => { g.vals = g.vals.map(v => +v.toFixed(2)); g.total = +g.vals.reduce((a, v) => a + v, 0).toFixed(2); };
+  const lista = Object.values(linhas).filter(g => { fecha(g); Object.values(g.subs).forEach(fecha); return Math.abs(g.total) >= 0.005 || g.vals.some(v => v); });
+  const totalGeral = +lista.reduce((a, g) => a + g.total, 0).toFixed(2);
+  const totMes = Array.from({ length:12 }, (_, i) => +lista.reduce((a, g) => a + g.vals[i], 0).toFixed(2));
+  const mesesComDado = totMes.filter(v => Math.abs(v) >= 0.005).length || 1;
+
+  // Ordenação
+  const chave = g => _rcMat.ord === 'nome' ? g.nome : /^\d+$/.test(_rcMat.ord) ? g.vals[+_rcMat.ord] : g.total;   // média e % seguem o total
+  const ordena = arr => arr.sort((a, b) => {
+    const ka = chave(a), kb = chave(b);
+    const c = typeof ka === 'string' ? ka.localeCompare(kb) : ka - kb;
+    return c * _rcMat.dir || a.nome.localeCompare(b.nome);
+  });
+  ordena(lista);
+  _rcMatNomes = foco ? [] : lista.map(g => g.nome);
+  const btAbrir = document.getElementById('rc-mat-abrir');
+  if(btAbrir){
+    btAbrir.style.display = foco ? 'none' : '';
+    btAbrir.textContent = _rcMatNomes.length && _rcMatNomes.every(n => _rcMat.abertas.has(n)) ? 'Fechar subcategorias' : 'Abrir subcategorias';
+  }
+
   const sel = i => meses[i] >= p.ini && meses[i] <= p.fim && !(p.ini <= meses[0] && p.fim >= meses[11]);
   const anoUnico = Math.floor(meses[0] / 12) === Math.floor(meses[11] / 12);
-  tb.tHead.innerHTML = `<tr><th>${foco ? 'Subcategoria' : 'Categoria'}</th>${meses.map((a, i) =>
-      `<th class="num mes${sel(i) ? ' sel' : ''}" onclick="rcMes(${a})" title="Analisar ${rotuloAbs(a)}">${anoUnico ? MESES3[a % 12] : rotuloAbs(a, true)}</th>`).join('')}
-    <th class="num">Total</th><th class="num" title="Média dos meses com lançamento">Média</th><th class="num">%</th></tr>`;
-  if(!nomes.length){
-    tb.tBodies[0].innerHTML = `<tr><td colspan="${meses.length + 4}" style="text-align:center;color:var(--t3);padding:20px">Nada lançado nestes meses.</td></tr>`;
+  const th = (col, rot, cls, dica) => {
+    const on = _rcMat.ord === String(col), seta = on ? (_rcMat.dir > 0 ? ' ▲' : ' ▼') : '';
+    return `<th class="${cls}${on ? ' ord' : ''}" onclick="rcMatOrd('${col}')" title="${escAttr(dica || 'Ordenar por esta coluna')}" aria-sort="${on ? (_rcMat.dir > 0 ? 'ascending' : 'descending') : 'none'}">${rot}${seta}</th>`;
+  };
+  tb.tHead.innerHTML = `<tr><th class="nro" aria-label="Nº"></th>${th('nome', foco ? 'Subcategoria' : 'Categoria', 'cat ordc')}${meses.map((a, i) =>
+      th(i, anoUnico ? MESES3[a % 12] : rotuloAbs(a, true), `num mes${sel(i) ? ' sel' : ''}`, `Ordenar por ${rotuloAbs(a)}`)).join('')}
+    ${th('total', 'Total', 'num tot')}${th('media', 'Média', 'num med', 'Média dos meses com lançamento · ordena pelo total')}${th('pct', '%', 'num pct', '% do total · ordena pelo total')}</tr>`;
+
+  const sub = document.getElementById('rc-mat-sub');
+  if(sub) sub.innerHTML = `<span class="demo-filtro">${[`Período: ${anoUnico ? Math.floor(meses[0] / 12) : faixaCurtaRC({ ini:meses[0], fim:meses[11] })}`,
+      `Conta: ${escHtml(_rcMat.conta || 'Todas')}`, `Modo: ${foco ? 'Subcategorias de ' + escHtml(foco) : 'Categorias'}`, `Tipo: ${ROTULO_TIPO_RC[_rc.tipo]}`,
+      `Status: ${_rcMat.status === 'pendente' ? 'Só pendente' : _relFilterView === 'realizado' ? 'Realizado' : 'Previsto'}`].join('<i>•</i>')}</span>`
+    + `<span class="demo-dica">Clique no título da coluna para ordenar e na categoria para detalhar</span>`;
+
+  if(!lista.length){
+    tb.tBodies[0].innerHTML = `<tr><td colspan="${meses.length + 5}" style="text-align:center;color:var(--t3);padding:20px">${_rcMat.status === 'pendente' ? 'Nada pendente nestes meses.' : 'Nada lançado nestes meses.'}</td></tr>`;
     tb.tFoot.innerHTML = '';
     return;
   }
-  tb.tBodies[0].innerHTML = nomes.map(n => {
-    const vals = porMes.map(m => (m[n] || {}).total || 0);
-    const max = Math.max(...vals);
-    return `<tr>
-      <td class="cat${foco ? '' : ' link'}" ${foco ? '' : `onclick="rcFoco(${argJs(n)})" title="Abrir subcategorias"`}>${escHtml(n)}</td>
-      ${vals.map((v, i) => `<td class="num${sel(i) ? ' sel' : ''}" style="${v > 0 && max > 0 ? `background:${corAlfa(pal.serie, .06 + .34 * v / max)};` : ''}color:${v > 0 ? 'var(--t1)' : 'var(--t3)'}" title="${escAttr(n)} · ${rotuloAbs(meses[i])}: ${fmtR(v)}">${numRC(v)}</td>`).join('')}
-      <td class="num tot">${numRC(tot[n])}</td>
-      <td class="num">${numRC(tot[n] / mesesComDado)}</td>
-      <td class="num" style="color:var(--t3)">${pctRC(totalGeral > 0 ? tot[n] / totalGeral * 100 : 0)}</td>
-    </tr>`;
-  }).join('');
-  const totMes = porMes.map(m => somaRC(m));
-  tb.tFoot.innerHTML = `<tr><td class="cat">Total</td>${totMes.map((v, i) => `<td class="num${sel(i) ? ' sel' : ''}">${numRC(v)}</td>`).join('')}
-    <td class="num tot">${numRC(totalGeral)}</td><td class="num">${numRC(totalGeral / mesesComDado)}</td><td class="num">100%</td></tr>`;
+  let nro = 0;
+  const tr = (g, nivel) => {
+    const temSub = nivel === 0 && !foco && Object.keys(g.subs).length > 0;
+    const aberta = temSub && _rcMat.abertas.has(g.nome);
+    const nome = nivel === 1 ? `<span class="rc-mat-sub-n">└ ${escHtml(g.nome)}</span>`
+      : `${temSub ? `<button type="button" class="rc-mat-tg" onclick="event.stopPropagation();rcMatAbrir(${argJs(g.nome)})" aria-expanded="${aberta}" title="${aberta ? 'Fechar' : 'Abrir'} as subcategorias">${aberta ? '▾' : '▸'}</button>` : '<span class="rc-mat-tg-v"></span>'}${escHtml(g.nome)}`;
+    const linkCat = nivel === 0 && !foco;
+    return `<tr class="${nivel ? 'rc-mat-subl' : 'rc-mat-cat'}" data-nome="${escAttr(g.nome)}">
+      <td class="nro">${nivel ? '' : ++nro}</td>
+      <td class="cat${linkCat ? ' link' : ''}" ${linkCat ? `onclick="rcFoco(${argJs(g.nome)})" title="Analisar só ${escAttr(g.nome)}"` : ''}>${nome}</td>
+      ${g.vals.map((v, i) => `<td class="num${sel(i) ? ' sel' : ''}${v ? '' : ' zero'}" title="${escAttr(g.nome)} · ${rotuloAbs(meses[i])}: ${fmtR(v)}">${numRC(v)}</td>`).join('')}
+      <td class="num tot">${numRC(g.total)}</td>
+      <td class="num med">${numRC(g.total / mesesComDado)}</td>
+      <td class="num pct">${pctRC(totalGeral ? g.total / totalGeral * 100 : 0)}</td>
+    </tr>` + (aberta ? ordena(Object.values(g.subs)).map(s2 => tr(s2, 1)).join('') : '');
+  };
+  tb.tBodies[0].innerHTML = lista.map(g => tr(g, 0)).join('');
+  tb.tFoot.innerHTML = `<tr class="res"><td class="nro"></td><td class="cat">Total</td>${totMes.map((v, i) => `<td class="num${sel(i) ? ' sel' : ''}">${numRC(v)}</td>`).join('')}
+    <td class="num tot">${numRC(totalGeral)}</td><td class="num med">${numRC(totalGeral / mesesComDado)}</td><td class="num pct">100%</td></tr>`;
 }
 
 // Maiores lançamentos: o que puxou o total do período
