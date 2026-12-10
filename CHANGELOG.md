@@ -4,6 +4,33 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-10] Investimentos: aba "Desafios" para poupar de forma gamificada
+
+Inspirado no Desafio das 52 semanas (só a ideia, feito do zero no visual Noite Clara). Os desafios guardam os próprios dados à parte (`desafios` no backup): marcar um depósito não cria lançamento e não muda saldos, investimentos, orçamento nem relatórios. Nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Aba Desafios** em Investimentos, ao lado da **Carteira** (a tela de antes, sem mudanças). O botão do topo vira "+ Novo desafio" e a aba mostra quantos desafios estão ativos.
+- **Cinco tipos de desafio**, com prévia do total antes de começar:
+  - **52 semanas**: semana 1 guarda 1×, semana 2 guarda 2×… (valor inicial à escolha; com R$ 1 junta R$ 1.378).
+  - **52 semanas invertido**: começa pelo maior valor e termina leve.
+  - **365 dias**: um depósito por dia, crescendo aos poucos (com R$ 0,05 junta R$ 3.339,75).
+  - **Envelopes**: envelopes numerados, sem ordem nem data, com botão **🎲 Sortear envelope**.
+  - **Minha meta**: quanto quer juntar e em quantos depósitos (por semana ou por mês), em partes iguais.
+- **Grade para riscar** cada depósito com um clique (clicar de novo desmarca). Destaca a semana/dia/mês atual e o que ficou para trás.
+- **Progresso**: barra com o guardado × total e a marca de onde você deveria estar hoje; aviso de "em dia", "adiantado" ou "falta X para ficar em dia" (com o valor); próximo depósito com botão "✓ Guardei".
+- **Sequência 🔥**: semanas (ou dias/meses) seguidas com depósito, e o recorde.
+- **Conquistas**: primeiro depósito, 25%, 50%, 75%, sequências, adiantado, R$ 1.000 guardados e desafio concluído, com comemoração (confete) ao ganhar. Uma conquista ganha não se perde.
+- **Resumo no topo**: guardado nos desafios, desafios ativos, melhor sequência e conquistas.
+- Editar (nome, valores, início) e excluir desafios.
+
+### Alterado
+- Investimentos agora tem duas abas: Carteira e Desafios.
+
+### Melhorado
+- Testes novos: `tests/test-desafios.js`, com 46 verificações, incluindo que nenhum número da Carteira e nenhum outro dado salvo muda ao marcar depósitos. `test-botoes-destaque` passa a contar o "Cancelar" do novo formulário.
+
+---
+
 ## [2026-12-10] Fluxo de Caixa: expandir e retrair as categorias
 
 O demonstrativo do Fluxo de Caixa agora abre e fecha as linhas, como os grupos de uma planilha. É só apresentação, os valores não mudam.
