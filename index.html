@@ -460,6 +460,14 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .fx-demo th.sel,.fx-demo td.sel{box-shadow:inset 0 0 0 9999px rgba(57,135,229,.08)}
 .fx-demo tr.grp td{font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;font-weight:700}
 .fx-demo tr.grp td.num{color:transparent}
+.fx-demo tr.tg{cursor:pointer}
+.fx-demo tr.tg:hover td.cat{color:var(--blue) !important}
+.fx-demo tr.tg:focus-visible td.cat{outline:2px solid var(--blue);outline-offset:-2px}
+.fx-demo .fx-tg{display:inline-block;width:14px;color:var(--t3);font-size:10px}
+.fx-demo .fx-tg-n{font-weight:400;text-transform:none;letter-spacing:0;color:var(--t3);font-size:10.5px}
+.fx-demo tr.sub td{font-size:10.5px}
+.fx-demo tr.sub td.cat{padding-left:32px}
+.fx-demo-acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .fx-demo tr.cat td.cat{font-weight:500;font-size:11.5px;max-width:240px;overflow:hidden;text-overflow:ellipsis}
 .demo-filtro{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 2px;font-size:11px;color:var(--t2)}
 .demo-filtro i{font-style:normal;color:var(--t4);margin:0 7px}
@@ -2971,7 +2979,11 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
     <div class="card" id="fx-demo-card" style="margin-bottom:16px">
       <div class="card-header">
         <div><span class="card-title" id="fx-demo-titulo">Demonstrativo do fluxo de caixa</span><div class="card-sub" id="fx-demo-sub"></div></div>
-        <button class="btn btn-ghost btn-xs" onclick="exportarDemoFluxoCSV()">⬇ CSV</button>
+        <div class="fx-demo-acoes">
+          <button class="btn btn-ghost btn-xs" onclick="fxDemoTudo(true)" title="Abrir todas as categorias e subcategorias">⊞ Expandir tudo</button>
+          <button class="btn btn-ghost btn-xs" onclick="fxDemoTudo(false)" title="Mostrar só os totais">⊟ Retrair tudo</button>
+          <button class="btn btn-ghost btn-xs" onclick="exportarDemoFluxoCSV()">⬇ CSV</button>
+        </div>
       </div>
       <div class="tbl-wrap"><table class="tbl demo-tbl fx-demo" id="fx-demo"><thead></thead><tbody></tbody></table></div>
     </div>
@@ -9032,22 +9044,50 @@ function renderTabelaFluxo(linhas, abertura, ctx){
 // períodos nas colunas; saldo inicial, entradas por categoria, total de entradas, saídas por categoria,
 // total de saídas, saldo do período e saldo final nas linhas; Total e Participação à direita.
 // Nada é recalculado: cada coluna soma exatamente as entradas/saídas e os saldos do período a período.
-function dadosDemoFluxo(linhas){
+function dadosDemoFluxo(linhas, d){
+  // subcategoria de cada evento: vem do lançamento ou da movimentação bancária de origem (só leitura)
+  d = d || gs();
+  const subLanc = new Map((d.lancs || []).map(l => [l.id, l.subcat || '']));
+  const subMov = new Map();
+  (d.bancos || []).forEach(b => (b.movs || []).forEach(m => subMov.set(m.id, m.subcat || '')));
+  const subDe = e => (e.lancId != null ? subLanc.get(e.lancId) : e.movId != null ? subMov.get(e.movId) : e.subcat) || '';
   const agrupa = sinal => {
     const m = new Map();
     linhas.forEach((l, i) => l.evs.forEach(e => {
       if(!(sinal > 0 ? e.delta > 0 : e.delta < 0)) return;
       const nome = (e.cat && e.cat !== '—') ? e.cat : 'Sem categoria';
-      if(!m.has(nome)) m.set(nome, { nome, vals:linhas.map(() => 0), tot:0 });
-      const g = m.get(nome), v = Math.abs(e.delta);
+      if(!m.has(nome)) m.set(nome, { nome, vals:linhas.map(() => 0), tot:0, subs:new Map() });
+      const g = m.get(nome), v = Math.abs(e.delta), sn = subDe(e) || 'Sem subcategoria';
       g.vals[i] += v; g.tot += v;
+      if(!g.subs.has(sn)) g.subs.set(sn, { nome:sn, vals:linhas.map(() => 0), tot:0 });
+      const sg = g.subs.get(sn); sg.vals[i] += v; sg.tot += v;
     }));
-    return [...m.values()].map(g => ({ ...g, vals:g.vals.map(v => +v.toFixed(2)), tot:+g.tot.toFixed(2) }))
-      .sort((a, b) => b.tot - a.tot || a.nome.localeCompare(b.nome, 'pt-BR'));
+    const fix = x => ({ ...x, vals:x.vals.map(v => +v.toFixed(2)), tot:+x.tot.toFixed(2) });
+    const ord = (a, b) => b.tot - a.tot || a.nome.localeCompare(b.nome, 'pt-BR');
+    return [...m.values()].map(g => {
+      let subs = [...g.subs.values()].map(fix).sort(ord);
+      // "Sem subcategoria" vai para o fim; se for a única, a categoria não tem o que abrir
+      subs = subs.filter(x => x.nome !== 'Sem subcategoria').concat(subs.filter(x => x.nome === 'Sem subcategoria'));
+      if(subs.length === 1 && subs[0].nome === 'Sem subcategoria') subs = [];
+      return { ...fix(g), subs };
+    }).sort(ord);
   };
   return { ent:agrupa(1), sai:agrupa(-1) };
 }
 let _fxDemoCache = null;
+// Expandir e retrair: os grupos Entradas/Saídas escondem as categorias; cada categoria abre as subcategorias
+const _fxDemoFech = { ent:false, sai:false };
+const _fxDemoAbre = new Set();   // 'ent|Categoria' / 'sai|Categoria'
+const _fxDemoRedesenha = () => { const c = _fxDemoCache; if(c) renderDemoFluxo(c.linhas, c.abertura, c.ctx); };
+function fxDemoGrupo(k){ _fxDemoFech[k] = !_fxDemoFech[k]; _fxDemoRedesenha(); }
+function fxDemoCat(chave){ _fxDemoAbre.has(chave) ? _fxDemoAbre.delete(chave) : _fxDemoAbre.add(chave); _fxDemoRedesenha(); }
+function fxDemoTudo(abrir){
+  _fxDemoFech.ent = _fxDemoFech.sai = !abrir;
+  _fxDemoAbre.clear();
+  const c = _fxDemoCache;
+  if(abrir && c) ['ent', 'sai'].forEach(k => c.g[k].forEach(x => { if(x.subs.length) _fxDemoAbre.add(k + '|' + x.nome); }));
+  _fxDemoRedesenha();
+}
 function renderDemoFluxo(linhas, abertura, ctx){
   const tb = document.getElementById('fx-demo');
   if(!tb) return;
@@ -9065,10 +9105,21 @@ function renderDemoFluxo(linhas, abertura, ctx){
     + `<td class="num tot${ehZero(tot) ? ' zero' : ''}"${!ehZero(tot) && o.cor ? ` style="color:${typeof o.cor === 'function' ? o.cor(tot) : o.cor}"` : ''}>${num(tot)}</td>`
     + (o.pct != null ? pct(tot, o.pct) : '<td class="num pct"></td>') + '</tr>';
   const vao = () => `<tr class="vao" aria-hidden="true"><td colspan="${ncol}"></td></tr>`;
-  const grupo = (rot, cor) => `<tr class="grp"><td class="cat" style="color:${cor}">${rot}</td><td colspan="${ncol - 1}"></td></tr>`;
-  const cats = (lista, tot) => lista.length
-    ? lista.map((c, k) => linha(`${k + 1} - ${escHtml(c.nome)}`, c.vals, c.tot, { cls:'cat', pct:tot })).join('')
-    : `<tr class="cat"><td class="cat demo-sub">Nenhuma no período</td><td colspan="${ncol - 1}"></td></tr>`;
+  const seta = aberto => `<span class="fx-tg" aria-hidden="true">${aberto ? '▾' : '▸'}</span>`;
+  const grupo = (k, rot, cor, n) => `<tr class="grp tg" data-grp="${k}" onclick="fxDemoGrupo('${k}')" tabindex="0" onkeydown="if(event.key==='Enter')fxDemoGrupo('${k}')"
+      aria-expanded="${!_fxDemoFech[k]}" title="${_fxDemoFech[k] ? 'Mostrar' : 'Esconder'} as categorias"><td class="cat" style="color:${cor}">${seta(!_fxDemoFech[k])}<span class="fx-tg-rot">${rot}</span>${_fxDemoFech[k] && n ? ` <span class="fx-tg-n">${n} ${n === 1 ? 'categoria' : 'categorias'}</span>` : ''}</td><td colspan="${ncol - 1}"></td></tr>`;
+  const cats = (k, lista, tot) => {
+    if(_fxDemoFech[k]) return '';
+    if(!lista.length) return `<tr class="cat"><td class="cat demo-sub">Nenhuma no período</td><td colspan="${ncol - 1}"></td></tr>`;
+    return lista.map((c, i) => {
+      const chave = k + '|' + c.nome, aberto = _fxDemoAbre.has(chave), tem = c.subs.length > 0;
+      let h = linha(`${tem ? seta(aberto) : '<span class="fx-tg vazio" aria-hidden="true"></span>'}<span class="fx-tg-rot">${i + 1} - ${escHtml(c.nome)}</span>`, c.vals, c.tot,
+        { cls:'cat' + (tem ? ' tg' : ''), pct:tot, dica:tem ? `${aberto ? 'Esconder' : 'Mostrar'} as subcategorias` : '' });
+      if(tem) h = h.replace('<tr class="cat tg">', `<tr class="cat tg" data-cat="${escAttr(chave)}" aria-expanded="${aberto}" tabindex="0" onclick="fxDemoCat(this.dataset.cat)" onkeydown="if(event.key==='Enter')fxDemoCat(this.dataset.cat)">`);
+      if(aberto) h += c.subs.map(sb => linha(`<span class="demo-sub">└ ${escHtml(sb.nome)}</span>`, sb.vals, sb.tot, { cls:'sub', pct:tot })).join('');
+      return h;
+    }).join('');
+  };
 
   tb.tHead.innerHTML = `<tr><th class="cat">Fluxo de caixa</th>${linhas.map((l, i) =>
       `<th class="num per${cls(i)}" onclick="abrirDetalheFluxo(${i})" title="Ver as movimentações de ${escAttr(tituloPeriodoFx(l, ctx.projDe >= 0 && i >= ctx.projDe))}">${l.label}${l.sub && _fxGran !== 'mensal' ? `<small>${l.sub}</small>` : ''}</th>`).join('')}`
@@ -9076,12 +9127,12 @@ function renderDemoFluxo(linhas, abertura, ctx){
   tb.tBodies[0].innerHTML = [
     linha('Saldo inicial', linhas.map(l => l.ini), abertura.saldo, { cls:'res', cor:v => v < 0 ? 'var(--red)' : 'var(--t1)', dica:`Saldo no começo de cada ${nome}; o total é o saldo no começo do período todo` }),
     vao(),
-    grupo('( + ) Entradas', 'var(--green)'),
-    cats(g.ent, ctx.totEnt),
+    grupo('ent', '( + ) Entradas', 'var(--green)', g.ent.length),
+    cats('ent', g.ent, ctx.totEnt),
     linha('Total de entradas', linhas.map(l => l.ent), ctx.totEnt, { cls:'res', cor:'var(--green)', pct:ctx.totEnt }),
     vao(),
-    grupo('( − ) Saídas', 'var(--red)'),
-    cats(g.sai, ctx.totSai),
+    grupo('sai', '( − ) Saídas', 'var(--red)', g.sai.length),
+    cats('sai', g.sai, ctx.totSai),
     linha('Total de saídas', linhas.map(l => l.sai), ctx.totSai, { cls:'res', cor:'var(--red)', pct:ctx.totSai }),
     vao(),
     linha(`Saldo do ${nome}`, linhas.map(l => l.res), ctx.totRes, { cls:'res', cor:corSinal, dica:`Entradas menos saídas de cada ${nome}` }),
@@ -9090,7 +9141,7 @@ function renderDemoFluxo(linhas, abertura, ctx){
   set('fx-demo-titulo', `Demonstrativo do fluxo de caixa — ${_fxGran === 'mensal' ? 'mês a mês' : _fxGran === 'semanal' ? 'semana a semana' : 'dia a dia'}`);
   const sub = document.getElementById('fx-demo-sub');
   if(sub) sub.innerHTML = `<span class="demo-filtro">${[ctx.escopo, ctx.somentePagos ? 'Realizado' : 'Previsto' + (ctx.comCompr ? ' com contas, faturas e dívidas em aberto' : ''), 'Por categoria'].join('<i>•</i>')}</span>`
-    + `<span class="demo-dica">Clique no ${nome} para ver as movimentações</span>`;
+    + `<span class="demo-dica">Clique em Entradas, Saídas ou numa categoria para expandir ou retrair · clique no ${nome} para ver as movimentações</span>`;
 }
 function exportarDemoFluxoCSV(){
   const c = _fxDemoCache;

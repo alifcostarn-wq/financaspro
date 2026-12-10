@@ -47,8 +47,8 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   eq('total no rodapé', await txt('#fx-tfoot td'), 'Total | R$ 85.680,00 | R$ 63.770,50 | ▲ R$ 21.909,50 | R$ 72.602,50');
 
   // ══ Demonstrativo no modelo de planilha ══
-  const demoRot = () => p.evaluate(() => [...document.querySelectorAll('#fx-demo tbody tr:not(.vao) td.cat')].map(c => c.textContent.trim()).join(' | '));
-  const demoLin = rot => p.evaluate(rot => { const tr = [...document.querySelectorAll('#fx-demo tbody tr')].find(t => t.children[0].textContent.trim() === rot);
+  const demoRot = () => p.evaluate(() => [...document.querySelectorAll('#fx-demo tbody tr:not(.vao) td.cat')].map(c => c.textContent.replace(/[▾▸]/g, '').trim()).join(' | '));
+  const demoLin = rot => p.evaluate(rot => { const tr = [...document.querySelectorAll('#fx-demo tbody tr')].find(t => t.children[0].textContent.replace(/[▾▸]/g, '').trim() === rot);
     return tr ? [...tr.children].slice(1).map(c => c.textContent.trim()).join(' ') : 'sem linha'; }, rot);
   eq('demonstrativo: meses nas colunas, Total e Participação', await txt('#fx-demo thead th'), 'Fluxo de caixa | Jan | Fev | Mar | Abr | Mai | Jun | Jul | Ago | Set | Out | Total | Participação');
   eq('demonstrativo: blocos da planilha (saldo, entradas, saídas, saldo do mês, saldo final)', (await demoRot()).replace(/\d+ - [^|]+\| /g, '# | '),
@@ -62,6 +62,26 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
     return Math.abs(t - _fxCache.linhas.reduce((a, l) => a + l.sai, 0)) < 0.01; }), true);
   eq('demonstrativo: visual de demonstrativo e mês atual em destaque', await p.evaluate(() => { const t = document.getElementById('fx-demo');
     return [t.classList.contains('demo-tbl'), t.querySelectorAll('tr.res').length, t.querySelector('thead th.agora').textContent].join('|'); }), 'true|5|Out');
+  // expandir e retrair
+  await p.click('#fx-demo tr.grp[data-grp="sai"]');
+  eq('retrair Saídas: só o total fica, com a contagem', `${(await demoRot()).replace(/\d+ - [^|]+\| /g, '# | ')}|${await p.evaluate(() => document.querySelector('#fx-demo tr[data-grp="sai"]').getAttribute('aria-expanded'))}`,
+    'Saldo inicial | ( + ) Entradas | # | Total de entradas | ( − ) Saídas 9 categorias | Total de saídas | Saldo do mês | Saldo final|false');
+  await p.click('#fx-demo tr.grp[data-grp="sai"]');
+  eq('expandir Saídas de novo', (await demoRot()).split(' | ').filter(x => /^\d+ - /.test(x)).length, 10);
+  await p.click('#fx-demo tr.cat.tg[data-cat="sai|Alimentação"]');
+  const subs = await p.evaluate(() => [...document.querySelectorAll('#fx-demo tr.sub td.cat')].map(c => c.textContent.trim()));
+  eq('abrir uma categoria mostra as subcategorias', `${subs.length > 0}|${subs.every(x => x.startsWith('└ '))}`, 'true|true');
+  eq('as subcategorias somam a categoria', await p.evaluate(() => { const c = dadosDemoFluxo(_fxCache.linhas).sai.find(x => x.nome === 'Alimentação');
+    return c.vals.every((v, i) => Math.abs(c.subs.reduce((a, s) => a + s.vals[i], 0) - v) < 0.01); }), true);
+  await p.click('#fx-demo tr.cat.tg[data-cat="sai|Alimentação"]');
+  eq('fechar a categoria esconde as subcategorias', await p.evaluate(() => document.querySelectorAll('#fx-demo tr.sub').length), 0);
+  await p.evaluate(() => fxDemoTudo(false));
+  eq('retrair tudo: só saldos e totais', (await demoRot()).replace(/ \d+ categorias?/g, ''), 'Saldo inicial | ( + ) Entradas | Total de entradas | ( − ) Saídas | Total de saídas | Saldo do mês | Saldo final');
+  await p.evaluate(() => fxDemoTudo(true));
+  eq('expandir tudo: abre as categorias com subcategoria', await p.evaluate(() => document.querySelectorAll('#fx-demo tr.sub').length > 0 && document.querySelectorAll('#fx-demo tr.grp[aria-expanded="true"]').length === 2), true);
+  eq('expandir/retrair não muda os totais', await demoLin('Total de entradas'), '9.744 8.064 8.064 9.744 8.064 8.064 9.744 8.064 8.064 8.064 85.680 100%');
+  await p.evaluate(() => fxDemoTudo(false)); await p.evaluate(() => { fxDemoGrupo('ent'); fxDemoGrupo('sai'); });
+  eq('a escolha continua ao trocar de modo', await p.evaluate(() => { setRelView('previsto'); const n = document.querySelectorAll('#fx-demo tr.sub').length; setRelView('realizado'); return n; }), 0);
   await p.click('#fx-demo thead th.per:nth-child(10)');
   eq('demonstrativo: clicar no mês abre as movimentações', `${await p.evaluate(() => getComputedStyle(document.getElementById('fx-detalhe-card')).display)}|${await txt('#fx-demo thead th.sel')}`, 'block|Set');
   await p.click('#fx-demo thead th.per:nth-child(10)');
