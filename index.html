@@ -2289,6 +2289,103 @@ body.theme-light .parc-selo b,body.theme-light .parc-selo.so-barra::before{backg
   .card{padding:18px}
 }
 </style>
+<style id="diag-css">
+/* ── Diagnóstico ── */
+.dg-per-lbl{font-size:12px;color:var(--t3);margin:-6px 0 14px}
+.dg-card{margin-bottom:16px}
+.dg-bom{color:var(--green)}.dg-ruim{color:var(--red)}.dg-neutro{color:var(--t3)}
+.dg-frases p{margin:0 0 8px;font-size:14.5px;line-height:1.6;color:var(--t2)}
+.dg-frases b{color:var(--t1)}.dg-frases b.dg-bom{color:var(--green)}.dg-frases b.dg-ruim{color:var(--red)}
+.dg-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.dg-kpi{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.dg-kpi>span{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.dg-kpi b{font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-kpi b small,.dg-cat-val small,.dg-eco small,.dg-linha small{font-size:11px;color:var(--t3);font-weight:500;margin-left:2px}
+.dg-kpi.bom b{color:var(--green)}.dg-kpi.ruim b{color:var(--red)}
+.dg-kpi em{font-style:normal;font-size:11.5px;color:var(--t3)}
+.dg-eco{text-align:right;display:flex;flex-direction:column;gap:2px}
+.dg-eco span{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.dg-eco b{font-family:'JetBrains Mono',monospace;font-size:22px;color:var(--green)}
+.dg-eco em{font-style:normal;font-size:11.5px;color:var(--t3)}
+.dg-rec-lista{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.dg-rec{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--t4);border-radius:12px;background:var(--surface2)}
+.dg-rec.p1{border-left-color:var(--red)}.dg-rec.p2{border-left-color:var(--amber)}.dg-rec.p3{border-left-color:var(--cyan)}
+.dg-rec-n{font-size:20px;line-height:1.2;text-align:center}
+.dg-rec-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dg-rec-hd b{font-size:14px;color:var(--t1)}
+.dg-rec-txt p{margin:4px 0 6px;font-size:13px;line-height:1.55;color:var(--t2)}
+.dg-rec-eco{display:flex;flex-direction:column;align-items:flex-end;min-width:96px}
+.dg-rec-eco b{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--green)}
+.dg-rec-eco small{font-size:10.5px;color:var(--t3)}
+.dg-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:20px}
+.dg-tag.p1{background:var(--red-dim);color:var(--red)}
+.dg-tag.p2{background:rgba(255,212,59,.14);color:var(--amber)}
+.dg-tag.p3{background:rgba(34,211,238,.12);color:var(--cyan)}
+body.theme-light .dg-tag.p2{color:#9a6b00}body.theme-light .dg-tag.p3{color:#0e7490}
+.dg-nota{font-size:11.5px;color:var(--t3);margin-top:10px;line-height:1.5}
+.dg-vazio{font-size:13px;color:var(--t3);padding:14px 0}
+.dg-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dg-grade>.dg-card{margin-bottom:16px}
+.dg-cat{border-bottom:1px solid var(--line)}
+.dg-cat:last-of-type{border-bottom:0}
+.dg-cat-hd{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:1fr auto 52px 70px;grid-template-areas:"n v p t" "b b b b";column-gap:10px;row-gap:5px;align-items:center;padding:9px 2px}
+.dg-cat-hd:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.dg-cat-nome{grid-area:n;font-size:13px;color:var(--t1);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dg-cat-nome i{display:inline-block;width:14px;font-style:normal;color:var(--t3)}
+.dg-cat-nome em{font-style:normal;font-size:10px;color:var(--t3);font-weight:500;margin-left:4px}
+.dg-cat-val{grid-area:v;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--t1)}
+.dg-cat-pct{grid-area:p;text-align:right;font-size:12px;color:var(--t2);font-family:'JetBrains Mono',monospace}
+.dg-cat-var{grid-area:t;text-align:right;font-size:11.5px}
+.dg-barra{grid-area:b;height:6px;border-radius:4px;background:var(--surface3,rgba(255,255,255,.05));overflow:hidden}
+.dg-barra span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--green),var(--cyan))}
+.dg-subs{padding:0 2px 10px 16px}
+.dg-sub{display:grid;grid-template-columns:1fr auto 52px 80px;gap:10px;font-size:12px;color:var(--t2);padding:3px 0}
+.dg-sub b{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--t1)}
+.dg-sub>span:nth-child(3),.dg-sub>span:nth-child(4){text-align:right;font-family:'JetBrains Mono',monospace}
+.dg-regra{margin-bottom:14px}
+.dg-regra-hd{display:flex;justify-content:space-between;font-size:13px;color:var(--t1)}
+.dg-regra-hd span{font-family:'JetBrains Mono',monospace}
+.dg-regra-hd em{font-style:normal;color:var(--t3);font-size:11px}
+.dg-regra-trk{position:relative;height:9px;border-radius:5px;background:var(--surface3,rgba(255,255,255,.05));margin:6px 0 5px}
+.dg-regra-trk span{display:block;height:100%;border-radius:5px;background:var(--green)}
+.dg-regra.nok .dg-regra-trk span{background:var(--amber)}
+.dg-regra-trk i{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--t1);border-radius:1px}
+.dg-regra-ft{font-size:11.5px;color:var(--t3)}
+.dg-linha{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.dg-linha:last-child{border-bottom:0}
+.dg-linha>span:first-child{display:flex;flex-direction:column;min-width:0;color:var(--t1)}
+.dg-linha>span:first-child small{margin:2px 0 0;font-size:11.5px}
+.dg-linha>span:last-child{font-family:'JetBrains Mono',monospace;white-space:nowrap;color:var(--t1)}
+.dg-linha>span.dg-ruim{color:var(--red)}.dg-linha>span.dg-bom{color:var(--green)}
+.dg-linha .dg-tag{display:inline-block;margin-top:3px;width:max-content}
+.dg-sub-t{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 2px}
+.dg-tot{font-size:13px;color:var(--t2);margin-bottom:4px}
+.dg-tot.dg-ruim{color:var(--red)}.dg-tot.dg-bom{color:var(--green)}
+.dg-tot b{color:var(--t1);font-family:'JetBrains Mono',monospace}
+.dg-mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dg-mini>div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:3px}
+.dg-mini span{font-size:11px;color:var(--t3)}
+.dg-mini b{font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--t1)}
+.dg-mini b small{font-size:11px;color:var(--t3)}
+.dg-mini em{font-style:normal;font-size:11.5px;color:var(--t3)}
+@media (max-width:1100px){.dg-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.dg-grade{grid-template-columns:1fr}.dg-grade>.dg-card{margin-bottom:0}.dg-grade{margin-bottom:16px}}
+@media (max-width:600px){
+  .dg-per{overflow-x:auto;max-width:100%}
+  .dg-per button{white-space:nowrap;padding-left:10px;padding-right:10px}
+  .dg-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dg-kpi{padding:10px 12px}
+  .dg-kpi b{font-size:15px}
+  .dg-kpi b small{display:none}
+  .dg-rec{grid-template-columns:28px 1fr;padding:12px}
+  .dg-rec-eco{grid-column:2;align-items:flex-start;flex-direction:row;gap:6px;align-items:baseline}
+  .dg-eco{text-align:left}
+  .dg-cat-hd{grid-template-columns:1fr auto 70px;grid-template-areas:"n v t" "b b b"}
+  .dg-cat-pct{display:none}
+  .dg-mini{grid-template-columns:1fr}
+  .dg-frases p{font-size:13.5px}
+}
+</style>
 </head>
 <body>
 <!-- Símbolo da marca: definido uma vez e reutilizado com <use href="#fp-simbolo"> -->
@@ -2484,6 +2581,10 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
   <div class="nav-btn" onclick="go('rel',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
     Relatórios
+  </div>
+  <div class="nav-btn" onclick="go('diag',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3v6a6 6 0 0012 0V3"/><path d="M12 15v2a4 4 0 008 0v-3"/><circle cx="20" cy="12" r="2"/></svg>
+    Diagnóstico
   </div>
 
   <div class="nav-section">Lançamentos</div>
@@ -4028,6 +4129,24 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
 </div>
 
 <!-- ───── KANBAN ───── -->
+<!-- ───── DIAGNÓSTICO ───── -->
+<div class="page" id="page-diag">
+  <div class="topbar">
+    <div class="topbar-left"><h1>Diagnóstico</h1><p>Para onde vai o seu dinheiro e o que fazer para melhorar</p></div>
+    <div class="topbar-right">
+      <div class="dash-modo dg-per" id="diag-per" role="group" aria-label="Período analisado">
+        <button type="button" data-per="mes" onclick="setDiagPer('mes')" title="O mês atual, até hoje (inclui o que já está agendado)">Este mês</button>
+        <button type="button" data-per="u1" onclick="setDiagPer('u1')">Mês passado</button>
+        <button type="button" data-per="u3" class="on" onclick="setDiagPer('u3')" title="Os 3 últimos meses fechados">3 meses</button>
+        <button type="button" data-per="u6" onclick="setDiagPer('u6')" title="Os 6 últimos meses fechados">6 meses</button>
+        <button type="button" data-per="u12" onclick="setDiagPer('u12')" title="Os 12 últimos meses fechados">12 meses</button>
+      </div>
+    </div>
+  </div>
+  <div class="dg-per-lbl" id="diag-per-lbl"></div>
+  <div id="diag-corpo"></div>
+</div>
+
 <div class="page" id="page-kanban">
   <div class="topbar">
     <div class="topbar-left"><h1>Kanban</h1><p>Anotações, lembretes e tarefas</p></div>
@@ -6010,7 +6129,7 @@ function go(p,el){
   document.getElementById('page-'+p).classList.add('active');
   if(el)el.classList.add('active');
   _page=p;
-  const fns={dash:renderDash,rel:renderRel,lanc:renderLanc,orc:renderOrc,contas:renderContas,dividas:renderDividas,cartoes:renderCartoes,bancos:renderBancos,cfg:renderCfg,kanban:renderKanban,invest:renderInvest};
+  const fns={dash:renderDash,rel:renderRel,lanc:renderLanc,orc:renderOrc,contas:renderContas,dividas:renderDividas,cartoes:renderCartoes,bancos:renderBancos,cfg:renderCfg,kanban:renderKanban,invest:renderInvest,diag:renderDiag};
   if(p==='lanc') initLancAnoOpts();
   if(fns[p])fns[p]();
   updSbSaldo();
@@ -7142,6 +7261,376 @@ function scoreSaude(d, ctx){
   const score = Math.max(0, Math.min(100, Math.round(100 - desconto)));
   const pior = itens.slice().sort((a,b) => b.peso - a.peso)[0] || null;
   return { score, itens, pior };
+}
+
+// ══════════════════════════════════════════════════════════════
+// ── DIAGNÓSTICO ──
+// Lê os dados que o sistema já tem e explica, em linguagem simples, para onde vai o
+// dinheiro e o que dá para fazer. Só lê e interpreta: não grava nada e não muda nenhum
+// cálculo. Despesas com o cartão detalhado (as compras no mês da fatura, como nos
+// Relatórios), receitas e investimentos (aplicações − resgates), sem as contas de reserva.
+// ══════════════════════════════════════════════════════════════
+let _diag = { per:'u3', aberta:null };
+const PERIODOS_DIAG = [['mes','Este mês'],['u1','Mês passado'],['u3','3 meses'],['u6','6 meses'],['u12','12 meses']];
+const RX_ASSINATURA = /assinatura|streaming|netflix|spotify|deezer|amazon prime|prime video|disney|hbo|\bmax\b|globoplay|paramount|youtube|apple|icloud|google one|microsoft|office 365|xbox|playstation|psn|nintendo|academia|smart ?fit|gympass|wellhub|totalpass|clube|revista|jornal|chatgpt|openai|canva|adobe|dropbox|crunchyroll|tidal|audible|kindle|ifood|rappi|uber one|mensalidade app/i;
+const r2d = v => +(+v || 0).toFixed(2);
+
+// Período do diagnóstico em meses absolutos. Os períodos longos usam meses fechados,
+// para a média não ser puxada para baixo por um mês pela metade.
+function periodoDiag(per){
+  const hj = absData(today());
+  const mk = (ini, fim, rot) => ({ ini, fim, n:fim - ini + 1, rot, parcial:fim === hj });
+  const fx = (ini, fim) => ini === fim ? rotuloAbs(ini) : `${rotuloAbs(ini, true)} a ${rotuloAbs(fim, true)}`;
+  switch(per){
+    case 'mes': return mk(hj, hj, rotuloAbs(hj) + ' (mês em andamento)');
+    case 'u1':  return mk(hj - 1, hj - 1, rotuloAbs(hj - 1));
+    case 'u6':  return mk(hj - 6, hj - 1, fx(hj - 6, hj - 1));
+    case 'u12': return mk(hj - 12, hj - 1, fx(hj - 12, hj - 1));
+    default:    return mk(hj - 3, hj - 1, fx(hj - 3, hj - 1));
+  }
+}
+const chaveDescDiag = s => normNome(String(s || '').replace(/\s*\(\d+\/\d+\)\s*$/, '')).toLocaleLowerCase('pt-BR');
+const ehParceladoDiag = s => { const m = String(s || '').match(/\((\d+)\/(\d+)\)\s*$/); return !!m && +m[2] > 1; };
+const MESES_POR_PER = { Semanal:12 / 52, Quinzenal:12 / 26, Mensal:1, Bimestral:2, Trimestral:3, Semestral:6, Anual:12 };
+
+/**
+ * Todos os números do diagnóstico, sem tocar na tela (os testes conferem por aqui).
+ * Devolve totais e médias, categorias com subcategorias e tendência, o que cresceu,
+ * gastos que se repetem, cartão/parcelas/dívidas, contas vencidas, metas e as
+ * recomendações já priorizadas com a economia estimada.
+ */
+function dadosDiagnostico(d, per){
+  d = d || gs();
+  const p = periodoDiag(per || _diag.per), hj = absData(today());
+  const c = { ini:p.ini - p.n, fim:p.ini - 1, n:p.n };
+  const L = (tipo, ini, fim) => lancsRC(d, ini, fim, tipo, tipo === 'Despesa', 'previsto');
+  const soma = l => r2d(l.reduce((a, x) => a + (x.valor || 0), 0));
+  const desp = L('Despesa', p.ini, p.fim), despC = L('Despesa', c.ini, c.fim);
+  const R = soma(L('Receita', p.ini, p.fim)), D = soma(desp), I = soma(L('Investimento', p.ini, p.fim));
+  const Rc = soma(L('Receita', c.ini, c.fim)), Dc = soma(despC), Ic = soma(L('Investimento', c.ini, c.fim));
+  const n = p.n, m = v => r2d(v / n), mc = v => r2d(v / c.n);
+  const sobra = r2d(R - D - I), sobraC = r2d(Rc - Dc - Ic);
+  const poup = R > 0 ? (R - D) / R * 100 : 0, poupC = Rc > 0 ? (Rc - Dc) / Rc * 100 : null;
+
+  // ── Para onde vai: categorias e subcategorias, média por mês e tendência ──
+  const agrupa = lista => { const o = {};
+    lista.forEach(l => { const k = l.cat || '(sem categoria)', s = l.subcat || 'Sem subcategoria';
+      const g = o[k] || (o[k] = { total:0, n:0, subs:{} }); g.total += l.valor || 0; g.n++;
+      g.subs[s] = (g.subs[s] || 0) + (l.valor || 0); });
+    return o; };
+  const gA = agrupa(desp), gC = agrupa(despC);
+  const cats = Object.keys(gA).map(k => {
+    const g = gA[k], ant = gC[k] ? mc(gC[k].total) : 0, med = m(g.total);
+    const subs = Object.keys(g.subs).map(s => { const a = gC[k] && gC[k].subs[s] ? mc(gC[k].subs[s]) : 0, v = m(g.subs[s]);
+      return { nome:s, total:r2d(g.subs[s]), media:v, ant:a, delta:r2d(v - a) }; }).sort((a, b) => b.total - a.total);
+    return { nome:k, classe:classeDespesa(k), total:r2d(g.total), media:med, n:g.n, pctD:D ? g.total / D * 100 : 0,
+      pctR:R ? g.total / R * 100 : 0, ant, delta:r2d(med - ant), varPct:ant > 0 ? (med - ant) / ant * 100 : null, subs };
+  }).filter(x => Math.abs(x.total) >= 0.005).sort((a, b) => b.total - a.total);
+
+  // Necessidades × desejos × investimento (mesma regra do 50/30/20 do Orçamento)
+  const porClasse = cl => r2d(cats.filter(x => cl.includes(x.classe)).reduce((a, x) => a + x.total, 0));
+  const regra = [
+    { nome:'Necessidades', ideal:50, valor:porClasse(['Essencial', 'Financeiro']), maxBom:true, dica:'moradia, alimentação, transporte, saúde, educação, tarifas e dívidas' },
+    { nome:'Desejos', ideal:30, valor:porClasse(['Escolha', 'Outros']), maxBom:true, dica:'lazer, beleza, festas, esporte e outros' },
+    { nome:'Investimentos', ideal:20, valor:Math.max(0, I), maxBom:false, dica:'o que você separou para o futuro' },
+  ].map(x => ({ ...x, pct:R > 0 ? x.valor / R * 100 : 0, ok:R > 0 && (x.maxBom ? x.valor / R * 100 <= x.ideal + 0.05 : x.valor / R * 100 >= x.ideal - 0.05) }));
+
+  // ── O que mais cresceu (por subcategoria, média por mês contra o período anterior) ──
+  const cresc = [];
+  if(Dc > 0) cats.forEach(g => g.subs.forEach(s => {
+    if(s.ant <= 0 && s.media < 100) return;
+    if(s.delta >= 50 && (s.ant <= 0 || s.delta / s.ant >= 0.15))
+      cresc.push({ cat:g.nome, sub:s.nome, classe:g.classe, media:s.media, ant:s.ant, delta:s.delta, varPct:s.ant > 0 ? s.delta / s.ant * 100 : null });
+  }));
+  cresc.sort((a, b) => b.delta - a.delta);
+  const caiu = Dc > 0 ? cats.filter(g => g.ant > 0 && g.delta <= -50).sort((a, b) => a.delta - b.delta).slice(0, 3) : [];
+
+  // ── Gastos que se repetem: contas recorrentes + o que aparece quase todo mês ──
+  const rec = [], vistos = new Set();
+  const serie = {};
+  (d.contas || []).forEach(x => { if(x.serieId) (serie[x.serieId] = serie[x.serieId] || []).push(x); });
+  Object.values(serie).forEach(oc => {
+    const ref = oc.reduce((a, b) => (a.serieNum || 1) >= (b.serieNum || 1) ? a : b);
+    if(ref.recAtiva === false || !MESES_POR_PER[ref.rec]) return;
+    const k = chaveDescDiag(ref.desc); if(!k || vistos.has(k)) return; vistos.add(k);
+    const mensal = r2d((+ref.valor || 0) / MESES_POR_PER[ref.rec]);
+    if(mensal > 0) rec.push({ desc:ref.desc, cat:ref.cat || '', mensal, origem:'conta recorrente · ' + PERIODICIDADES[ref.rec].label.toLowerCase(),
+      assinatura:RX_ASSINATURA.test(`${ref.desc} ${ref.cat} ${ref.subcat}`) });
+  });
+  const janIni = hj - 6, janFim = hj - 1, porDesc = {};
+  L('Despesa', janIni, janFim).forEach(l => {
+    if(ehParceladoDiag(l.desc)) return;
+    const k = chaveDescDiag(l.desc); if(!k) return;
+    const g = porDesc[k] || (porDesc[k] = { desc:String(l.desc).replace(/\s*\(\d+\/\d+\)\s*$/, ''), cat:l.cat || '', subcat:l.subcat || '', meses:{}, cartao:false });
+    const a = absData(l.data); g.meses[a] = (g.meses[a] || 0) + (l.valor || 0); if(l.origem === 'cartao') g.cartao = true;
+  });
+  Object.entries(porDesc).forEach(([k, g]) => {
+    if(vistos.has(k)) return;
+    const ult4 = [janFim - 3, janFim - 2, janFim - 1, janFim].filter(a => g.meses[a] > 0);
+    if(ult4.length < 3 || !(g.meses[janFim] > 0 || g.meses[janFim - 1] > 0)) return;
+    const vals = Object.values(g.meses).filter(v => v > 0), mx = Math.max(...vals), mn = Math.min(...vals);
+    if(mn <= 0 || mx / mn > 1.3) return;   // valor que varia muito não é gasto fixo
+    vistos.add(k);
+    rec.push({ desc:g.desc, cat:g.cat, mensal:r2d(ult4.reduce((a, x) => a + g.meses[x], 0) / ult4.length),
+      origem:`${ult4.length} dos últimos 4 meses${g.cartao ? ' · no cartão' : ''}`, assinatura:RX_ASSINATURA.test(`${g.desc} ${g.cat} ${g.subcat}`) });
+  });
+  rec.sort((a, b) => b.mensal - a.mensal);
+  const recTotal = r2d(rec.reduce((a, x) => a + x.mensal, 0));
+  const assin = rec.filter(x => x.assinatura), assinTotal = r2d(assin.reduce((a, x) => a + x.mensal, 0));
+
+  // ── Cartão, parcelas e dívidas ──
+  const noCartao = soma(desp.filter(l => l.origem === 'cartao'));
+  let parcFut = 0; const comprasParc = new Set(), parcMes = [];
+  for(let k = 1; k <= 12; k++){
+    const a = hj + k; let s = 0;
+    (d.ccs || []).forEach(cc => parcelasDaFatura(cc, a % 12, Math.floor(a / 12)).forEach(pp => {
+      if(pp.total > 1){ s += pp.valor || 0; comprasParc.add(cc.id + ':' + pp.g.id); } }));
+    parcMes.push(r2d(s)); parcFut += s;
+  }
+  const divsAt = (d.divs || []).filter(dv => saldoDivida(dv) > 0);
+  const divMensal = r2d(divsAt.reduce((a, dv) => a + (+dv.mensal || 0), 0));
+  const divSaldo = r2d(divsAt.reduce((a, dv) => a + saldoDivida(dv), 0));
+
+  // ── Contas vencidas e metas do orçamento ──
+  const venc = compromissosFuturos(d).filter(x => x.vencido);
+  const vencTotal = r2d(venc.reduce((a, x) => a + x.valor, 0));
+  const metas = {};
+  for(let a = p.ini; a <= Math.min(p.fim, hj); a++){
+    const me = metasEfetivasPorCategoria(d, a % 12, Math.floor(a / 12), 'Despesa');
+    Object.entries(me).forEach(([k, v]) => { const g = metas[k] || (metas[k] = { meta:0, real:0 }); g.meta += +v || 0; });
+  }
+  desp.forEach(l => { const g = metas[l.cat || '(sem categoria)']; if(g) g.real += l.valor || 0; });
+  const nMeta = Math.max(1, Math.min(p.fim, hj) - p.ini + 1);
+  const orc = Object.entries(metas).filter(([, g]) => g.meta > 0)
+    .map(([k, g]) => ({ cat:k, meta:r2d(g.meta / nMeta), real:r2d(g.real / nMeta), excesso:r2d((g.real - g.meta) / nMeta) }))
+    .sort((a, b) => b.excesso - a.excesso);
+  const estouro = orc.filter(x => x.excesso > 0.005);
+  const semMeta = cats.slice(0, 5).filter(x => !metas[x.nome]);
+
+  // ── Reserva de emergência (dinheiro em conta ÷ despesa média) ──
+  const caixa = calcSaldoAte(today(), { somentePagos:true });
+  const despMedia12 = (() => { const l = L('Despesa', hj - 12, hj - 1); return soma(l) / 12; })();
+  const reservaMeses = despMedia12 > 0 ? caixa / despMedia12 : null;
+
+  const semCat = cats.filter(x => x.nome === '(sem categoria)' || x.nome === papel('outrasDespesas')).reduce((a, x) => a + x.total, 0);
+
+  const base = {
+    p, c, n, R, D, I, Rc, Dc, Ic, sobra, sobraC, poup, poupC, mR:m(R), mD:m(D), mI:m(I), mSobra:m(sobra),
+    mRc:c.n ? mc(Rc) : 0, mDc:mc(Dc), mIc:mc(Ic), mSobraC:mc(sobraC),
+    cats, regra, cresc, caiu, rec, recTotal, assin, assinTotal,
+    cartao:{ total:noCartao, pct:D ? noCartao / D * 100 : 0, parcFut:r2d(parcFut), parcMes, compras:comprasParc.size, proxMes:parcMes[0] || 0 },
+    dividas:{ n:divsAt.length, mensal:divMensal, saldo:divSaldo, pctRenda:m(R) > 0 ? divMensal / m(R) * 100 : null, limite:(d.cfg && d.cfg.pct) || 20 },
+    venc, vencTotal, orc, estouro, semMeta, caixa, despMedia12:r2d(despMedia12), reservaMeses, semCat:r2d(semCat),
+  };
+  base.recs = recomendacoesDiag(base);
+  const porCat = {};
+  base.recs.filter(r => r.soma && r.economia > 0).forEach(r => { const k = r.chave || r.id; porCat[k] = Math.max(porCat[k] || 0, r.economia); });
+  base.economiaMes = r2d(Object.values(porCat).reduce((a, v) => a + v, 0));
+  base.frases = frasesDiag(base);
+  return base;
+}
+
+// Recomendações: regras simples, cada uma com o porquê, o que fazer e a economia estimada.
+// prioridade 1 = urgente, 2 = importante, 3 = oportunidade.
+function recomendacoesDiag(x){
+  const out = [], add = r => out.push(r);
+  const rotP = { 1:'Urgente', 2:'Importante', 3:'Oportunidade' };
+  if(x.venc.length){
+    const multa = r2d(x.vencTotal * 0.03);
+    add({ id:'vencidas', prioridade:1, icone:'⏰', titulo:`Pague ${x.venc.length === 1 ? 'a conta' : `as ${x.venc.length} contas`} em atraso`,
+      texto:`${fmtR(x.vencTotal)} já venceram (${escHtml(x.venc.slice(0, 3).map(v => v.desc).join(', '))}${x.venc.length > 3 ? '…' : ''}). Atraso costuma custar multa de 2% mais juros de 1% ao mês, cerca de ${fmtR(multa)}, e pode sujar seu nome.`,
+      economia:multa, rotEco:'evita', acao:['contas', 'Ver contas a pagar'] });
+  }
+  if(x.mR > 0 && x.mSobra < -0.005){
+    add({ id:'deficit', prioridade:1, icone:'🚨', titulo:'Você está gastando mais do que ganha',
+      texto:`Em média saem ${fmtR(-x.mSobra)} por mês a mais do que entra (contando os investimentos). Para fechar no zero, corte esse valor das maiores categorias abaixo ou adie aportes até equilibrar.`,
+      economia:r2d(-x.mSobra), rotEco:'precisa cortar', acao:null });
+  }
+  if(x.dividas.pctRenda != null && x.dividas.pctRenda > x.dividas.limite){
+    add({ id:'dividas', prioridade:1, icone:'📉', titulo:'As parcelas de dívida estão pesadas',
+      texto:`${fmtR(x.dividas.mensal)} por mês vão para dívidas, ${pctCR(x.dividas.pctRenda)} da sua renda (o seu limite é ${pctCR(x.dividas.limite)}). Antes de assumir qualquer compromisso novo, tente renegociar ou quitar primeiro a dívida de juros mais altos.`,
+      economia:null, acao:['dividas', 'Ver dívidas'] });
+  }
+  x.estouro.slice(0, 3).forEach(e => add({ id:'meta-' + e.cat, chave:'cat:' + e.cat, soma:true, prioridade:2, icone:'🎯',
+    titulo:`${escHtml(e.cat)} passou da meta`,
+    texto:`A meta é ${fmtR(e.meta)} por mês e você gastou ${fmtR(e.real)} em média. Voltar para dentro da meta libera ${fmtR(e.excesso)} por mês.${(() => { const c = x.cresc.find(k => k.cat === e.cat); return c ? ` O que mais subiu foi ${escHtml(c.sub === 'Sem subcategoria' ? c.cat : c.sub)} (+${fmtR(c.delta)} por mês).` : ''; })()}`,
+    economia:e.excesso, acao:['orc', 'Ver orçamento'] }));
+  const comMeta = new Set(x.estouro.slice(0, 3).map(e => e.cat));
+  x.cresc.filter(e => !comMeta.has(e.cat)).slice(0, 3).forEach(e => add({ id:'cresc-' + e.cat + '-' + e.sub, chave:'cat:' + e.cat, soma:true, prioridade:2, icone:'📈',
+    titulo:e.ant > 0 ? `${escHtml(e.sub === 'Sem subcategoria' ? e.cat : e.sub)} subiu ${pctCR(e.varPct)}` : `Gasto novo em ${escHtml(e.sub === 'Sem subcategoria' ? e.cat : e.sub)}`,
+    texto:e.ant > 0 ? `Passou de ${fmtR(e.ant)} para ${fmtR(e.media)} por mês (${escHtml(e.cat)}). Voltar ao nível anterior economiza ${fmtR(e.delta)} por mês.`
+      : `É um gasto novo de ${fmtR(e.media)} por mês em ${escHtml(e.cat)}. Se não era planejado, vale rever.`,
+    economia:e.delta, acao:null }));
+  if(x.mR > 0 && x.poup < 20 && x.mSobra >= -0.005){
+    const falta = r2d(x.mR * 0.2 - (x.mR - x.mD));
+    add({ id:'poupanca', prioridade:2, icone:'🐷', titulo:x.poup <= 0.05 ? 'Comece a guardar todo mês' : 'Guarde um pouco mais',
+      texto:`Hoje sobram ${pctCR(Math.max(0, x.poup))} do que entra. A referência é 20%: faltam ${fmtR(falta)} por mês. Dica: agende uma transferência para a reserva ou um investimento no dia em que o salário cai, antes de gastar.`,
+      economia:null, acao:['invest', 'Ver investimentos'] });
+  }
+  if(x.reservaMeses != null && x.reservaMeses < 3){
+    const alvo = r2d(x.despMedia12 * 3 - Math.max(0, x.caixa)), guardar = Math.max(x.mSobra, x.mR * 0.1);
+    add({ id:'reserva', prioridade:2, icone:'🛟', titulo:'Monte sua reserva de emergência',
+      texto:`O dinheiro em conta cobre ${Math.max(0, x.reservaMeses).toFixed(1).replace('.', ',')} mês(es) de despesa; o ideal é de 3 a 6. Faltam ${fmtR(alvo)} para 3 meses${guardar > 0 ? `, o que leva uns ${Math.ceil(alvo / guardar)} meses guardando ${fmtR(guardar)} por mês` : ''}.`,
+      economia:null, acao:['bancos', 'Ver contas bancárias'] });
+  }
+  if(x.mR > 0 && x.cartao.proxMes > x.mR * 0.15){
+    add({ id:'parcelas', prioridade:2, icone:'💳', titulo:'Segure as compras parceladas',
+      texto:`Já estão comprometidos ${fmtR(x.cartao.proxMes)} só de parcelas na próxima fatura (${pctCR(x.cartao.proxMes / x.mR * 100)} da renda) e ${fmtR(x.cartao.parcFut)} nos próximos 12 meses. Evite parcelar coisas novas até isso baixar.`,
+      economia:null, acao:['cartoes', 'Ver cartões'] });
+  }
+  if(x.assin.length){
+    const eco = r2d(x.assinTotal / 3);
+    add({ id:'assinaturas', chave:'assinaturas', soma:true, prioridade:3, icone:'🔁', titulo:`Revise ${x.assin.length === 1 ? 'sua assinatura' : `suas ${x.assin.length} assinaturas`}`,
+      texto:`${escHtml(x.assin.slice(0, 4).map(a => a.desc).join(', '))}${x.assin.length > 4 ? '…' : ''}: ${fmtR(x.assinTotal)} por mês, ${fmtR(x.assinTotal * 12)} por ano. Cancelar as que você quase não usa (1 em cada 3, por exemplo) economiza cerca de ${fmtR(eco)} por mês.`,
+      economia:eco, acao:null });
+  }
+  const des = x.regra[1];
+  if(x.R > 0 && des.pct > 30){
+    const eco = r2d((des.valor - x.R * 0.3) / x.n);
+    add({ id:'desejos', chave:'desejos', soma:true, prioridade:3, icone:'⚖️', titulo:'Os gastos por escolha passaram de 30%',
+      texto:`Lazer, beleza, festas e outros desejos levam ${pctCR(des.pct)} da renda. Trazer para 30% libera ${fmtR(eco)} por mês, sem mexer no essencial.`,
+      economia:eco, acao:null });
+  } else {
+    const jaTem = new Set(out.map(r => r.chave).filter(Boolean));
+    const esc = x.cats.find(g => g.classe === 'Escolha' && g.media >= 100 && !jaTem.has('cat:' + g.nome));
+    if(esc) add({ id:'escolha-' + esc.nome, chave:'cat:' + esc.nome, soma:true, prioridade:3, icone:'✂️', titulo:`Pequeno corte em ${escHtml(esc.nome)}`,
+      texto:`É o seu maior gasto por escolha: ${fmtR(esc.media)} por mês. Gastar 10% menos já rende ${fmtR(esc.media * 0.1)} por mês, ${fmtR(esc.media * 1.2)} por ano.`,
+      economia:r2d(esc.media * 0.1), acao:null });
+  }
+  if(x.semMeta.length >= 2){
+    add({ id:'metas', prioridade:3, icone:'🗺️', titulo:'Defina metas para os maiores gastos',
+      texto:`${escHtml(x.semMeta.slice(0, 3).map(g => g.nome).join(', '))} ainda não têm meta no Orçamento. Com um teto por mês, o sistema avisa antes de estourar.`,
+      economia:null, acao:['orc', 'Abrir orçamento'] });
+  }
+  if(x.D > 0 && x.semCat / x.D > 0.1){
+    add({ id:'categorias', prioridade:3, icone:'🏷️', titulo:'Classifique os gastos sem categoria',
+      texto:`${pctCR(x.semCat / x.D * 100)} das despesas (${fmtR(x.semCat / x.n)} por mês) estão sem categoria ou em "Outras". Classificar deixa este diagnóstico mais certeiro.`,
+      economia:null, acao:['lanc', 'Ver lançamentos'] });
+  }
+  if(!out.length && x.D > 0)
+    add({ id:'tudo-ok', prioridade:3, icone:'👏', titulo:'Suas finanças estão em ordem',
+      texto:`Nenhum alerta no período: sem contas atrasadas, gastos dentro das metas e ${pctCR(x.poup)} da renda guardada. Continue assim e pense em aumentar os aportes.`, economia:null, acao:null });
+  out.sort((a, b) => a.prioridade - b.prioridade || (b.economia || 0) - (a.economia || 0));
+  out.forEach((r, i) => { r.ordem = i + 1; r.rotPrioridade = rotP[r.prioridade]; });
+  return out;
+}
+
+// O resumo em poucas frases, no topo
+function frasesDiag(x){
+  const f = [];
+  if(!x.R && !x.D) return ['Ainda não há lançamentos neste período. Registre suas receitas e despesas para ver o diagnóstico.'];
+  const quando = x.n === 1 ? (x.p.parcial ? 'Neste mês' : `Em ${x.p.rot}`) : `Nos últimos ${x.n} meses`;
+  f.push(`${quando} você recebeu <b>${fmtR(x.mR)}</b>${x.n > 1 ? ' por mês' : ''} e gastou <b>${fmtR(x.mD)}</b>${x.mI > 0.005 ? `, investiu <b>${fmtR(x.mI)}</b>` : ''} e ${x.mSobra >= 0 ? `sobraram <b class="dg-bom">${fmtR(x.mSobra)}</b>` : `faltaram <b class="dg-ruim">${fmtR(-x.mSobra)}</b>`}${x.n > 1 ? ' por mês' : ''}.`);
+  const top = x.cats.slice(0, 3);
+  if(top.length) f.push(`Seu dinheiro vai principalmente para ${top.map(g => `<b>${escHtml(g.nome)}</b> (${pctCR(g.pctD)})`).join(top.length > 2 ? ', ' : ' e ').replace(/, ([^,]*)$/, ' e $1')}${top.length > 1 ? `, que somam ${pctCR(top.reduce((a, g) => a + g.pctD, 0))} das despesas` : ''}.`);
+  if(x.mDc > 0){
+    const v = (x.mD - x.mDc) / x.mDc * 100;
+    f.push(Math.abs(v) < 2 ? 'Os gastos estão estáveis em relação ao período anterior.'
+      : `Os gastos ${v > 0 ? `<b class="dg-ruim">subiram ${pctCR(v)}</b>` : `<b class="dg-bom">caíram ${pctCR(-v)}</b>`} em relação ao período anterior${x.cresc[0] && v > 0 ? `, puxados por ${escHtml(x.cresc[0].sub === 'Sem subcategoria' ? x.cresc[0].cat : x.cresc[0].sub)}` : ''}.`);
+  }
+  if(x.economiaMes > 0) f.push(`Seguindo as recomendações abaixo dá para liberar cerca de <b class="dg-bom">${fmtR(x.economiaMes)} por mês</b> (${fmtR(x.economiaMes * 12)} por ano).`);
+  return f;
+}
+
+function setDiagPer(per){ _diag.per = per; _diag.aberta = null; renderDiag(); }
+function abrirCatDiag(nome){ _diag.aberta = _diag.aberta === nome ? null : nome; renderDiag(); }
+
+function renderDiag(){
+  const el = document.getElementById('diag-corpo');
+  if(!el) return;
+  const x = dadosDiagnostico(gs(), _diag.per);
+  document.querySelectorAll('#diag-per button').forEach(b => { const on = b.dataset.per === _diag.per; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  set('diag-per-lbl', `${x.p.rot} · comparado com ${x.c.n === 1 ? 'o mês anterior' : `os ${x.c.n} meses anteriores`}`);
+  const vr = (a, b, menor) => { if(!b) return '<span class="dg-neutro">sem comparação</span>';
+    const v = (a - b) / Math.abs(b) * 100; if(Math.abs(v) < 0.5) return '<span class="dg-neutro">= anterior</span>';
+    return `<span class="${(v > 0) === !menor ? 'dg-bom' : 'dg-ruim'}">${v > 0 ? '▲' : '▼'} ${pctCR(Math.abs(v))}</span> vs ${fmtRCurto(b)}`; };
+  const porMes = x.n > 1 ? '<small>/mês</small>' : '';
+  const kpi = (rot, val, sub, cls, id) => `<div class="dg-kpi${cls ? ' ' + cls : ''}" id="${id}"><span>${rot}</span><b>${val}${porMes}</b><em>${sub}</em></div>`;
+  const acao = a => a ? `<button type="button" class="btn btn-ghost btn-xs" onclick="irPagina('${a[0]}')">${a[1]} ›</button>` : '';
+  const vazio = t => `<div class="dg-vazio">${t}</div>`;
+
+  // Resumo
+  const resumo = `<section class="card dg-card dg-resumo">
+    <div class="dg-frases">${x.frases.map(t => `<p>${t}</p>`).join('')}</div>
+    <div class="dg-kpis">
+      ${kpi('Recebeu', fmtR(x.mR), vr(x.mR, x.mRc), '', 'dg-k-rec')}
+      ${kpi('Gastou', fmtR(x.mD), vr(x.mD, x.mDc, true), '', 'dg-k-des')}
+      ${kpi('Investiu', fmtR(x.mI), vr(x.mI, x.mIc), '', 'dg-k-inv')}
+      ${kpi('Sobrou', fmtR(x.mSobra), vr(x.mSobra, x.mSobraC), x.mSobra < 0 ? 'ruim' : 'bom', 'dg-k-sob')}
+      <div class="dg-kpi" id="dg-k-poup"><span>Guardou da renda</span><b>${x.R > 0 ? pctCR(x.poup) : '—'}</b><em>${x.poupC != null ? `${x.poup >= x.poupC ? '<span class="dg-bom">▲' : '<span class="dg-ruim">▼'} ${Math.abs(x.poup - x.poupC).toFixed(1).replace('.', ',')} p.p.</span> · ` : ''}referência 20%</em></div>
+    </div>
+  </section>`;
+
+  // Recomendações
+  const recs = `<section class="card dg-card dg-recs">
+    <div class="dash-card-hd"><div><h2 class="card-title">O que fazer para melhorar</h2><div class="dash-sub">Em ordem de prioridade, com a economia estimada</div></div>
+      ${x.economiaMes > 0 ? `<div class="dg-eco" id="dg-eco"><span>Potencial de economia</span><b>${fmtR(x.economiaMes)}<small>/mês</small></b><em>${fmtR(x.economiaMes * 12)} por ano</em></div>` : ''}</div>
+    <ol class="dg-rec-lista">${x.recs.map(r => `<li class="dg-rec p${r.prioridade}" data-id="${escAttr(r.id)}">
+      <span class="dg-rec-n" aria-hidden="true">${r.icone}</span>
+      <div class="dg-rec-txt"><div class="dg-rec-hd"><span class="dg-tag p${r.prioridade}">${r.rotPrioridade}</span><b>${r.titulo}</b></div><p>${r.texto}</p>${acao(r.acao)}</div>
+      ${r.economia > 0 ? `<div class="dg-rec-eco"><small>${r.rotEco || 'economia'}</small><b>${fmtR(r.economia)}</b><small>${r.rotEco === 'evita' ? 'estimativa' : 'por mês'}</small></div>` : '<div class="dg-rec-eco"></div>'}
+    </li>`).join('') || vazio('Sem dados suficientes para recomendar algo.')}</ol>
+    <div class="dg-nota">Estimativas feitas com os seus próprios lançamentos. Nada é alterado: o diagnóstico só lê os dados.</div>
+  </section>`;
+
+  // Para onde vai o dinheiro
+  const maxCat = Math.max(1, ...x.cats.map(g => g.total));
+  const tend = g => g.varPct == null ? (g.ant === 0 && x.Dc > 0 ? '<span class="dg-neutro">novo</span>' : '')
+    : Math.abs(g.varPct) < 2 ? '<span class="dg-neutro">estável</span>'
+    : `<span class="${g.varPct > 0 ? 'dg-ruim' : 'dg-bom'}">${g.varPct > 0 ? '▲' : '▼'} ${pctCR(Math.abs(g.varPct))}</span>`;
+  const cats = x.cats.length ? x.cats.slice(0, 10).map(g => {
+    const ab = _diag.aberta === g.nome;
+    return `<div class="dg-cat${ab ? ' aberta' : ''}">
+      <button type="button" class="dg-cat-hd" onclick="abrirCatDiag(&quot;${escAttr(g.nome)}&quot;)" aria-expanded="${ab}">
+        <span class="dg-cat-nome">${g.subs.length > 1 ? `<i>${ab ? '▾' : '▸'}</i>` : '<i></i>'}${escHtml(g.nome)} <em>${g.classe}</em></span>
+        <span class="dg-cat-val"><b>${fmtR(g.media)}</b>${porMes}</span>
+        <span class="dg-cat-pct">${pctCR(g.pctD)}</span>
+        <span class="dg-cat-var">${tend(g)}</span>
+        <span class="dg-barra"><span style="width:${(g.total / maxCat * 100).toFixed(1)}%"></span></span>
+      </button>
+      ${ab ? `<div class="dg-subs">${g.subs.map(s => `<div class="dg-sub"><span>└ ${escHtml(s.nome)}</span><b>${fmtR(s.media)}</b><span>${pctCR(g.total ? s.total / g.total * 100 : 0)}</span><span>${s.ant > 0 && Math.abs(s.delta) >= 1 ? `<span class="${s.delta > 0 ? 'dg-ruim' : 'dg-bom'}">${s.delta > 0 ? '+' : '−'}${fmtR(Math.abs(s.delta))}</span>` : ''}</span></div>`).join('')}</div>` : ''}
+    </div>`; }).join('') + (x.cats.length > 10 ? `<div class="dg-nota">e mais ${x.cats.length - 10} categorias, que somam ${pctCR(x.cats.slice(10).reduce((a, g) => a + g.pctD, 0))}</div>` : '')
+    : vazio('Nenhuma despesa no período.');
+  const regra = x.R > 0 ? x.regra.map(r => { const esc = Math.max(100, r.pct + 5);
+    return `<div class="dg-regra ${r.ok ? 'ok' : 'nok'}"><div class="dg-regra-hd"><b>${r.nome}</b><span>${pctCR(r.pct)} <em>de ${r.ideal}%</em></span></div>
+      <div class="dg-regra-trk"><span style="width:${Math.min(100, r.pct / esc * 100).toFixed(1)}%"></span><i style="left:${(r.ideal / esc * 100).toFixed(1)}%"></i></div>
+      <div class="dg-regra-ft">${fmtR(r.valor / x.n)}${x.n > 1 ? '/mês' : ''} · ${r.dica} · ${r.ok ? '✓ dentro' : '⚠ fora'} da referência</div></div>`; }).join('')
+    + '<div class="dg-nota">Percentual sobre o que entrou. A regra 50/30/20 sugere até 50% em necessidades, até 30% em desejos e pelo menos 20% guardado. A classe de cada categoria se ajusta em Configurações.</div>'
+    : vazio('Sem receitas no período para comparar com a regra 50/30/20.');
+
+  // O que cresceu / caiu
+  const cresc = x.Dc <= 0 ? vazio('Sem dados do período anterior para comparar.') : (x.cresc.length ? x.cresc.slice(0, 6).map(e => `<div class="dg-linha">
+      <span><b>${escHtml(e.sub === 'Sem subcategoria' ? e.cat : e.sub)}</b><small>${escHtml(e.cat)}${e.ant > 0 ? ` · de ${fmtR(e.ant)} para ${fmtR(e.media)}` : ' · gasto novo'}</small></span>
+      <span class="dg-ruim">+${fmtR(e.delta)}${porMes}</span></div>`).join('') : vazio('Nenhum gasto subiu de forma relevante. 👏'))
+    + (x.caiu.length ? `<div class="dg-sub-t">Caíram</div>` + x.caiu.map(g => `<div class="dg-linha"><span><b>${escHtml(g.nome)}</b><small>de ${fmtR(g.ant)} para ${fmtR(g.media)}</small></span><span class="dg-bom">−${fmtR(-g.delta)}${porMes}</span></div>`).join('') : '');
+
+  // Gastos que se repetem
+  const recor = x.rec.length ? `<div class="dg-tot">Somam <b>${fmtR(x.recTotal)}</b> por mês${x.mR > 0 ? `, ${pctCR(x.recTotal / x.mR * 100)} da renda` : ''}${x.assin.length ? ` · assinaturas: <b>${fmtR(x.assinTotal)}</b>` : ''}</div>`
+    + x.rec.slice(0, 8).map(r => `<div class="dg-linha"><span><b>${escHtml(r.desc)}</b>${r.assinatura ? ' <span class="dg-tag p3">assinatura</span>' : ''}<small>${escHtml(r.cat)} · ${r.origem}</small></span><span>${fmtR(r.mensal)}<small>/mês</small></span></div>`).join('')
+    + (x.rec.length > 8 ? `<div class="dg-nota">e mais ${x.rec.length - 8}</div>` : '')
+    : vazio('Nenhum gasto se repetiu com o mesmo valor nos últimos meses.');
+
+  // Cartão, parcelas e dívidas
+  const cart = `<div class="dg-mini">
+      <div><span>Despesas no cartão</span><b>${pctCR(x.cartao.pct)}</b><em>${fmtR(x.cartao.total / x.n)}${x.n > 1 ? '/mês' : ''}</em></div>
+      <div><span>Parcelas na próxima fatura</span><b>${fmtR(x.cartao.proxMes)}</b><em>${x.mR > 0 ? pctCR(x.cartao.proxMes / x.mR * 100) + ' da renda' : '—'}</em></div>
+      <div><span>Parcelas nos próximos 12 meses</span><b>${fmtR(x.cartao.parcFut)}</b><em>${x.cartao.compras} compra(s) parcelada(s)</em></div>
+      <div><span>Parcelas de dívidas</span><b>${fmtR(x.dividas.mensal)}<small>/mês</small></b><em>${x.dividas.n ? `${x.dividas.n} dívida(s) · saldo ${fmtR(x.dividas.saldo)}` : 'nenhuma dívida ativa'}</em></div>
+    </div>
+    <div class="dg-nota">Reserva de emergência: o dinheiro em conta (${fmtR(x.caixa)}) cobre <b>${x.reservaMeses == null ? '—' : Math.max(0, x.reservaMeses).toFixed(1).replace('.', ',')}</b> mês(es) da despesa média dos últimos 12 meses (${fmtR(x.despMedia12)}). O ideal é de 3 a 6.</div>`;
+
+  // Contas e metas
+  const contas = (x.venc.length ? `<div class="dg-tot dg-ruim">${x.venc.length} em atraso · ${fmtR(x.vencTotal)}</div>` + x.venc.slice(0, 5).map(v => `<div class="dg-linha"><span><b>${escHtml(v.desc)}</b><small>venceu em ${fmtDataBR(v.data)}</small></span><span class="dg-ruim">${fmtR(v.valor)}</span></div>`).join('')
+      : '<div class="dg-tot dg-bom">✓ Nenhuma conta em atraso</div>')
+    + `<div class="dg-sub-t">Metas do orçamento (média por mês)</div>`
+    + (x.orc.length ? x.orc.slice(0, 6).map(o => `<div class="dg-linha"><span><b>${escHtml(o.cat)}</b><small>meta ${fmtR(o.meta)} · gasto ${fmtR(o.real)}</small></span><span class="${o.excesso > 0.005 ? 'dg-ruim' : 'dg-bom'}">${o.excesso > 0.005 ? '▲ ' + fmtR(o.excesso) + ' acima' : '✓ dentro'}</span></div>`).join('')
+      : vazio('Nenhuma meta de despesa no período. Defina no Orçamento.'));
+
+  const card = (t, sub, corpo, id) => `<section class="card dg-card" id="${id}"><div class="dash-card-hd"><div><h2 class="card-title">${t}</h2>${sub ? `<div class="dash-sub">${sub}</div>` : ''}</div></div>${corpo}</section>`;
+  el.innerHTML = resumo + recs
+    + `<div class="dg-grade">${card('Para onde vai o dinheiro', `Média ${x.n > 1 ? 'por mês' : 'do mês'} por categoria · toque para ver as subcategorias`, cats, 'dg-cats')}${card('Necessidades, desejos e investimento', 'Comparado com a regra 50/30/20', regra, 'dg-regra')}</div>`
+    + `<div class="dg-grade">${card('O que mais mudou', 'Média por mês contra o período anterior', cresc, 'dg-cresc')}${card('Gastos que se repetem', 'Contas recorrentes e o que aparece quase todo mês com o mesmo valor', recor, 'dg-rec')}</div>`
+    + `<div class="dg-grade">${card('Cartão, parcelas e dívidas', 'O que já está comprometido daqui para frente', cart, 'dg-cartao')}${card('Contas e metas', 'Atrasos e orçamento no período', contas, 'dg-contas')}</div>`;
 }
 
 // ══════════════════════════════════════════════════════════════
