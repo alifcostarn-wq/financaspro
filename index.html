@@ -449,6 +449,18 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .demo-tbl th.nro + th,.demo-tbl td.nro + td{border-left:1px solid var(--line2)}
 .rel-apur th.agora,.rel-apur td.agora{box-shadow:inset 0 0 0 9999px rgba(34,211,238,.05)}
 .rel-apur thead th.agora{color:var(--cyan)}
+.fx-demo th.agora,.fx-demo td.agora{box-shadow:inset 0 0 0 9999px rgba(34,211,238,.05)}
+.fx-demo thead th.agora{color:var(--cyan)}
+.fx-demo th,.fx-demo td{padding:7px 9px}
+.fx-demo thead th.per{cursor:pointer;line-height:1.25}
+.fx-demo thead th.per:hover{color:var(--blue)}
+.fx-demo thead th.per small{display:block;font-weight:400;font-size:9.5px;color:var(--t3)}
+.fx-demo th.proj,.fx-demo td.proj{font-style:italic}
+.fx-demo thead th.proj small{color:var(--t4)}
+.fx-demo th.sel,.fx-demo td.sel{box-shadow:inset 0 0 0 9999px rgba(57,135,229,.08)}
+.fx-demo tr.grp td{font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;font-weight:700}
+.fx-demo tr.grp td.num{color:transparent}
+.fx-demo tr.cat td.cat{font-weight:500;font-size:11.5px;max-width:240px;overflow:hidden;text-overflow:ellipsis}
 .demo-filtro{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 2px;font-size:11px;color:var(--t2)}
 .demo-filtro i{font-style:normal;color:var(--t4);margin:0 7px}
 .demo-alerta{color:var(--red);font-weight:600;font-size:11px;margin-left:10px}
@@ -2871,6 +2883,15 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div class="fx-modo" id="fx-modo"></div>
       <div class="fx-eq" id="fx-eq" aria-label="Saldo inicial, mais entradas, menos saídas, igual a saldo final"></div>
       <div class="fx-leitura" id="fx-alertas"></div>
+    </div>
+
+    <!-- Demonstrativo no modelo de planilha de fluxo de caixa: períodos nas colunas, entradas e saídas por categoria nas linhas -->
+    <div class="card" id="fx-demo-card" style="margin-bottom:16px">
+      <div class="card-header">
+        <div><span class="card-title" id="fx-demo-titulo">Demonstrativo do fluxo de caixa</span><div class="card-sub" id="fx-demo-sub"></div></div>
+        <button class="btn btn-ghost btn-xs" onclick="exportarDemoFluxoCSV()">⬇ CSV</button>
+      </div>
+      <div class="tbl-wrap"><table class="tbl demo-tbl fx-demo" id="fx-demo"><thead></thead><tbody></tbody></table></div>
     </div>
 
     <div class="card" id="fx-graf-card" style="margin-bottom:16px">
@@ -8732,7 +8753,7 @@ function renderFluxoCaixa(d){
       + (resumoC.total ? `<label class="fx-chip"><input type="checkbox" id="fx-compr" ${comCompr ? 'checked' : ''} onchange="setFxCompr(this.checked)"> contas, faturas e dívidas em aberto (${fmtR(resumoC.total)})</label>` : '')
       + `<button type="button" class="fx-link" onclick="setRelView('realizado')">Ver o realizado →</button>`;
 
-  const mostrar = v => ['fx-graf-card', 'fx-tab-card'].forEach(id => { const e = $(id); if(e) e.style.display = v ? '' : 'none'; });
+  const mostrar = v => ['fx-demo-card', 'fx-graf-card', 'fx-tab-card'].forEach(id => { const e = $(id); if(e) e.style.display = v ? '' : 'none'; });
   if(!buckets.length){
     _fxCache = null;
     $('fx-eq').innerHTML = '';
@@ -8781,6 +8802,7 @@ function renderFluxoCaixa(d){
 
   set('fx-tab-titulo', _fxGran === 'mensal' ? 'Mês a mês' : _fxGran === 'semanal' ? 'Semana a semana' : 'Dia a dia');
   renderTabelaFluxo(linhas, abertura, { totEnt, totSai, totRes, temRes, projDe });
+  renderDemoFluxo(linhas, abertura, { totEnt, totSai, totRes, projDe, idxHoje, escopo, somentePagos, comCompr });
   if(_fxDet != null && linhas[_fxDet]) renderDetalheFluxo(_fxDet); else fecharDetalheFluxo();
 }
 
@@ -8867,6 +8889,94 @@ function renderTabelaFluxo(linhas, abertura, ctx){
       <td class="fx-c-per"><span class="fx-per">Total</span></td>
       ${val(ctx.totEnt, 'fx-c-ent')}${val(ctx.totSai, 'fx-c-sai')}${res(ctx.totRes)}${saldo(ult.fim)}${r ? `<td class="mono fx-c-disp">${fmtR(ult.disp)}</td>` : ''}
     </tr>`;
+}
+
+// ── Demonstrativo no modelo de planilha ──
+// Mesma conta da tela (os eventos de calcularFluxo), só reorganizada como as planilhas de fluxo de caixa:
+// períodos nas colunas; saldo inicial, entradas por categoria, total de entradas, saídas por categoria,
+// total de saídas, saldo do período e saldo final nas linhas; Total e Participação à direita.
+// Nada é recalculado: cada coluna soma exatamente as entradas/saídas e os saldos do período a período.
+function dadosDemoFluxo(linhas){
+  const agrupa = sinal => {
+    const m = new Map();
+    linhas.forEach((l, i) => l.evs.forEach(e => {
+      if(!(sinal > 0 ? e.delta > 0 : e.delta < 0)) return;
+      const nome = (e.cat && e.cat !== '—') ? e.cat : 'Sem categoria';
+      if(!m.has(nome)) m.set(nome, { nome, vals:linhas.map(() => 0), tot:0 });
+      const g = m.get(nome), v = Math.abs(e.delta);
+      g.vals[i] += v; g.tot += v;
+    }));
+    return [...m.values()].map(g => ({ ...g, vals:g.vals.map(v => +v.toFixed(2)), tot:+g.tot.toFixed(2) }))
+      .sort((a, b) => b.tot - a.tot || a.nome.localeCompare(b.nome, 'pt-BR'));
+  };
+  return { ent:agrupa(1), sai:agrupa(-1) };
+}
+let _fxDemoCache = null;
+function renderDemoFluxo(linhas, abertura, ctx){
+  const tb = document.getElementById('fx-demo');
+  if(!tb) return;
+  const g = dadosDemoFluxo(linhas), nome = NOME_PERIODO_FX[_fxGran][0];
+  _fxDemoCache = { g, linhas, abertura, ctx, gran:_fxGran };
+  const ncol = linhas.length + 3;
+  const ehZero = v => Math.abs(v) < 0.005;
+  const cls = i => `${i === ctx.idxHoje ? ' agora' : ''}${ctx.projDe >= 0 && i >= ctx.projDe ? ' proj' : ''}${_fxDet === i ? ' sel' : ''}`;
+  const num = v => ehZero(v) ? '—' : numRC(v).replace(/^-/, '−');
+  const cel = (v, i, cor) => `<td class="num${cls(i)}${ehZero(v) ? ' zero' : ''}"${cor && !ehZero(v) ? ` style="color:${cor}"` : ''}>${num(v)}</td>`;
+  const corSinal = v => v >= 0 ? 'var(--green)' : 'var(--red)';
+  const pct = (v, tot) => `<td class="num pct">${tot > 0 && v ? pctLim(v / tot * 100) : ''}</td>`;
+  const linha = (rot, vals, tot, o = {}) => `<tr class="${o.cls || ''}"><td class="cat"${o.corRot ? ` style="color:${o.corRot}"` : ''}${o.dica ? ` title="${escAttr(o.dica)}"` : ''}>${rot}</td>`
+    + vals.map((v, i) => cel(v, i, typeof o.cor === 'function' ? o.cor(v) : o.cor)).join('')
+    + `<td class="num tot${ehZero(tot) ? ' zero' : ''}"${!ehZero(tot) && o.cor ? ` style="color:${typeof o.cor === 'function' ? o.cor(tot) : o.cor}"` : ''}>${num(tot)}</td>`
+    + (o.pct != null ? pct(tot, o.pct) : '<td class="num pct"></td>') + '</tr>';
+  const vao = () => `<tr class="vao" aria-hidden="true"><td colspan="${ncol}"></td></tr>`;
+  const grupo = (rot, cor) => `<tr class="grp"><td class="cat" style="color:${cor}">${rot}</td><td colspan="${ncol - 1}"></td></tr>`;
+  const cats = (lista, tot) => lista.length
+    ? lista.map((c, k) => linha(`${k + 1} - ${escHtml(c.nome)}`, c.vals, c.tot, { cls:'cat', pct:tot })).join('')
+    : `<tr class="cat"><td class="cat demo-sub">Nenhuma no período</td><td colspan="${ncol - 1}"></td></tr>`;
+
+  tb.tHead.innerHTML = `<tr><th class="cat">Fluxo de caixa</th>${linhas.map((l, i) =>
+      `<th class="num per${cls(i)}" onclick="abrirDetalheFluxo(${i})" title="Ver as movimentações de ${escAttr(tituloPeriodoFx(l, ctx.projDe >= 0 && i >= ctx.projDe))}">${l.label}${l.sub && _fxGran !== 'mensal' ? `<small>${l.sub}</small>` : ''}</th>`).join('')}`
+    + `<th class="num tot">Total</th><th class="num pct">Participação</th></tr>`;
+  tb.tBodies[0].innerHTML = [
+    linha('Saldo inicial', linhas.map(l => l.ini), abertura.saldo, { cls:'res', cor:v => v < 0 ? 'var(--red)' : 'var(--t1)', dica:`Saldo no começo de cada ${nome}; o total é o saldo no começo do período todo` }),
+    vao(),
+    grupo('( + ) Entradas', 'var(--green)'),
+    cats(g.ent, ctx.totEnt),
+    linha('Total de entradas', linhas.map(l => l.ent), ctx.totEnt, { cls:'res', cor:'var(--green)', pct:ctx.totEnt }),
+    vao(),
+    grupo('( − ) Saídas', 'var(--red)'),
+    cats(g.sai, ctx.totSai),
+    linha('Total de saídas', linhas.map(l => l.sai), ctx.totSai, { cls:'res', cor:'var(--red)', pct:ctx.totSai }),
+    vao(),
+    linha(`Saldo do ${nome}`, linhas.map(l => l.res), ctx.totRes, { cls:'res', cor:corSinal, dica:`Entradas menos saídas de cada ${nome}` }),
+    linha('Saldo final', linhas.map(l => l.fim), linhas[linhas.length - 1].fim, { cls:'res fim', cor:v => v < 0 ? 'var(--red)' : 'var(--cyan)', dica:`Saldo inicial + saldo do ${nome}; o total é o saldo no fim do período todo` }),
+  ].join('');
+  set('fx-demo-titulo', `Demonstrativo do fluxo de caixa — ${_fxGran === 'mensal' ? 'mês a mês' : _fxGran === 'semanal' ? 'semana a semana' : 'dia a dia'}`);
+  const sub = document.getElementById('fx-demo-sub');
+  if(sub) sub.innerHTML = `<span class="demo-filtro">${[ctx.escopo, ctx.somentePagos ? 'Realizado' : 'Previsto' + (ctx.comCompr ? ' com contas, faturas e dívidas em aberto' : ''), 'Por categoria'].join('<i>•</i>')}</span>`
+    + `<span class="demo-dica">Clique no ${nome} para ver as movimentações</span>`;
+}
+function exportarDemoFluxoCSV(){
+  const c = _fxDemoCache;
+  if(!c || !c.linhas.length){ alert('Não há fluxo de caixa para exportar.'); return; }
+  const n = v => String((v || 0).toFixed(2)).replace('.', ',');
+  const q = t => `"${String(t).replace(/"/g, '""')}"`;
+  const per = c.linhas.map(l => q(`${l.label}${l.sub && c.gran !== 'mensal' ? ' ' + l.sub : ''}`));
+  const lin = (rot, vals, tot) => [q(rot), ...vals.map(n), n(tot)].join(';');
+  const ult = c.linhas[c.linhas.length - 1];
+  const csv = [['"Fluxo de caixa"', ...per, '"Total"'].join(';'),
+    lin('Saldo inicial', c.linhas.map(l => l.ini), c.abertura.saldo), '',
+    '"( + ) Entradas"', ...c.g.ent.map((g, k) => lin(`${k + 1} - ${g.nome}`, g.vals, g.tot)),
+    lin('Total de entradas', c.linhas.map(l => l.ent), c.ctx.totEnt), '',
+    '"( - ) Saídas"', ...c.g.sai.map((g, k) => lin(`${k + 1} - ${g.nome}`, g.vals, g.tot)),
+    lin('Total de saídas', c.linhas.map(l => l.sai), c.ctx.totSai), '',
+    lin('Saldo do período', c.linhas.map(l => l.res), c.ctx.totRes),
+    lin('Saldo final', c.linhas.map(l => l.fim), ult.fim)];
+  const blob = new Blob(['﻿' + csv.join('\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `fluxo-de-caixa-demonstrativo-${c.gran}-${ult.de.slice(0, c.gran === 'mensal' ? 4 : 7)}.csv`;
+  a.click();
 }
 
 function abrirDetalheFluxo(i){
