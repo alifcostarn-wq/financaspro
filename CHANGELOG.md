@@ -4,6 +4,31 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-10] Orçamento: abas separadas "Metas de Receitas" e "Metas de Despesas"
+
+A antiga aba "Ajustar Metas" misturava tudo num seletor e não deixava criar meta por subcategoria. Agora cada tipo tem a sua aba, e as outras abas ficam só para a análise do orçado × realizado. Nenhuma regra de cálculo mudou e as metas já salvas continuam valendo, no mesmo formato.
+
+### Implementado
+- **Aba "💸 Metas de Despesas"**: lista todas as categorias de despesa com as suas subcategorias. Basta digitar o teto na linha da **categoria** ou da **subcategoria**; grava ao sair do campo e o valor 0 remove a meta.
+  - Cada linha mostra pago, pendente (inclusive contas a pagar da subcategoria), saldo, % usado, média dos últimos 3 meses e situação (No limite, Atenção, Vai estourar, Estourou).
+  - Atalhos só de despesas: copiar do mês anterior, replicar para os próximos meses, sugerir pela média de 3 meses, meta com observação e limpar as despesas do mês.
+  - **Metas de Investimento** ficam numa seção recolhível no fim dessa aba.
+- **Busca de categoria** nas duas abas de metas (acha também pelo nome da subcategoria).
+- Subcategorias sem meta nem movimento ficam recolhidas: o botão "＋ Meta em outra subcategoria" abre todas da categoria.
+
+### Alterado
+- **Aba "Receitas" virou "💰 Metas de Receitas"**, só com a edição das receitas previstas por categoria e por subcategoria (fonte). O gráfico "Receitas: Previsto × Recebido por Fonte" foi para a **Visão Geral**.
+- A aba **"Ajustar Metas" saiu**. Links antigos para ela abrem "Metas de Despesas".
+- Abas de análise primeiro (Visão Geral, Acompanhamento, Anual, Matriz) e depois as duas de metas, separadas por um divisor.
+- Visão Geral, Acompanhamento, Anual e Matriz não editam mais metas: saíram os botões "+ Receita prevista" e "+ Meta de despesa" do cabeçalho, o "Editar receitas" da Visão Geral e o "+ Meta" do Acompanhamento. Os botões "Metas ›" do resumo levam à aba certa.
+- "Limpar mês" agora limpa só o tipo da aba (receitas, ou despesas e investimentos).
+
+### Melhorado
+- A categoria que só tem metas nas subcategorias mostra a soma delas e continua aceitando um teto próprio para a categoria inteira.
+- Testes novos (`tests/test-orcamento-metas.js`, 23 verificações) e testes de receitas e matriz atualizados para as abas novas.
+
+---
+
 ## [2026-12-09] Orçamento: matriz do ano, acumulado do ano e receitas no Orçado × Realizado
 
 Ideias trazidas da planilha "ORÇAMENTO MENSAL". Nenhuma regra de cálculo existente mudou: as telas novas só somam o que o Orçamento já calcula mês a mês.
