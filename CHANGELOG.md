@@ -4,6 +4,29 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-10] Dashboard: "O mês dia a dia" e "Calendário de contas"
+
+Duas ideias tiradas da planilha J-Fin, feitas do zero no visual do app. Elas só mostram de outro jeito os dados que o app já tinha. Nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Gráfico "O mês dia a dia"**: o valor acumulado de cada dia do mês escolhido (linha cheia) contra o mês anterior (linha tracejada). Dá para alternar entre **Despesas**, **Receitas** e **Saldo**.
+  - O resumo compara até o mesmo dia, por exemplo "Despesas até o dia 15: R$ 4.566,40 · ▲ 2,2% vs R$ 4.469,20 em set". A cor diz se a variação é boa ou ruim (despesa subindo é ruim).
+  - Segue o botão Realizado/Previsto do topo. No Realizado, o mês atual para em hoje; no Previsto, vai até o fim do mês.
+  - O último ponto da linha é sempre igual ao cartão do topo (Receitas, Despesas ou Saldo do mês).
+- **Calendário de contas**: o mês em grade, com quanto falta pagar (vermelho) e receber (verde) em cada dia, e o total do mês no topo.
+  - Entram as contas a pagar, as faturas de cartão e as parcelas de dívida em aberto, mais os lançamentos ainda pendentes ou agendados.
+  - Dia com conta atrasada fica destacado em vermelho e o dia de hoje fica contornado.
+  - Clicar no dia mostra a lista daquele dia, com o botão **Pagar**, que abre o pagamento na aba certa. Clicar de novo fecha a lista.
+  - No celular, cada dia mostra só pontinhos coloridos; o toque mostra os valores.
+
+### Alterado
+- O Dashboard ganhou uma linha nova, logo abaixo de "Receitas e despesas" e "Precisa de atenção".
+
+### Melhorado
+- 20 verificações novas em `tests/test-dashboard.js` (gráfico, calendário, Previsto, celular). A verificação da altura da página passou de 1.500px para 2.000px por causa da linha nova.
+
+---
+
 ## [2026-12-10] Orçamento: abas separadas "Metas de Receitas" e "Metas de Despesas"
 
 A antiga aba "Ajustar Metas" misturava tudo num seletor e não deixava criar meta por subcategoria. Agora cada tipo tem a sua aba, e as outras abas ficam só para a análise do orçado × realizado. Nenhuma regra de cálculo mudou e as metas já salvas continuam valendo, no mesmo formato.

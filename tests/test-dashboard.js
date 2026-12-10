@@ -30,8 +30,9 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   eq('blocos antigos saíram (painel de cartões, alertas, agenda, ritmo, rosca)', await p.evaluate(() =>
     ['dash-agora-wrap', 'dash-alertas', 'ag-tbody', 'ag-janela', 'ch-dash-semana', 'ch-dash-cat', 'dk-proj', 'dk-pend'].filter(id => document.getElementById(id)).join(',')), '');
   eq('ordem dos blocos', await txt(p, '#page-dash .dash-card .card-title'),
-    'Receitas e despesas em 2026 | Precisa de atenção | Despesas por categoria | Próximos pagamentos | Últimos lançamentos | Patrimônio | Saúde financeira');
-  eq('página bem mais curta (antes: 2.843px)', await p.evaluate(() => document.documentElement.scrollHeight < 1500), true);
+    'Receitas e despesas em 2026 | Precisa de atenção | O mês dia a dia | Calendário de contas | Despesas por categoria | Próximos pagamentos | Últimos lançamentos | Patrimônio | Saúde financeira');
+  // com o gráfico dia a dia e o calendário a página cresceu uma linha, mas segue bem mais curta que a antiga (2.843px)
+  eq('página ainda curta (antes: 2.843px)', await p.evaluate(() => document.documentElement.scrollHeight < 2000), true);
 
   // 1. o mês em quatro números, uma linha só embaixo de cada
   eq('quatro números do mês', await txt(p, '.dash-kpis .kpi-val'), 'R$ 8.064,00 | R$ 4.566,40 | R$ 0,00 | R$ 3.497,60');
@@ -76,6 +77,51 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   await p.evaluate(() => { closeM('m-pag-fat'); irPagina('dash'); });
   eq('últimos lançamentos: os 5 mais recentes', await txt(p, '#dash-ultimos .dk-ul-txt b'), 'Aporte | Roupas | Lazer | Freela | Restaurantes');
   eq('últimos lançamentos: data curta, categoria e sinal', (await txt(p, '#dash-ultimos .dk-ul:first-child small')) + ' ' + (await txt(p, '#dash-ultimos .dk-ul:nth-child(4) .dk-ul-val')), '28/10 · Investimentos +R$ 1.680,00');
+
+  // 2c. o mês dia a dia: acumulado contra o mês anterior, o último ponto bate com o cartão
+  const dia = () => p.evaluate(() => { const ds = CH['ch-dash-dia'].config.data.datasets;
+    return { a:ds[0].data, b:ds[1].data, lab:ds.map(x => x.label).join('/'), sub:document.getElementById('dk-dia-sub').textContent.replace(/\s+/g, ' ').trim() }; });
+  let g = await dia();
+  eq('dia a dia: despesas de outubro × setembro', g.lab + '|' + g.a.length, 'Outubro/Setembro|31');
+  eq('dia a dia: no Realizado a linha para em hoje (dia 15)', g.a.map(v => v === null ? '-' : 'v').join(''), 'v'.repeat(15) + '-'.repeat(16));
+  eq('dia a dia: acumulado de hoje = o cartão de despesas', g.a[14] + '|' + await txt(p, '#dk-des'), '4566.4|R$ 4.566,40');
+  eq('dia a dia: setembro inteiro termina no total de setembro', g.b[29] + '|' + g.b[30], '5492|null');
+  eq('dia a dia: comparação até o mesmo dia', g.sub, 'Despesas até o dia 15: R$ 4.566,40 · ▲ 2,2% vs R$ 4.469,20 em set');
+  eq('dia a dia: despesa subindo é ruim', await p.evaluate(() => document.querySelector('#dk-dia-sub span').className), 'ruim');
+  await p.click('.dash-seg button[data-met="rec"]');
+  g = await dia();
+  eq('dia a dia: receitas, último ponto = o cartão', g.a[14] + '|' + await txt(p, '#dk-rec'), '8064|R$ 8.064,00');
+  await p.click('.dash-seg button[data-met="sal"]');
+  g = await dia();
+  eq('dia a dia: saldo, último ponto = o cartão', g.a[14] + '|' + await txt(p, '#dk-sal'), '3497.6|R$ 3.497,60');
+  eq('dia a dia: botão escolhido marcado', await p.evaluate(() => [...document.querySelectorAll('.dash-seg button')].map(b => b.getAttribute('aria-pressed')).join(',')), 'false,false,true');
+  await p.click('#dash-btn-prev');
+  g = await dia();
+  eq('dia a dia: no Previsto a linha vai até o fim do mês e fecha no saldo previsto', g.a.filter(v => v !== null).length + '|' + g.a[30] + '|' + await txt(p, '#dk-sal'), '31|3160.8|R$ 3.160,80');
+  await p.click('#dash-btn-real');
+  await p.click('.dash-seg button[data-met="des"]');
+
+  // 2c. calendário de contas: o que falta pagar e receber em cada dia
+  eq('calendário: total do mês', await txt(p, '#dk-cal-sub'), 'A pagar R$ 4.644,80 · a receber R$ 1.680,00');
+  eq('calendário: começa na quinta (1º/10/2026) e tem 31 dias', await p.evaluate(() =>
+    document.querySelectorAll('#dk-cal .dk-cal-d.vazio').length + '|' + document.querySelectorAll('#dk-cal .dk-cal-d:not(.vazio)').length), '4|31');
+  eq('calendário: dias com conta, atrasos e hoje', await p.evaluate(() => [...document.querySelectorAll('#dk-cal .dk-cal-d.tem')].map(e =>
+    e.dataset.dia + (e.classList.contains('atraso') ? '!' : '') + (e.classList.contains('hoje') ? '*' : '') + ' ' + [...e.querySelectorAll('.dk-cal-v')].map(v => v.textContent).join(' ')).join(' | ')),
+    '5! −1,5 mil | 10! −950 | 15* −400 | 18 −605 | 19 −280 | 20 −200 +1,7 mil | 25 −410 | 27 −300');
+  await p.click('#dk-cal .dk-cal-d[data-dia="5"]');
+  eq('calendário: clicar no dia lista as contas', await txt(p, '#dk-cal-dia .dk-cal-dia-t') + ' # ' + await txt(p, '#dk-cal-dia .dk-px-txt > *, #dk-cal-dia .dk-px-val, #dk-cal-dia .dk-px .btn'), '05/10/2026 # Aluguel | em atraso | −R$ 1.500,00 | Pagar');
+  await p.click('#dk-cal-dia .dk-px .btn');
+  await p.waitForTimeout(250);
+  eq('calendário: "Pagar" leva a Contas a Pagar', await p.evaluate(() => _page), 'contas');
+  eq('calendário: abre o pagamento da conta', await p.evaluate(() => getComputedStyle(document.getElementById('m-pagar')).display), 'flex');
+  await p.evaluate(() => { closeM('m-pagar'); irPagina('dash'); });
+  await p.click('#dk-cal .dk-cal-d[data-dia="20"]');
+  eq('calendário: receita pendente aparece como a receber', await txt(p, '#dk-cal-dia .dk-px-val'), '−R$ 200,00 | +R$ 1.680,00');
+  await p.click('#dk-cal .dk-cal-d[data-dia="20"]');
+  eq('calendário: clicar de novo fecha a lista', await p.evaluate(() => document.getElementById('dk-cal-dia').innerHTML), '');
+  await p.evaluate(() => { document.getElementById('dash-mes').value = '10'; renderDash(); });
+  eq('calendário: novembro, começa no domingo', await p.evaluate(() => document.querySelectorAll('#dk-cal .dk-cal-d.vazio').length + '|' + document.querySelectorAll('#dk-cal .dk-cal-d').length), '0|30');
+  await p.evaluate(() => { document.getElementById('dash-mes').value = '9'; renderDash(); });
 
   // 4. patrimônio e saúde
   eq('patrimônio: valor e composição numa linha', (await txt(p, '#dk-patrimonio')) + ' # ' + (await txt(p, '#dk-patrimonio-sub')),
@@ -125,6 +171,8 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   eq('celular: cartões numa coluna', await m.evaluate(() => { const c = [...document.querySelectorAll('#page-dash .dash-card')].map(e => e.getBoundingClientRect());
     return c.every(r => Math.round(r.width) === Math.round(c[0].width)); }), true);
 
+  eq('celular: calendário sem rolagem lateral, com pontos no lugar dos valores', await m.evaluate(() => { const d = document.querySelector('#dk-cal .dk-cal-d.tem');
+    return [document.getElementById('dk-cal').scrollWidth <= document.getElementById('dk-cal').clientWidth, getComputedStyle(d.querySelector('.dk-cal-v')).display, getComputedStyle(d.querySelector('.dk-cal-pts')).display].join('|'); }), 'true|none|flex');
   eq('sem erros de JS', errs.join(' ; '), '');
   let ok=0; T.forEach(t=>{ if(t.ok) ok++; console.log((t.ok?'✓ ':'✗ ')+t.n+(t.ok?'':`  → obtido: ${t.g} | esperado: ${t.e}`)); });
   console.log(`\n${ok}/${T.length} passaram`);
