@@ -4,6 +4,32 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-10] Relatórios: "Apuração do ano" e matriz de categorias no estilo de demonstrativo
+
+Ideias dos demonstrativos da planilha J-Fin (Apuração e Grupos e Subgrupos), feitas do zero no visual Noite Clara. As tabelas só reorganizam os lançamentos que já existem. Nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Apuração do ano** (Relatórios › Visão Anual): os 12 meses nas colunas e o total do ano.
+  - Bloco **realizado**: receitas e despesas realizadas, investido e resultado realizado.
+  - Bloco **a realizar**: contas a receber, contas a pagar e resultado a realizar. Em "a pagar" entram os lançamentos pendentes e também as contas, faturas e parcelas de dívida em aberto, pelo vencimento.
+  - Por último, o **resultado previsto** de cada mês (realizado + a realizar).
+  - Mostra os dois ao mesmo tempo, então não depende do botão Realizado/Previsto. O mês atual fica destacado e há um aviso quando um mês que já passou ainda tem contas a pagar.
+- **Mês a mês por categoria** (Relatórios › Por Categoria) ganhou controles próprios:
+  - **Abrir subcategorias** na própria tabela: pela seta de cada categoria ou por "Abrir subcategorias", que abre todas.
+  - **Só pendente**: o que ainda falta pagar ou receber. Em despesas entram também as contas, faturas e parcelas de dívida em aberto, e o total do mês bate com "Contas a pagar" da Apuração.
+  - **Filtro por conta ou cartão**.
+  - **Ordenar** clicando no título de qualquer coluna (nome, mês ou total). O segundo clique inverte a ordem.
+
+### Alterado
+- As duas tabelas usam um visual de demonstrativo: grade com colunas separadas, linhas zebradas, coluna de rótulos sombreada, total separado e destacado, resultados em faixa, subcategorias recuadas com "└", linhas numeradas, % fora da grade e uma linha de filtros no topo (Período • Conta • Modo • Tipo • Status).
+- A matriz de categorias **deixou de ter o mapa de calor**. Agora o zero aparece apagado e o total fica em destaque.
+- Clicar no nome do mês na matriz agora ordena a tabela. Para analisar um mês, use os botões de mês no topo da tela.
+
+### Melhorado
+- Testes novos: `tests/test-demonstrativos.js`, com 42 verificações. A apuração confere com o Resumo Anual no Realizado e no Previsto.
+
+---
+
 ## [2026-12-10] Dashboard: "O mês dia a dia" e "Calendário de contas"
 
 Duas ideias tiradas da planilha J-Fin, feitas do zero no visual do app. Elas só mostram de outro jeito os dados que o app já tinha. Nenhuma regra de cálculo mudou.
