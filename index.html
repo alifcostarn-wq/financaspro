@@ -894,6 +894,46 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .dash-sub{font-size:11px;color:var(--t3);margin-top:3px}
 .dash-big{font:700 20px 'JetBrains Mono',monospace;letter-spacing:-.5px;white-space:nowrap}
 .dash-graf-cresce{flex:1 1 auto;min-height:150px}   /* o gráfico ocupa a altura que o cartão tiver */
+/* ── O mês dia a dia e o calendário de contas ── */
+.dash-lcal{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.dash-seg{display:inline-flex;background:var(--surface1, var(--surface2));border:1px solid var(--line);border-radius:var(--r2);padding:3px;flex:none}
+.dash-seg button{border:none;background:transparent;color:var(--t2);font:500 12px var(--fonte-texto, 'Sora'), sans-serif;padding:6px 11px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.dash-seg button.on{background:var(--surface3);color:var(--t1)}
+.dash-seg button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.dash-leg-dia{margin:-6px 0 8px}
+.dash-leg-dia b{font-weight:500}
+.dash-leg .lg-atual{background:var(--dk-dia-cor, var(--viz-des))}
+.dash-leg .lg-ant{background:transparent;border:2px dashed var(--t4);width:12px;height:0;border-radius:0}
+.dk-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dk-cal-sem{font-size:10px;font-weight:600;color:var(--t3);text-align:center;padding-bottom:2px}
+.dk-cal-d{position:relative;min-height:52px;display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:4px 5px;border-radius:8px;border:1px solid transparent;background:var(--surface2);color:var(--t2);font:inherit;text-align:left;cursor:default;min-width:0}
+.dk-cal-d.vazio{background:transparent}
+.dk-cal-d.tem{cursor:pointer;border-color:var(--line)}
+.dk-cal-d.tem:hover{border-color:var(--line2)}
+.dk-cal-d:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.dk-cal-d.hoje{border-color:var(--cyan)}
+.dk-cal-d.sel{background:var(--surface3);border-color:var(--t3)}
+.dk-cal-n{font:600 11px 'JetBrains Mono',monospace;color:var(--t2)}
+.dk-cal-d.hoje .dk-cal-n{color:var(--cyan)}
+.dk-cal-v{font:600 9.5px 'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.dk-cal-v.pag{color:var(--viz-des)}
+.dk-cal-v.rec{color:var(--viz-rec)}
+.dk-cal-d.atraso{background:rgba(255,77,109,.10);border-color:rgba(255,77,109,.45)}
+.dk-cal-d.atraso .dk-cal-v.pag{color:var(--red)}
+.dk-cal-pts{display:none;gap:3px;margin-top:auto}
+.dk-cal-pts i{width:6px;height:6px;border-radius:50%;display:block}
+.dk-cal-pts .pag{background:var(--viz-des)}
+.dk-cal-pts .rec{background:var(--viz-rec)}
+.dk-cal-d.atraso .dk-cal-pts .pag{background:var(--red)}
+.dk-cal-dia{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.dk-cal-dia:empty{display:none}
+.dk-cal-dia-t{font-size:11px;font-weight:600;color:var(--t2);margin-bottom:4px}
+.dk-cal-dia .dk-px-val.rec{color:var(--green)}
+#dk-dia-sub b,#dk-cal-sub b{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--t1)}
+#dk-cal-sub b.pag{color:var(--viz-des)}
+#dk-cal-sub b.rec{color:var(--viz-rec)}
+#dk-dia-sub .bom{color:var(--green);font-weight:600}
+#dk-dia-sub .ruim{color:var(--red);font-weight:600}
 /* ── Investimentos: aplicação e resgate ── */
 .l-inv-dica{font-size:11.5px;color:var(--t2);background:var(--blue-dim);border:1px solid var(--line);border-radius:var(--r2);padding:8px 12px;margin-bottom:12px;line-height:1.45}
 .l-rend-ajuda{font-size:11px;color:var(--t3);align-self:end;line-height:1.4;padding-bottom:4px}
@@ -1124,7 +1164,11 @@ button.ia-l:focus-visible{box-shadow:inset 3px 0 0 var(--blue)}
   .dash-l3 > :first-child{grid-column:1 / -1}
 }
 @media (max-width:768px){
-  .dash-l2,.dash-l3,.dash-l4{grid-template-columns:1fr}
+  .dash-l2,.dash-l3,.dash-l4,.dash-lcal{grid-template-columns:1fr}
+  .dk-cal{gap:3px}
+  .dk-cal-d{min-height:40px;padding:4px}
+  .dk-cal-v{display:none}          /* no celular, só os pontos; o toque mostra os valores do dia */
+  .dk-cal-pts{display:flex}
   .dash-l3 > :first-child{grid-column:auto}
   .dash-atencao-card{order:-1}
   .dash-ctrl{width:100%}
@@ -2390,6 +2434,36 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
         <span class="dash-cont" id="dk-at-cont"></span>
       </div>
       <div id="dash-atencao"></div>
+    </section>
+  </div>
+
+  <!-- 2c. O mês dia a dia (contra o mês anterior) e o calendário das contas -->
+  <div class="dash-linha dash-lcal">
+    <section class="card dash-card dash-dia-card">
+      <div class="dash-card-hd">
+        <div>
+          <h2 class="card-title">O mês dia a dia</h2>
+          <div class="dash-sub" id="dk-dia-sub"></div>
+        </div>
+        <div class="dash-seg" role="group" aria-label="O que acompanhar no gráfico">
+          <button type="button" data-met="des" class="on" aria-pressed="true" onclick="setDashDia('des')">Despesas</button>
+          <button type="button" data-met="rec" aria-pressed="false" onclick="setDashDia('rec')">Receitas</button>
+          <button type="button" data-met="sal" aria-pressed="false" onclick="setDashDia('sal')">Saldo</button>
+        </div>
+      </div>
+      <div class="dash-leg dash-leg-dia" aria-hidden="true"><span><i class="lg-atual"></i><b id="dk-dia-lg-atual"></b></span><span><i class="lg-ant"></i><b id="dk-dia-lg-ant"></b></span></div>
+      <div class="chart-box dash-graf-cresce" style="min-height:200px"><canvas id="ch-dash-dia" role="img" aria-label="Valor acumulado dia a dia no mês escolhido, comparado com o mês anterior"></canvas></div>
+    </section>
+    <section class="card dash-card dash-cal-card">
+      <div class="dash-card-hd">
+        <div>
+          <h2 class="card-title">Calendário de contas</h2>
+          <div class="dash-sub" id="dk-cal-sub"></div>
+        </div>
+        <div class="dash-leg" aria-hidden="true"><span><i class="lg-des"></i>A pagar</span><span><i class="lg-rec"></i>A receber</span></div>
+      </div>
+      <div class="dk-cal" id="dk-cal" role="grid" aria-label="Contas do mês por dia"></div>
+      <div class="dk-cal-dia" id="dk-cal-dia" aria-live="polite"></div>
     </section>
   </div>
 
@@ -6386,6 +6460,8 @@ function renderDash(){
   // ── 3. Para onde foi o dinheiro, o que vem por aí, o que entrou por último ──
   renderCatsDash(catM, metaEf);
   renderProxDash(d);
+  renderDiaDash(ativos, mes, ano);
+  renderCalDash(d, mes, ano);
   const ult = [...d.lancs].filter(l => l.status !== 'cancelado').sort((a,b) => b.data.localeCompare(a.data) || b.ts - a.ts).slice(0, 5);
   document.getElementById('dash-ultimos').innerHTML = ult.length ? ult.map(l => {
     const cls = l.tipo === 'Receita' ? 'rec' : l.tipo === 'Investimento' ? 'inv' : l.tipo === 'Resgate' ? 'resg' : 'des';
@@ -6572,6 +6648,157 @@ function renderProxDash(d){
       ? '<span class="bom">✓ o caixa cobre</span>' : `<span class="ruim">faltam ${fmtR(tot - disp)}</span>`}</div>`;
 }
 
+
+// ── O mês dia a dia: valor acumulado de cada dia do mês escolhido contra o mês anterior ──
+// Usa os mesmos lançamentos dos quatro números do topo (Realizado/Previsto, sem reservas),
+// então o último ponto da linha é o mesmo valor do cartão. Não muda nenhum cálculo.
+let _dashDiaMet = 'des';
+function setDashDia(m){
+  _dashDiaMet = m;
+  document.querySelectorAll('.dash-seg button[data-met]').forEach(b => {
+    b.classList.toggle('on', b.dataset.met === m); b.setAttribute('aria-pressed', String(b.dataset.met === m)); });
+  renderDash();
+}
+const diasNoMes = (ano, mes) => new Date(parseInt(ano), parseInt(mes) + 1, 0).getDate();
+// Efeito de um lançamento na métrica: receita, despesa ou saldo (receita − despesa − investido líquido)
+function efeitoDiaDash(l, met){
+  if(met === 'rec') return l.tipo === 'Receita' ? l.valor : 0;
+  if(met === 'des') return l.tipo === 'Despesa' ? l.valor : 0;
+  return l.tipo === 'Receita' ? l.valor : l.tipo === 'Despesa' || l.tipo === 'Investimento' ? -l.valor : l.tipo === 'Resgate' ? l.valor : 0;
+}
+// Acumulado dia a dia: [valor até o dia 1, até o dia 2, ...]
+function acumuladoDiario(lancs, mes, ano, met){
+  const n = diasNoMes(ano, mes), porDia = new Array(n).fill(0);
+  lancs.forEach(l => { if(noMesAno(l.data, mes, ano)) porDia[parseInt(l.data.slice(8, 10)) - 1] += efeitoDiaDash(l, met); });
+  let acc = 0;
+  return porDia.map(v => +(acc += v).toFixed(2));
+}
+function renderDiaDash(ativos, mes, ano){
+  if(!document.getElementById('ch-dash-dia')) return;
+  const met = _dashDiaMet, ant = mesAnterior(ano, mes);
+  const atual = acumuladoDiario(ativos, mes, ano, met), anterior = acumuladoDiario(ativos, ant.mes, ant.ano, met);
+  const n = Math.max(atual.length, anterior.length);
+  // No Realizado, o mês corrente para em hoje: o resto ainda não aconteceu
+  const hj = today(), hoje = new Date(hj + 'T12:00:00');
+  const ehMesAtual = mes === hoje.getMonth() && parseInt(ano) === hoje.getFullYear();
+  const futuro = parseInt(ano) * 12 + mes > hoje.getFullYear() * 12 + hoje.getMonth();
+  const corte = _dashView === 'realizado' ? (ehMesAtual ? hoje.getDate() : futuro ? 0 : atual.length) : atual.length;
+  const serieAtual = Array.from({ length:n }, (_, i) => i < atual.length && i < corte ? atual[i] : null);
+  const serieAnt   = Array.from({ length:n }, (_, i) => i < anterior.length ? anterior[i] : null);
+
+  const corVar = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+  const cor = met === 'rec' ? (corVar('--viz-rec') || '#16ad69') : met === 'des' ? (corVar('--viz-des') || '#b8344d') : (corVar('--cyan') || '#22d3ee');
+  const corAnt = corVar('--t4') || '#4d6178';
+  const card = document.querySelector('.dash-dia-card');
+  if(card) card.style.setProperty('--dk-dia-cor', cor);
+  const nomeMet = { rec:'Receitas', des:'Despesas', sal:'Saldo' }[met];
+  set('dk-dia-lg-atual', `${MESES[mes]}`);
+  set('dk-dia-lg-ant', `${MESES[ant.mes]}`);
+
+  // Resumo: até o mesmo dia, quanto foi agora e quanto foi no mês anterior
+  const sub = document.getElementById('dk-dia-sub');
+  if(sub){
+    if(!corte){ sub.textContent = 'Este mês ainda não começou'; }
+    else {
+      const dia = Math.min(corte, atual.length), vA = atual[dia - 1], vB = anterior[Math.min(dia, anterior.length) - 1] || 0;
+      const ate = dia === atual.length ? 'no mês' : `até o dia ${dia}`;
+      let comp = '';
+      if(vB && Math.abs(vB) >= 0.01){
+        const dif = (vA - vB) / Math.abs(vB) * 100, sobe = dif >= 0, bom = met === 'des' ? !sobe : sobe;
+        comp = Math.abs(dif) < 0.05 ? ` · igual a ${MESES3[ant.mes].toLowerCase()}`
+          : ` · <span class="${bom ? 'bom' : 'ruim'}">${sobe ? '▲' : '▼'} ${Math.abs(dif).toLocaleString('pt-BR', { maximumFractionDigits:1 })}%</span> vs ${fmtR(vB)} em ${MESES3[ant.mes].toLowerCase()}`;
+      }
+      sub.innerHTML = `${nomeMet} ${ate}: <b>${fmtR(vA)}</b>${comp}`;
+    }
+  }
+
+  mkCh('ch-dash-dia', {
+    type:'line',
+    data:{ labels:Array.from({ length:n }, (_, i) => String(i + 1)), datasets:[
+      { label:MESES[mes], data:serieAtual, borderColor:cor, backgroundColor:cor + '1f', borderWidth:2.25, fill:true, tension:.25, cubicInterpolationMode:'monotone', pointRadius:0, pointHoverRadius:4, spanGaps:false },
+      { label:MESES[ant.mes], data:serieAnt, borderColor:corAnt, borderWidth:1.5, borderDash:[5, 4], fill:false, tension:.25, cubicInterpolationMode:'monotone', pointRadius:0, pointHoverRadius:3 },
+    ]},
+    options:{ ...chartBase, maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
+      scales:{ ...chartBase.scales, y:{ ...chartBase.scales.y, beginAtZero:true } },
+      plugins:{ legend:{ display:false }, tooltip:{ callbacks:{
+        title: its => `Até o dia ${its[0].label}`,
+        label: c => c.raw == null ? null : ` ${c.dataset.label}: ${fmtR(c.raw)}` } } } }
+  });
+}
+
+// ── Calendário de contas: o que falta pagar e receber em cada dia do mês escolhido ──
+// A pagar = contas, faturas e parcelas de dívida em aberto + despesas lançadas e ainda
+// pendentes; a receber = receitas lançadas e ainda pendentes. Só exibe o que já existe.
+let _dashCalSel = null;
+function itensCalDash(d, mes, ano){
+  const hj = today(), ini = `${ano}-${String(mes + 1).padStart(2, '0')}-01`, fim = fimDoMes(ano, mes);
+  const out = compromissosFuturos(d, { de:ini, ate:fim }).map(x => ({ data:x.data, valor:x.valor, desc:x.desc, lado:'pag', vencido:x.vencido, comp:x }));
+  semReservas((d.lancs || []).filter(l => l.status !== 'cancelado' && l.pago && l.pago !== 'Pago' && noMesAno(l.data, mes, ano)), d)
+    .forEach(l => {
+      if(l.tipo !== 'Receita' && l.tipo !== 'Despesa') return;
+      out.push({ data:l.data, valor:l.valor, desc:l.desc || l.cat || '—', lado:l.tipo === 'Receita' ? 'rec' : 'pag', vencido:l.data < hj, lanc:l });
+    });
+  return out.sort((a, b) => a.data.localeCompare(b.data) || (a.lado === b.lado ? 0 : a.lado === 'pag' ? -1 : 1));
+}
+const valorCal = v => v >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits:1 })} mil` : Math.round(v).toLocaleString('pt-BR');
+function renderCalDash(d, mes, ano){
+  const el = document.getElementById('dk-cal');
+  if(!el) return;
+  const itens = itensCalDash(d, mes, ano), hj = today();
+  const porDia = {};
+  itens.forEach(x => { const k = parseInt(x.data.slice(8, 10)); (porDia[k] = porDia[k] || []).push(x); });
+  const soma = (l, lado) => +l.filter(x => x.lado === lado).reduce((a, x) => a + x.valor, 0).toFixed(2);
+  const totPag = soma(itens, 'pag'), totRec = soma(itens, 'rec');
+  const sub = document.getElementById('dk-cal-sub');
+  if(sub) sub.innerHTML = itens.length
+    ? `A pagar <b class="pag">${fmtR(totPag)}</b> · a receber <b class="rec">${fmtR(totRec)}</b>`
+    : 'Nada pendente neste mês';
+
+  const n = diasNoMes(ano, mes), primeiro = new Date(parseInt(ano), mes, 1).getDay();
+  const iso = dia => `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+  if(_dashCalSel && (_dashCalSel.mes !== mes || _dashCalSel.ano !== parseInt(ano) || !porDia[_dashCalSel.dia])) _dashCalSel = null;
+  let html = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x, i) => `<div class="dk-cal-sem" aria-hidden="true" title="${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][i]}">${x}</div>`).join('');
+  for(let i = 0; i < primeiro; i++) html += '<div class="dk-cal-d vazio" aria-hidden="true"></div>';
+  for(let dia = 1; dia <= n; dia++){
+    const l = porDia[dia] || [], pag = soma(l, 'pag'), rec = soma(l, 'rec');
+    const atraso = l.some(x => x.lado === 'pag' && x.vencido);
+    const cls = ['dk-cal-d', l.length ? 'tem' : '', iso(dia) === hj ? 'hoje' : '', atraso ? 'atraso' : '',
+      _dashCalSel && _dashCalSel.dia === dia ? 'sel' : ''].filter(Boolean).join(' ');
+    const dica = l.length ? `${dia}/${String(mes + 1).padStart(2, '0')}: ${[pag ? `a pagar ${fmtR(pag)}` : '', rec ? `a receber ${fmtR(rec)}` : ''].filter(Boolean).join(' · ')}${atraso ? ' (em atraso)' : ''}` : '';
+    html += l.length
+      ? `<button type="button" class="${cls}" data-dia="${dia}" onclick="selCalDash(${dia})" title="${escAttr(dica)}" aria-label="${escAttr(dica)}">
+          <span class="dk-cal-n">${dia}</span>
+          ${pag ? `<span class="dk-cal-v pag">−${valorCal(pag)}</span>` : ''}${rec ? `<span class="dk-cal-v rec">+${valorCal(rec)}</span>` : ''}
+          <span class="dk-cal-pts" aria-hidden="true">${pag ? '<i class="pag"></i>' : ''}${rec ? '<i class="rec"></i>' : ''}</span>
+        </button>`
+      : `<div class="${cls}"><span class="dk-cal-n">${dia}</span></div>`;
+  }
+  el.innerHTML = html;
+
+  // Lista do dia escolhido, com o atalho para pagar
+  const det = document.getElementById('dk-cal-dia');
+  if(!det) return;
+  if(!_dashCalSel){ det.innerHTML = ''; return; }
+  const l = porDia[_dashCalSel.dia];
+  det.innerHTML = `<div class="dk-cal-dia-t">${fmtDataBR(iso(_dashCalSel.dia))}</div>` + l.map(x => {
+    let botao = '';
+    if(x.comp){
+      const c = x.comp;
+      const acao = c.tipo === 'conta' ? `pagarConta('${c.refId}')` : c.tipo === 'fatura' ? `pagarFatura('${c.origemId}',${c.ccMes},${c.ccAno})` : `abrirPgDiv('${c.origemId}','${c.refId}')`;
+      botao = `<button type="button" class="btn btn-ghost btn-xs" onclick="irEPagar('${c.tipo}', &quot;${acao.replace(/"/g, '&quot;')}&quot;)">Pagar</button>`;
+    }
+    const quando = x.lado === 'rec' ? '<small>a receber</small>' : x.vencido ? '<small class="atraso">em atraso</small>' : x.comp ? '<small>a pagar</small>' : '<small>lançamento pendente</small>';
+    return `<div class="dk-px${x.vencido && x.lado === 'pag' ? ' atrasado' : ''}">
+      <span class="dk-px-txt"><b title="${escAttr(x.desc)}">${escHtml(x.desc)}</b>${quando}</span>
+      <span class="dk-px-val ${x.lado}">${x.lado === 'rec' ? '+' : '−'}${fmtR(x.valor)}</span>${botao}
+    </div>`;
+  }).join('');
+}
+function selCalDash(dia){
+  const mes = parseInt(document.getElementById('dash-mes').value), ano = parseInt(gs().cfg.ano || new Date().getFullYear());
+  _dashCalSel = _dashCalSel && _dashCalSel.dia === dia && _dashCalSel.mes === mes ? null : { dia, mes, ano };
+  renderCalDash(gs(), mes, ano);
+}
 
 // Vai para uma aba pelo nome, marcando o item do menu
 function irPagina(pagina){ go(pagina, document.querySelector(`.nav-btn[onclick*="'${pagina}'"]`)); }
