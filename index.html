@@ -491,6 +491,17 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .orc-rec-in{width:118px;background:var(--surface1);border:1px solid var(--line2);color:var(--t1);border-radius:8px;padding:6px 8px;font-family:'JetBrains Mono',monospace;font-size:12px}
 .orc-rec-in:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-dim)}
 .orc-rec-in.sem{border-style:dashed;color:var(--t3)}
+.orc-metas-tbl[data-tipo="Despesa"] .orc-rec-in:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-dim,rgba(59,130,246,.18))}
+.orc-metas-busca{min-width:200px}
+.orc-metas-tbl td{padding-top:7px;padding-bottom:7px}
+.orc-metas-tbl .orc-rec-in{padding:4px 8px}
+.orc-metas-tbl .orc-tr-mais td{padding:2px 0 8px 24px;border-top:none}
+.orc-metas-tbl .orc-tr-mais .btn{font-size:11px;color:var(--t3)}
+.orc-metas-ajuda{margin:-2px 0 12px}
+.orc-inv-metas summary{list-style:revert}
+#orc-views .tgl-meta{color:var(--green)}
+#orc-views .tgl-meta[data-v="receitas"]{margin-left:10px;position:relative}
+#orc-views .tgl-meta[data-v="receitas"]::before{content:'';position:absolute;left:-7px;top:20%;bottom:20%;border-left:1px solid var(--line2)}
 .orc-rec-tbl tr.orc-tr-cat td:first-child{font-weight:600;color:var(--t1)}
 .orc-rec-aviso{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;background:var(--surface2);border:1px dashed var(--line2);border-radius:var(--r2);font-size:12px;color:var(--t2)}
 @media(max-width:1100px){.orc-resumo{grid-template-columns:1fr 1fr}.orc-res-sal{grid-column:1 / -1}}
@@ -2918,8 +2929,6 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
     <div class="topbar-right" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <select id="orc-ano" onchange="renderOrc()" aria-label="Ano do orçamento"
         style="background:var(--surface2);border:1px solid var(--line2);color:var(--t1);padding:7px 10px;border-radius:var(--r2);font-size:12px;font-family:'Sora',sans-serif"></select>
-      <button class="btn btn-green" id="orc-btn-receita" onclick="orcNovaMeta('Receita')">+ Receita prevista</button>
-      <button class="btn btn-blue" id="orc-btn-despesa" onclick="orcNovaMeta('Despesa')">+ Meta de despesa</button>
     </div>
   </div>
   <div class="month-tabs" id="orc-tabs"></div>
@@ -2937,11 +2946,11 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
   <div class="orc-barra-ctl">
     <div class="toggle-row" id="orc-views" style="margin-bottom:0">
       <div class="tgl active" data-v="geral"   onclick="setOrcView('geral')">📊 Visão Geral</div>
-      <div class="tgl"        data-v="receitas" onclick="setOrcView('receitas')">💰 Receitas</div>
-      <div class="tgl"        data-v="ajustar" onclick="setOrcView('ajustar')">🎚 Ajustar Metas</div>
       <div class="tgl"        data-v="acomp"   onclick="setOrcView('acomp')">📋 Acompanhamento</div>
       <div class="tgl"        data-v="anual"   onclick="setOrcView('anual')">📅 Anual</div>
       <div class="tgl"        data-v="matriz"  onclick="setOrcView('matriz')">🗂 Matriz</div>
+      <div class="tgl tgl-meta" data-v="receitas" onclick="setOrcView('receitas')">💰 Metas de Receitas</div>
+      <div class="tgl tgl-meta" data-v="despesas" onclick="setOrcView('despesas')">💸 Metas de Despesas</div>
     </div>
     <label class="orc-chk">
       <input type="checkbox" id="orc-cartao" onchange="renderOrc()">
@@ -2956,12 +2965,20 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div class="card-header">
         <div><span class="card-title">Quadro do Mês — Previsto × Realizado</span>
           <div class="card-sub">Quanto entra, quanto sai e quanto sobra: o planejado contra o que já aconteceu</div></div>
-        <button class="btn btn-ghost btn-xs" onclick="setOrcView('receitas')">Editar receitas ›</button>
       </div>
       <div class="tbl-wrap"><table class="tbl orc-tbl orc-quadro">
         <thead><tr><th></th><th>Previsto</th><th>Realizado</th><th>Pendente</th><th>Projetado</th><th>Diferença</th><th>%</th></tr></thead>
         <tbody id="orc-quadro-tbody"></tbody>
       </table></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div><span class="card-title">Receitas: Previsto × Recebido por Fonte</span>
+          <div class="card-sub">A barra da direita empilha o que já entrou e o que ainda está a receber</div></div>
+        <span class="badge bdg-green" style="font-size:9px">Colunas</span>
+      </div>
+      <div class="chart-box" style="height:260px"><canvas id="ch-orc-rec" aria-label="Colunas de receita prevista e recebida por fonte"></canvas></div>
+      <div id="orc-rec-vazio" class="orc-vazio" style="display:none">Sem receitas previstas nem recebidas neste mês.</div>
     </div>
     <div class="g2">
       <div class="card">
@@ -3002,65 +3019,62 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
     </div>
   </div>
 
-  <!-- ── Receitas: previsto × recebido por fonte, editável ── -->
+  <!-- ── Metas de Receitas: só edição das receitas previstas (categoria e subcategoria) ── -->
   <div id="orc-view-receitas" style="display:none">
     <div class="card">
       <div class="card-header" style="flex-wrap:wrap;gap:10px">
-        <div><span class="card-title">Receitas do Mês por Fonte</span>
-          <div class="card-sub">Digite o valor previsto de cada fonte: grava ao sair do campo. Valor 0 remove a previsão. <span id="orc-rec-salvo" class="orc-salvo">✓ salvo</span></div></div>
+        <div><span class="card-title">Metas de Receitas</span>
+          <div class="card-sub">Quanto você espera receber no mês, por categoria e por subcategoria (fonte). Digite o valor: grava ao sair do campo. Valor 0 remove a meta. <span id="orc-rec-salvo" class="orc-salvo">✓ salvo</span></div></div>
+        <input type="search" class="orc-sel orc-metas-busca" id="orc-rec-busca" placeholder="Buscar categoria…" oninput="orcFiltrarMetas('rec')" aria-label="Buscar categoria">
       </div>
       <div class="orc-toolbar">
-        <button class="btn btn-green btn-xs" onclick="orcNovaMeta('Receita')">+ Nova receita prevista</button>
         <button class="btn btn-ghost btn-xs" onclick="orcCopiarMesAnterior('Receita')">⎘ Copiar receitas do mês anterior</button>
         <button class="btn btn-ghost btn-xs" onclick="orcReplicar('Receita')">⇉ Replicar receitas para os próximos meses</button>
         <button class="btn btn-ghost btn-xs" onclick="orcSugerirPelaMedia('Receita')">✨ Sugerir pela média recebida em 3 meses</button>
+        <button class="btn btn-ghost btn-xs" onclick="orcNovaMeta('Receita')">+ Meta com observação</button>
+        <button class="btn btn-red btn-xs" onclick="orcLimparMes('Receita')">🗑 Limpar receitas do mês</button>
       </div>
+      <div class="orc-nota orc-metas-ajuda">💡 Pode prever a categoria inteira ou cada subcategoria. Sem meta na categoria, o previsto dela é a soma das subcategorias.</div>
       <div id="orc-rec-aviso"></div>
-      <div class="tbl-wrap"><table class="tbl orc-tbl orc-rec-tbl">
-        <thead><tr><th>Fonte</th><th>Previsto</th><th>Recebido</th><th>A receber</th><th>Falta</th><th>%</th><th>Situação</th><th></th></tr></thead>
+      <div class="tbl-wrap"><table class="tbl orc-tbl orc-rec-tbl orc-metas-tbl" data-tipo="Receita">
+        <thead><tr><th>Categoria / subcategoria</th><th>Meta (previsto)</th><th>Recebido</th><th>A receber</th><th>Falta</th><th>%</th><th>Situação</th><th></th></tr></thead>
         <tbody id="orc-rec-tbody"></tbody>
         <tfoot id="orc-rec-tfoot"></tfoot>
       </table></div>
     </div>
-    <div class="card">
-      <div class="card-header">
-        <div><span class="card-title">Receitas: Previsto × Recebido por Fonte</span>
-          <div class="card-sub">A barra da direita empilha o que já entrou e o que ainda está a receber</div></div>
-        <span class="badge bdg-green" style="font-size:9px">Colunas</span>
-      </div>
-      <div class="chart-box" style="height:260px"><canvas id="ch-orc-rec" aria-label="Colunas de receita prevista e recebida por fonte"></canvas></div>
-      <div id="orc-rec-vazio" class="orc-vazio" style="display:none">Sem receitas previstas nem recebidas neste mês.</div>
-    </div>
   </div>
 
-  <!-- ── Ajustar Metas (sliders) ── -->
-  <div id="orc-view-ajustar" style="display:none">
+  <!-- ── Metas de Despesas: só edição dos tetos de despesa (categoria e subcategoria) ── -->
+  <div id="orc-view-despesas" style="display:none">
     <div class="card">
       <div class="card-header" style="flex-wrap:wrap;gap:10px">
-        <div><span class="card-title">Ajustar Metas</span>
-          <div class="card-sub">Arraste a barra, use − / + ou digite o valor. Grava ao soltar. <span id="orc-salvo" class="orc-salvo">✓ salvo</span></div></div>
-        <select id="orc-fil-tipo" onchange="renderOrc()" aria-label="Filtrar por tipo"
-          style="background:var(--surface2);border:1px solid var(--line);color:var(--t1);padding:6px 10px;border-radius:var(--r2);font-size:11px;font-family:'Sora',sans-serif">
-          <option value="">Todos os tipos</option><option value="Despesa">Despesas</option>
-          <option value="Investimento">Investimentos</option><option value="Receita">Receitas</option>
-        </select>
+        <div><span class="card-title">Metas de Despesas</span>
+          <div class="card-sub">Quanto você pode gastar no mês (teto), por categoria e por subcategoria. Digite o valor: grava ao sair do campo. Valor 0 remove a meta. <span id="orc-des-salvo" class="orc-salvo">✓ salvo</span></div></div>
+        <input type="search" class="orc-sel orc-metas-busca" id="orc-des-busca" placeholder="Buscar categoria…" oninput="orcFiltrarMetas('des')" aria-label="Buscar categoria">
       </div>
       <div class="orc-toolbar">
-        <button class="btn btn-ghost btn-xs" onclick="orcCopiarMesAnterior()">⎘ Copiar do mês anterior</button>
-        <button class="btn btn-ghost btn-xs" onclick="orcReplicar()">⇉ Replicar para os próximos meses</button>
-        <button class="btn btn-ghost btn-xs" onclick="orcSugerirPelaMedia()">✨ Sugerir pela média de 3 meses</button>
-        <button class="btn btn-ghost btn-xs" onclick="openM('m-orc')">+ Nova meta</button>
-        <button class="btn btn-red btn-xs" onclick="orcLimparMes()">🗑 Limpar mês</button>
+        <button class="btn btn-ghost btn-xs" onclick="orcCopiarMesAnterior('Despesa')">⎘ Copiar despesas do mês anterior</button>
+        <button class="btn btn-ghost btn-xs" onclick="orcReplicar('Despesa')">⇉ Replicar despesas para os próximos meses</button>
+        <button class="btn btn-ghost btn-xs" onclick="orcSugerirPelaMedia('Despesa')">✨ Sugerir pela média de gastos em 3 meses</button>
+        <button class="btn btn-ghost btn-xs" onclick="orcNovaMeta('Despesa')">+ Meta com observação</button>
+        <button class="btn btn-red btn-xs" onclick="orcLimparMes('Despesa')">🗑 Limpar despesas do mês</button>
       </div>
-      <div class="orc-legend orc-legend-sl">
-        <span><i class="orc-lg-real"></i>realizado + pendente</span>
-        <span><i class="orc-lg-media"></i>média dos últimos 3 meses</span>
-        <span><i style="background:var(--viz-prev)"></i>meta dentro do limite</span>
-        <span><i style="background:var(--amber)"></i>passa com o pendente</span>
-        <span><i style="background:var(--red)"></i>já estourou</span>
-      </div>
-      <div id="orc-ajustar-lista"></div>
+      <div class="orc-nota orc-metas-ajuda">💡 A meta da categoria é o teto dela inteira; as metas de subcategoria são limites dentro dela. Sem meta na categoria, o teto é a soma das subcategorias.</div>
+      <div id="orc-des-aviso"></div>
+      <div class="tbl-wrap"><table class="tbl orc-tbl orc-rec-tbl orc-metas-tbl" data-tipo="Despesa">
+        <thead><tr><th>Categoria / subcategoria</th><th>Meta (teto)</th><th>Pago</th><th>Pendente</th><th>Saldo</th><th>% usado</th><th>Situação</th><th></th></tr></thead>
+        <tbody id="orc-des-tbody"></tbody>
+        <tfoot id="orc-des-tfoot"></tfoot>
+      </table></div>
     </div>
+    <details class="card orc-inv-metas" id="orc-inv-box">
+      <summary class="card-title" style="cursor:pointer">📈 Metas de Investimento <span class="orc-td-hint" style="display:inline">(quanto aplicar no mês)</span></summary>
+      <div class="tbl-wrap" style="margin-top:12px"><table class="tbl orc-tbl orc-rec-tbl orc-metas-tbl" data-tipo="Investimento">
+        <thead><tr><th>Categoria / subcategoria</th><th>Meta</th><th>Aplicado</th><th>Pendente</th><th>Falta</th><th>%</th><th>Situação</th><th></th></tr></thead>
+        <tbody id="orc-inv-tbody"></tbody>
+        <tfoot id="orc-inv-tfoot"></tfoot>
+      </table></div>
+    </details>
   </div>
 
   <!-- ── Acompanhamento ── -->
@@ -10640,10 +10654,9 @@ function parcelasComoLancs(d, mes, ano){
 const orcComCartao = () => { const e = document.getElementById('orc-cartao'); return e ? e.checked : false; };
 
 let _orcMes   = curMes();
-let _orcView  = 'geral';     // 'geral' | 'receitas' | 'ajustar' | 'acomp' | 'anual' | 'matriz'
+let _orcView  = 'geral';     // 'geral' | 'acomp' | 'anual' | 'matriz' (análise) · 'receitas' | 'despesas' (metas)
 let _orcPer   = 'mes';       // período do Acompanhamento: 'mes' | 'tri' | 'acum' | 'ano'
 let _orcCache = null;        // último cálculo: base dos sliders ao vivo
-const _orcSaveT = {};         // gravação atrasada dos botões ±, uma por meta
 
 // ══ Motor do orçamento ══════════════════════════════════════════
 // Regras:
@@ -10822,10 +10835,11 @@ function paletaOrc(){
 // ══ Navegação ═══════════════════════════════════════════════════
 function setOrcView(v){
   // nomes antigos continuam funcionando
-  v = ({ previsto:'ajustar', realizado:'acomp', comparativo:'geral' })[v] || v;
+  // nomes antigos continuam funcionando ('ajustar' era a aba única de metas)
+  v = ({ previsto:'despesas', ajustar:'despesas', realizado:'acomp', comparativo:'geral' })[v] || v;
   _orcView = v;
   document.querySelectorAll('#orc-views .tgl').forEach(b => b.classList.toggle('active', b.dataset.v === v));
-  ['geral','receitas','ajustar','acomp','anual','matriz'].forEach(x => {
+  ['geral','acomp','anual','matriz','receitas','despesas'].forEach(x => {
     const el = document.getElementById('orc-view-' + x);
     if(el) el.style.display = x === v ? 'block' : 'none';
   });
@@ -10892,7 +10906,10 @@ function renderOrc(){
   renderDistribuicaoRenda(tot, renda);
   if(_orcView === 'geral')   renderOrcGeral(cons, tot, renda);
   if(_orcView === 'receitas') renderOrcReceitas(cons, mediaGastos(d, mes, ano, 3, comCartao, 'Receita'));
-  if(_orcView === 'ajustar') renderOrcAjustar(cons, media);
+  if(_orcView === 'despesas'){
+    renderOrcMetas('Despesa', cons, media);
+    renderOrcMetas('Investimento', cons, mediaGastos(d, mes, ano, 3, comCartao, 'Investimento'));
+  }
   if(_orcView === 'acomp')   renderOrcAcompPeriodo(d, cons, media, mes, ano, comCartao);
   if(_orcView === 'anual')   renderOrcAnual(d, ano, comCartao);
   if(_orcView === 'matriz')  renderOrcMatriz(d, ano, comCartao);
@@ -10920,7 +10937,7 @@ function renderOrcKpis(tot, renda){
     const sug = cfg.sal > 0 ? { v:cfg.sal, txt:'o salário das Configurações' } : tot.recReal > 0 ? { v:tot.recReal, txt:'o que já entrou' } : null;
     rec.innerHTML = `
       <div class="orc-res-hd"><span class="orc-res-tit"><i></i>Receitas</span>
-        <button class="btn btn-ghost btn-xs" onclick="setOrcView('receitas')">Editar ›</button></div>
+        <button class="btn btn-ghost btn-xs" onclick="setOrcView('receitas')">Metas ›</button></div>
       <div class="orc-res-big" id="orc-k-rec-prev">${fmtR(tot.recMeta)}<small>previsto para o mês</small></div>
       <div class="orc-res-bar" title="Recebido e a receber sobre o previsto">
         <span style="width:${pc(tot.recReal, base)}%;background:var(--green)"></span>
@@ -10941,7 +10958,7 @@ function renderOrcKpis(tot, renda){
     const pctEx = tot.desMeta > 0 ? tot.desReal / tot.desMeta * 100 : 0;
     des.innerHTML = `
       <div class="orc-res-hd"><span class="orc-res-tit"><i></i>Despesas</span>
-        <button class="btn btn-ghost btn-xs" onclick="setOrcView('ajustar')">Ajustar ›</button></div>
+        <button class="btn btn-ghost btn-xs" onclick="setOrcView('despesas')">Metas ›</button></div>
       <div class="orc-res-big" id="orc-k-prev-des">${fmtR(tot.desMeta)}<small>orçado para o mês</small></div>
       <div class="orc-res-bar" title="Pago e pendente sobre o orçado">
         <span style="width:${pc(tot.desReal, base)}%;background:${tot.desMeta > 0 && tot.desReal > tot.desMeta ? 'var(--red)' : 'var(--despesa,var(--red))'}"></span>
@@ -11045,6 +11062,7 @@ function renderOrcGeral(cons, tot, renda){
       scales:{ x:{ stacked:true, ticks:{ color:pal.tick, font:{size:10} }, grid:{ display:false } },
                y:{ stacked:true, beginAtZero:true, ticks:{ color:pal.tick, font:{size:10}, callback:moeda }, grid:{ color:pal.grid } } } } });
 
+  renderOrcRecChart(cons);
   renderRegra503020(cons, tot, renda);
   renderLeituraOrc(cons, tot, renda);
   renderQuadroMes(tot, renda);
@@ -11081,81 +11099,150 @@ function renderQuadroMes(tot, renda){
 }
 
 // ══ Aba Receitas: previsto × recebido por fonte, com edição na própria linha ══
-function renderOrcReceitas(cons, media){
-  const tb = document.getElementById('orc-rec-tbody');
+// ══ Abas de metas: uma tabela por tipo, editável na linha (categoria E subcategoria) ══
+const ORC_METAS = {
+  Receita:      { pre:'rec', rotReal:'recebido', vazio:'Nenhuma categoria de receita cadastrada.' },
+  Despesa:      { pre:'des', rotReal:'pago',     vazio:'Nenhuma categoria de despesa cadastrada.' },
+  Investimento: { pre:'inv', rotReal:'aplicado', vazio:'Nenhuma categoria de investimento cadastrada.' },
+};
+function renderOrcReceitas(cons, media){ renderOrcMetas('Receita', cons, media); }
+
+function renderOrcMetas(tipo, cons, media){
+  const C = ORC_METAS[tipo];
+  const tb = document.getElementById(`orc-${C.pre}-tbody`);
   if(!tb) return;
+  media = media || {};
   const d = gs();
-  const cats = cons.cats.filter(g => g.tipo === 'Receita');
-  // toda fonte cadastrada aparece, mesmo sem previsão nem recebimento — dá para prever direto na linha
-  allCats('Receita').forEach(c => { if(!cats.some(g => g.cat === c)) cats.push({ tipo:'Receita', cat:c, metaCat:null, subs:{}, real:0, pend:0, meta:0, somaSubs:0, temMeta:false, projetado:0 }); });
+  const despesa = tipo === 'Despesa';
+  const catPadrao = despesa ? papel('outrasDespesas') : tipo;
+  const cats = cons.cats.filter(g => g.tipo === tipo);
+  // toda categoria cadastrada aparece, mesmo sem meta nem movimento — dá para criar a meta direto na linha
+  allCats(tipo).forEach(c => { if(!cats.some(g => g.cat === c)) cats.push({ tipo, cat:c, metaCat:null, subs:{}, real:0, pend:0, meta:0, somaSubs:0, temMeta:false, projetado:0 }); });
   cats.sort((a,b) => (b.temMeta - a.temMeta) || (b.meta - a.meta) || (b.projetado - a.projetado) || a.cat.localeCompare(b.cat));
   const esc = v => String(v).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  // Recebido / a receber por fonte (subcategoria), também nas que não têm previsão
+  // Realizado / pendente por subcategoria, também nas que não têm meta (mesmas regras do motor)
   const porSub = {};
-  cons.lancs.filter(l => l.tipo === 'Receita' && l.subcat).forEach(l => {
-    const k = (l.cat || 'Receita') + '›' + l.subcat;
-    const x = porSub[k] || (porSub[k] = { real:0, pend:0 });
-    if(efetivadoL(l)) x.real += l.valor || 0; else x.pend += l.valor || 0;
-  });
-  const linha = (nome, g, meta, metaObj, eSub, cat, soma) => {
-    const temPrev = meta > 0;
-    const falta = +(meta - g.real - g.pend).toFixed(2);
-    const p = temPrev ? g.real / meta * 100 : null;
-    const barra = temPrev ? `<div class="orc-mini"><div style="width:${Math.min(100, (g.real + g.pend) / meta * 100)}%;background:var(--viz-pend);opacity:.45"></div><div style="width:${Math.min(100, g.real / meta * 100)}%;background:var(--green)"></div></div>` : '';
+  const somaSub = (cat, sub, v, pago) => {
+    const x = porSub[cat + '›' + sub] || (porSub[cat + '›' + sub] = { real:0, pend:0 });
+    if(pago) x.real += v; else x.pend += v;
+  };
+  cons.lancs.filter(l => l.subcat && tipoDasCats(l.tipo) === tipo).forEach(l =>
+    somaSub(l.cat || catPadrao, l.subcat, l.tipo === 'Resgate' ? -(l.valor || 0) : (l.valor || 0), efetivadoL(l)));
+  if(despesa) (cons.contasPend || []).filter(c => c.subcat).forEach(c => somaSub(c.cat || catPadrao, c.subcat, saldoConta(c), false));
+
+  const rotSt = tipo === 'Receita' ? { ok:'Recebido', atencao:'A receber', falta:'Abaixo do previsto' } : {};
+  const linha = (nome, g, meta, metaObj, eSub, cat, soma, extra) => {
+    const temMeta = meta > 0;
+    const resto = +(meta - g.real - g.pend).toFixed(2);   // despesa: saldo · receita/investimento: falta
+    const p = temMeta ? g.real / meta * 100 : null;
+    const corReal = despesa ? (temMeta && g.real > meta ? 'var(--red)' : 'var(--viz-real)') : 'var(--green)';
+    const barra = temMeta ? `<div class="orc-mini"><div style="width:${Math.min(100, (g.real + g.pend) / meta * 100)}%;background:var(--viz-pend);opacity:.45"></div><div style="width:${Math.min(100, g.real / meta * 100)}%;background:${corReal}"></div></div>` : '';
     const sub = eSub ? nome : '';
     const med = media[eSub ? cat + '›' + nome : cat];
-    const st0 = temPrev ? orcStatus({ tipo:'Receita', temMeta:true, meta, real:g.real, projetado:g.real + g.pend }) : null;
-    // na receita a linguagem é de recebimento, não de "meta"
-    const st = st0 && Object.assign({}, st0, { label:{ ok:'Recebido', atencao:'A receber', falta:'Abaixo do previsto' }[st0.k] || st0.label });
-    const prevCel = !metaObj && soma > 0
-      ? `<span class="mono" style="color:var(--t1)">${fmtR(soma)}</span><div class="orc-td-hint">soma das fontes</div>`
-      : `<input type="number" min="0" step="10" class="orc-rec-in${metaObj ? '' : ' sem'}" value="${metaObj ? meta : ''}" placeholder="${metaObj ? '' : 'prever…'}"
-        aria-label="Receita prevista de ${esc(nome)}" data-id="${metaObj ? metaObj.id : ''}"
-        onchange="orcSalvarPrevisao(this, &quot;${esc(cat)}&quot;, &quot;${esc(sub)}&quot;)">`;
-    return `<tr class="${eSub ? 'orc-tr-sub' : 'orc-tr-cat'}" data-cat="${esc(cat)}" data-sub="${esc(sub)}">
+    const st0 = temMeta ? orcStatus({ tipo, temMeta:true, meta, real:g.real, projetado:g.real + g.pend }) : null;
+    const st = st0 && Object.assign({}, st0, { label:rotSt[st0.k] || st0.label });
+    const restoTxt = !temMeta ? '—' : despesa ? (resto >= 0 ? fmtR(resto) : `−${fmtR(-resto)}`) : (resto > 0 ? fmtR(resto) : `+${fmtR(-resto)}`);
+    const restoCor = !temMeta ? 'var(--t4)' : despesa ? (resto >= 0 ? 'var(--green)' : 'var(--red)') : (resto > 0 ? 'var(--amber)' : 'var(--green)');
+    // categoria sem meta própria cujas subcategorias têm meta: mostra a soma, e o campo continua livre para um teto da categoria
+    const somaTxt = !metaObj && soma > 0;
+    const prevCel = `<input type="number" min="0" step="10" class="orc-rec-in${metaObj ? '' : ' sem'}" value="${metaObj ? meta : ''}"
+        placeholder="${somaTxt ? '= ' + fmtR(soma) : metaObj ? '' : (tipo === 'Receita' ? 'prever…' : 'definir…')}"
+        aria-label="Meta de ${esc(nome)}" data-id="${metaObj ? metaObj.id : ''}"
+        onchange="orcSalvarMetaLinha(this, '${tipo}', &quot;${esc(cat)}&quot;, &quot;${esc(sub)}&quot;)">${somaTxt
+        ? `<div class="orc-td-hint">soma das subcategorias: <b class="mono">${fmtR(soma)}</b></div>` : ''}`;
+    return `<tr class="${eSub ? 'orc-tr-sub' : 'orc-tr-cat'}" data-cat="${esc(cat)}" data-sub="${esc(sub)}"${extra ? ' data-extra="1"' : ''}>
       <td>${eSub ? '↳ ' : ''}${nome}${med ? `<div class="orc-td-hint">média 3m ${fmtR(med)}</div>` : ''}</td>
       <td>${prevCel}</td>
-      <td class="mono" style="color:${g.real ? 'var(--green)' : 'var(--t4)'}">${g.real ? fmtR(g.real) : '—'}</td>
+      <td class="mono" style="color:${g.real ? corReal : 'var(--t4)'}">${g.real ? fmtR(g.real) : '—'}</td>
       <td class="mono" style="color:${g.pend ? 'var(--t2)' : 'var(--t4)'}">${g.pend ? fmtR(g.pend) : '—'}</td>
-      <td class="mono" style="color:${!temPrev ? 'var(--t4)' : falta > 0 ? 'var(--amber)' : 'var(--green)'}">${temPrev ? (falta > 0 ? fmtR(falta) : `+${fmtR(-falta)}`) : '—'}${barra}</td>
+      <td class="mono" style="color:${restoCor}">${restoTxt}${barra}</td>
       <td class="mono">${p != null ? pct(p) : '—'}</td>
       <td>${st ? `<span class="badge ${st.cls}" style="font-size:9px">${st.icone} ${st.label}</span>`
-            : g.real + g.pend > 0 ? '<span class="badge bdg-gray" style="font-size:9px">Não previsto</span>' : ''}</td>
-      <td style="white-space:nowrap">${metaObj ? `<button class="orc-sl-ic" onclick="editOrc('${metaObj.id}')" title="Editar">✎</button><button class="orc-sl-ic del" onclick="delOrc('${metaObj.id}')" title="Excluir">✕</button>` : ''}</td>
+            : g.real + g.pend > 0 ? `<span class="badge bdg-gray" style="font-size:9px">${tipo === 'Receita' ? 'Não previsto' : 'Sem meta'}</span>` : ''}</td>
+      <td style="white-space:nowrap">${metaObj ? `<button class="orc-sl-ic" onclick="editOrc('${metaObj.id}')" title="Editar (mês, observação)">✎</button><button class="orc-sl-ic del" onclick="delOrc('${metaObj.id}')" title="Excluir">✕</button>` : ''}</td>
     </tr>`;
   };
   const html = [];
   cats.forEach(g => {
     html.push(linha(g.cat, g, g.meta, g.metaCat, false, g.cat, g.metaCat ? 0 : g.somaSubs || 0));
-    // fontes = subcategorias cadastradas + as que já têm previsão ou movimento
-    const nomes = new Set([...subcats('Receita', g.cat), ...Object.keys(g.subs),
+    // subcategorias cadastradas + as que já têm meta ou movimento
+    const nomes = new Set([...subcats(tipo, g.cat), ...Object.keys(g.subs),
       ...Object.keys(porSub).filter(k => k.startsWith(g.cat + '›')).map(k => k.slice(g.cat.length + 1))]);
+    // subcategorias com meta ou movimento ficam sempre à vista; as demais abrem no "+ meta em outra subcategoria"
+    let extras = 0;
     [...nomes].forEach(n => {
       const sm = g.subs[n], mv = porSub[g.cat + '›' + n] || { real:0, pend:0 };
-      html.push(linha(n, { real:+mv.real.toFixed(2), pend:+mv.pend.toFixed(2) }, sm && sm.meta ? sm.metaVal : 0, sm && sm.meta, true, g.cat));
+      const ativa = (sm && sm.meta) || Math.abs(mv.real) > 0.004 || Math.abs(mv.pend) > 0.004;
+      if(!ativa) extras++;
+      html.push(linha(n, { real:+mv.real.toFixed(2), pend:+mv.pend.toFixed(2) }, sm && sm.meta ? sm.metaVal : 0, sm && sm.meta, true, g.cat, 0, !ativa));
     });
+    if(extras) html.push(`<tr class="orc-tr-mais" data-mais="${esc(g.cat)}" data-qtd="${extras}"><td colspan="8">
+      <button class="btn btn-ghost btn-xs" onclick="orcAbrirSubs('${C.pre}', &quot;${esc(g.cat)}&quot;)"></button></td></tr>`);
   });
-  tb.innerHTML = html.join('') || `<tr><td colspan="8" style="text-align:center;color:var(--t3);padding:24px">Nenhuma categoria de receita cadastrada.</td></tr>`;
+  tb.innerHTML = html.join('') || `<tr><td colspan="8" style="text-align:center;color:var(--t3);padding:24px">${C.vazio}</td></tr>`;
+  orcFiltrarMetas(C.pre);
+
   const t = totaisOrcamento(cons);
-  const falta = +(t.recMeta - t.recReal - t.recPend).toFixed(2);
-  const tf = document.getElementById('orc-rec-tfoot');
-  if(tf) tf.innerHTML = `<tr><td>Total de receitas</td>
-    <td class="mono" id="orc-rec-tot-prev">${fmtR(t.recMeta)}</td>
-    <td class="mono" id="orc-rec-tot-real">${fmtR(t.recReal)}</td>
-    <td class="mono">${fmtR(t.recPend)}</td>
-    <td class="mono" style="color:${falta > 0 ? 'var(--amber)' : 'var(--green)'}">${t.recMeta > 0 ? (falta > 0 ? fmtR(falta) : `+${fmtR(-falta)}`) : '—'}</td>
-    <td class="mono">${t.recMeta > 0 ? pct(t.recReal / t.recMeta * 100) : '—'}</td><td colspan="2"></td></tr>`;
+  const k = { Receita:['recMeta','recReal','recPend'], Despesa:['desMeta','desReal','desPend'], Investimento:['invMeta','invReal','invPend'] }[tipo];
+  const tM = t[k[0]], tR = t[k[1]], tP = t[k[2]];
+  const resto = +(tM - tR - tP).toFixed(2);
+  const tf = document.getElementById(`orc-${C.pre}-tfoot`);
+  if(tf) tf.innerHTML = `<tr><td>Total de ${nomeTipoOrc(tipo).toLowerCase()}</td>
+    <td class="mono" id="orc-${C.pre}-tot-prev">${fmtR(tM)}</td>
+    <td class="mono" id="orc-${C.pre}-tot-real">${fmtR(tR)}</td>
+    <td class="mono">${fmtR(tP)}</td>
+    <td class="mono" style="color:${despesa ? (resto >= 0 ? 'var(--green)' : 'var(--red)') : (resto > 0 ? 'var(--amber)' : 'var(--green)')}">${tM > 0 ? (despesa ? (resto >= 0 ? fmtR(resto) : `−${fmtR(-resto)}`) : (resto > 0 ? fmtR(resto) : `+${fmtR(-resto)}`)) : '—'}</td>
+    <td class="mono">${tM > 0 ? pct(tR / tM * 100) : '—'}</td><td colspan="2"></td></tr>`;
 
-  const av = document.getElementById('orc-rec-aviso');
-  if(av){
+  const av = document.getElementById(`orc-${C.pre}-aviso`);
+  if(av && tipo === 'Receita'){
     const sal = d.cfg && d.cfg.sal > 0 ? d.cfg.sal : 0;
-    av.innerHTML = t.recMeta > 0 ? '' : `<div class="orc-rec-aviso">💡 Nenhuma receita prevista em ${MESES[cons.mes]}/${cons.ano}. Sem previsão, o orçamento usa ${sal ? `o salário das Configurações (${fmtR(sal)})` : 'a receita que entrou'} como referência.
+    av.innerHTML = tM > 0 ? '' : `<div class="orc-rec-aviso">💡 Nenhuma receita prevista em ${MESES[cons.mes]}/${cons.ano}. Sem previsão, o orçamento usa ${sal ? `o salário das Configurações (${fmtR(sal)})` : 'a receita que entrou'} como referência.
       ${sal ? `<button class="btn btn-green btn-xs" onclick="orcPreverReceita(${sal})">+ Prever ${fmtR(sal)} como salário</button>` : ''}</div>`;
+  } else if(av && tipo === 'Despesa'){
+    av.innerHTML = tM > 0 ? '' : `<div class="orc-rec-aviso">💡 Nenhuma meta de despesa em ${MESES[cons.mes]}/${cons.ano}. Digite o teto na linha da categoria ou da subcategoria, ou use os atalhos acima.</div>`;
   }
+  if(tipo === 'Investimento'){
+    const box = document.getElementById('orc-inv-box');
+    if(box && tM > 0) box.open = true;
+  }
+}
 
-  // Colunas previsto × (recebido + a receber)
+// Categorias com todas as subcategorias abertas (por aba)
+const _orcSubsAbertas = { rec:new Set(), des:new Set(), inv:new Set() };
+function orcAbrirSubs(pre, cat){
+  const set = _orcSubsAbertas[pre];
+  if(set.has(cat)) set.delete(cat); else set.add(cat);
+  orcFiltrarMetas(pre);
+}
+// Busca nas abas de metas: mostra a categoria quando ela ou alguma subcategoria bate.
+// Sem busca, subcategoria sem meta nem movimento só aparece com a categoria aberta.
+function orcFiltrarMetas(pre){
+  const q = (document.getElementById(`orc-${pre}-busca`)?.value || '').trim().toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const norm = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const linhas = [...document.querySelectorAll(`#orc-${pre}-tbody tr[data-cat]`)];
+  const catBate = {};
+  linhas.forEach(tr => { if(!q || norm(tr.dataset.cat).includes(q) || norm(tr.dataset.sub).includes(q)) catBate[tr.dataset.cat] = true; });
+  const abertas = _orcSubsAbertas[pre] || new Set();
+  linhas.forEach(tr => {
+    const ok = q ? (norm(tr.dataset.cat).includes(q) || (tr.dataset.sub ? norm(tr.dataset.sub).includes(q) : catBate[tr.dataset.cat]))
+                 : (!tr.dataset.extra || abertas.has(tr.dataset.cat));
+    tr.style.display = ok ? '' : 'none';
+  });
+  document.querySelectorAll(`#orc-${pre}-tbody tr[data-mais]`).forEach(tr => {
+    tr.style.display = q ? 'none' : '';
+    const b = tr.querySelector('button');
+    if(b) b.textContent = abertas.has(tr.dataset.mais) ? '▴ Ocultar subcategorias sem meta' : `＋ Meta em outra subcategoria (${tr.dataset.qtd})`;
+  });
+}
+
+// Colunas previsto × (recebido + a receber) por fonte — análise, fica na Visão Geral
+function renderOrcRecChart(cons){
+  if(!document.getElementById('ch-orc-rec')) return;
   const pal = paletaOrc();
-  const lin = cats.filter(g => g.meta > 0 || g.projetado > 0).slice(0, 10);
+  const lin = cons.cats.filter(g => g.tipo === 'Receita' && (g.meta > 0 || g.projetado > 0))
+    .sort((a,b) => Math.max(b.meta, b.projetado) - Math.max(a.meta, a.projetado)).slice(0, 10);
   const vz = document.getElementById('orc-rec-vazio');
   if(vz) vz.style.display = lin.length ? 'none' : 'block';
   const moeda = v => 'R$' + Number(v).toLocaleString('pt-BR');
@@ -11173,24 +11260,27 @@ function renderOrcReceitas(cons, media){
                y:{ stacked:true, beginAtZero:true, ticks:{ color:pal.tick, font:{size:10}, callback:moeda }, grid:{ color:pal.grid } } } } });
 }
 
-// Grava a receita prevista digitada na linha: cria, altera ou (com 0) remove a previsão
-function orcSalvarPrevisao(inp, cat, subcat){
+// Grava a meta digitada na linha (qualquer tipo): cria, altera ou (com 0) remove.
+// Mesmo formato de sempre em d.orcs — { tipo, mes, ano, cat, subcat, val }.
+function orcSalvarMetaLinha(inp, tipo, cat, subcat){
   const d = gs(); const ano = orcAno(), mes = _orcMes;
   const v = Math.max(0, +(parseFloat(inp.value) || 0).toFixed(2));
   const id = inp.dataset.id;
   let m = id ? d.orcs.find(o => o.id === id) : null;
-  if(!m) m = metasDoMes(d, mes, ano).find(o => o.tipo === 'Receita' && o.cat === cat && (o.subcat || '') === (subcat || ''));
+  if(!m) m = metasDoMes(d, mes, ano).find(o => o.tipo === tipo && o.cat === cat && (o.subcat || '') === (subcat || ''));
   if(m){
     if(v > 0){ if(m.val === v) return; m.val = v; m.editadoEm = new Date().toISOString(); }
     else d.orcs = d.orcs.filter(o => o.id !== m.id);
   } else {
     if(!(v > 0)) return;
-    d.orcs.push({ id:uid(), tipo:'Receita', mes, ano, cat, subcat:subcat || '', val:v, obs:'' });
+    d.orcs.push({ id:uid(), tipo, mes, ano, cat, subcat:subcat || '', val:v, obs:'' });
   }
   ss(d); renderOrc();
-  const ok = document.getElementById('orc-rec-salvo');
+  const ok = document.getElementById(tipo === 'Receita' ? 'orc-rec-salvo' : 'orc-des-salvo');   // investimento fica na aba de despesas
   if(ok){ ok.classList.add('on'); clearTimeout(ok._t); ok._t = setTimeout(() => ok.classList.remove('on'), 1400); }
 }
+// nome antigo (receitas)
+function orcSalvarPrevisao(inp, cat, subcat){ orcSalvarMetaLinha(inp, 'Receita', cat, subcat); }
 // Cria a receita prevista do mês a partir de um valor (salário ou o que já entrou)
 function orcPreverReceita(val){
   const d = gs(); const ano = orcAno(), mes = _orcMes;
@@ -11312,7 +11402,7 @@ function renderLeituraOrc(cons, tot, renda){
   else if(tot.recMeta > 0 && tot.recReal > tot.recMeta + 0.005)
     add('🎉', 'var(--green)', `Entrou ${fmtR(tot.recReal - tot.recMeta)} a mais que o previsto em receitas.`);
   if(!cons.metas.length){
-    add('🎯', 'var(--blue)', `Nenhuma meta em ${MESES[cons.mes]}/${cons.ano}. Use <b>Ajustar Metas</b> para copiar do mês anterior ou criar metas a partir da média dos últimos 3 meses.`);
+    add('🎯', 'var(--blue)', `Nenhuma meta em ${MESES[cons.mes]}/${cons.ano}. Use a aba <b>Metas de Despesas</b> para copiar do mês anterior ou criar metas a partir da média dos últimos 3 meses.`);
   }
   estouradas.forEach(g => add('⚠️', 'var(--red)',
     `<b style="color:var(--t1)">${g.cat}</b> estourou: ${fmtR(g.real)} gastos de ${fmtR(g.meta)} (<b style="color:var(--red)">+${fmtR(g.real - g.meta)}</b>).`));
@@ -11339,187 +11429,12 @@ function renderLeituraOrc(cons, tot, renda){
   el.innerHTML = out.join('');
 }
 
-// ══ Visão Ajustar Metas: sliders ════════════════════════════════
+// Escala do slider do modal de meta
 function orcPassoDe(max){ return max <= 1000 ? 5 : max <= 5000 ? 10 : max <= 20000 ? 50 : 100; }
 function orcMaxDe(val, real, media){
   const bruto = Math.max(100, (val || 0) * 2, (real || 0) * 1.5, (media || 0) * 2);
   const mag = Math.pow(10, Math.floor(Math.log10(bruto)));
   return Math.ceil(bruto / mag) * mag;
-}
-
-function renderOrcAjustar(cons, media){
-  const el = document.getElementById('orc-ajustar-lista');
-  if(!el) return;
-  const tipoFil = document.getElementById('orc-fil-tipo')?.value || '';
-  const tipos = TIPOS_VIS.filter(t => !tipoFil || t === tipoFil);
-  const blocos = tipos.map(tipo => {
-    const cats = cons.cats.filter(g => g.tipo === tipo && g.temMeta).sort((a,b) => b.meta - a.meta || a.cat.localeCompare(b.cat));
-    if(!cats.length) return '';
-    const totMeta = cats.reduce((a,g) => a + g.meta, 0);
-    return `<div class="orc-bloco">
-      <div class="orc-bloco-hd"><span>${nomeTipoOrc(tipo)}</span>
-        <span class="mono" id="orc-bt-${tipo}">${fmtR(totMeta)}</span></div>
-      ${cats.map(g => cardCategoria(g, media)).join('')}
-    </div>`;
-  }).join('');
-
-  const semMeta = cons.cats.filter(g => !g.temMeta && g.projetado > 0 && (!tipoFil || g.tipo === tipoFil))
-    .sort((a,b) => b.projetado - a.projetado);
-  const blocoSem = semMeta.length ? `<div class="orc-bloco">
-      <div class="orc-bloco-hd"><span>Sem meta neste mês</span><span class="mono">${fmtR(semMeta.reduce((a,g)=>a+g.projetado,0))}</span></div>
-      ${semMeta.map(g => {
-        const sug = arred10(Math.max(g.projetado, media[g.cat] || 0));
-        return `<div class="orc-semmeta">
-          <span class="orc-semmeta-nome">${g.cat} <em>${g.tipo}</em></span>
-          <span class="mono">${fmtR(g.real)}${g.pend ? ` + ${fmtR(g.pend)} pendente` : ''}</span>
-          ${media[g.cat] ? `<span class="orc-semmeta-med">média 3m ${fmtR(media[g.cat])}</span>` : ''}
-          <button class="btn btn-blue btn-xs" onclick="orcCriarMetaRapida('${g.tipo}', &quot;${g.cat.replace(/"/g,'&quot;')}&quot;, ${sug})">+ Criar meta de ${fmtR(sug)}</button>
-        </div>`; }).join('')}
-    </div>` : '';
-
-  el.innerHTML = (blocos || blocoSem) ? blocos + blocoSem
-    : `<div class="orc-vazio" style="padding:36px">Nenhuma meta em ${MESES[cons.mes]}/${cons.ano}.<br>
-        Use os atalhos acima — copiar do mês anterior ou sugerir pela média — ou clique em <b>+ Nova Meta</b>.</div>`;
-  // trilho preenchido, cor e situação já na abertura — não só depois de arrastar
-  el.querySelectorAll('.orc-range[data-id]').forEach(r => orcPintarSlider(r.dataset.id, parseFloat(r.value) || 0));
-}
-
-function cardCategoria(g, media){
-  const linhas = [];
-  if(g.metaCat) linhas.push(sliderMeta(g.metaCat, g.metaCatVal, g.real, g.pend, media[g.cat], 'Toda a categoria', g.tipo));
-  Object.values(g.subs).filter(s => s.meta).sort((a,b) => b.metaVal - a.metaVal)
-    .forEach(s => linhas.push(sliderMeta(s.meta, s.metaVal, s.real, s.pend, media[g.cat + '›' + s.subcat], s.subcat, g.tipo)));
-  return `<div class="orc-cat" id="${orcCatId(g.tipo, g.cat)}">
-    <div class="orc-cat-hd">
-      <span class="orc-cat-nome">${g.cat}</span>
-      <span class="badge ${g.st.cls}" data-role="st" style="font-size:9px">${g.st.icone} ${g.st.label}</span>
-      <span class="orc-cat-num"><span data-role="real" class="mono">${fmtR(g.real)}</span> de <b data-role="meta" class="mono">${fmtR(g.meta)}</b></span>
-    </div>
-    ${g.subsExcedem ? `<div class="orc-cat-aviso" data-role="aviso">🧩 As subcategorias somam ${fmtR(g.somaSubs)}, mais que a meta da categoria.</div>` : '<div class="orc-cat-aviso" data-role="aviso" style="display:none"></div>'}
-    ${linhas.join('')}
-  </div>`;
-}
-
-function sliderMeta(m, val, real, pend, media, rotulo, tipo){
-  const max  = orcMaxDe(val, real + pend, media);
-  const step = orcPassoDe(max);
-  const pos  = v => Math.min(100, Math.max(0, v / max * 100));
-  return `<div class="orc-sl" data-id="${m.id}" data-max="${max}" data-real="${real}" data-pend="${pend}" data-tipo="${tipo}">
-    <div class="orc-sl-top">
-      <span class="orc-sl-lbl">${rotulo}</span>
-      <span class="orc-sl-info">realizado <b class="mono">${fmtR(real)}</b>${pend ? ` · pendente <b class="mono">${fmtR(pend)}</b>` : ''}${media ? ` · média 3m <b class="mono">${fmtR(media)}</b>` : ''}</span>
-    </div>
-    <div class="orc-sl-row">
-      <button class="orc-sl-btn" onclick="orcPasso('${m.id}',-1)" aria-label="Diminuir meta de ${rotulo}">−</button>
-      <div class="orc-sl-trilho">
-        <input type="range" class="orc-range" id="orc-r-${m.id}" data-id="${m.id}" min="0" max="${max}" step="${step}" value="${val}"
-          oninput="orcSliderInput('${m.id}')" onchange="orcSalvarMeta('${m.id}')" aria-label="Meta de ${rotulo}">
-        ${real + pend > 0 ? `<span class="orc-mk orc-mk-real" style="left:${pos(real + pend)}%" title="Realizado + pendente: ${fmtR(real + pend)}"></span>` : ''}
-        ${media ? `<span class="orc-mk orc-mk-media" style="left:${pos(media)}%" title="Média dos últimos 3 meses: ${fmtR(media)}"></span>` : ''}
-      </div>
-      <button class="orc-sl-btn" onclick="orcPasso('${m.id}',1)" aria-label="Aumentar meta de ${rotulo}">+</button>
-      <input type="number" class="orc-sl-num" id="orc-n-${m.id}" value="${val}" min="0" step="${step}"
-        oninput="orcNumInput('${m.id}')" onchange="orcSalvarMeta('${m.id}')" aria-label="Valor da meta de ${rotulo}">
-      <button class="orc-sl-ic" onclick="editOrc('${m.id}')" title="Editar">✎</button>
-      <button class="orc-sl-ic del" onclick="delOrc('${m.id}')" title="Excluir">✕</button>
-    </div>
-    <div class="orc-sl-st" id="orc-s-${m.id}"></div>
-  </div>`;
-}
-
-// Pinta um slider: cor do trilho diz se a meta já foi ultrapassada
-function orcPintarSlider(id, v){
-  const box = document.querySelector(`.orc-sl[data-id="${id}"]`);
-  const r = document.getElementById('orc-r-' + id);
-  if(!box || !r) return;
-  const max = parseFloat(r.max) || 1, real = parseFloat(box.dataset.real) || 0, pend = parseFloat(box.dataset.pend) || 0;
-  const tipo = box.dataset.tipo;
-  let cor = 'var(--viz-prev)', txt;
-  if(tipo === 'Despesa'){
-    if(real > v + 0.005)             { cor = 'var(--red)';   txt = `⚠ já estourou em ${fmtR(real - v)}`; }
-    else if(real + pend > v + 0.005) { cor = 'var(--amber)'; txt = `⏳ com o pendente passa ${fmtR(real + pend - v)}`; }
-    else txt = `✓ sobram ${fmtR(v - real - pend)}${v > 0 ? ` · ${pct((real + pend) / v * 100)} usado` : ''}`;
-  } else {
-    txt = real >= v - 0.005 ? `✓ meta atingida (${fmtR(real)})` : `faltam ${fmtR(v - real)}${v > 0 ? ` · ${pct(real / v * 100)} alcançado` : ''}`;
-    if(real >= v - 0.005) cor = 'var(--green)';
-  }
-  r.style.setProperty('--p', Math.min(100, v / max * 100) + '%');
-  r.style.setProperty('--orc-fill', cor);
-  const st = document.getElementById('orc-s-' + id);
-  if(st) st.textContent = txt;
-}
-
-function orcSliderInput(id){
-  const r = document.getElementById('orc-r-' + id);
-  const v = parseFloat(r.value) || 0;
-  const n = document.getElementById('orc-n-' + id); if(n) n.value = v;
-  orcPintarSlider(id, v);
-  orcAtualizarAoVivo();
-}
-function orcNumInput(id){
-  const n = document.getElementById('orc-n-' + id), r = document.getElementById('orc-r-' + id);
-  const v = Math.max(0, parseFloat(n.value) || 0);
-  if(v > parseFloat(r.max)) r.max = orcMaxDe(v, 0, 0);     // a barra cresce junto
-  r.value = v;
-  orcPintarSlider(id, v);
-  orcAtualizarAoVivo();
-}
-function orcPasso(id, dir){
-  const r = document.getElementById('orc-r-' + id);
-  if(!r) return;
-  const step = parseFloat(r.step) || 10;
-  const v = Math.max(0, +(parseFloat(r.value) + dir * step).toFixed(2));
-  if(v > parseFloat(r.max)) r.max = orcMaxDe(v, 0, 0);
-  r.value = v;
-  orcSliderInput(id);
-  clearTimeout(_orcSaveT[id]);
-  _orcSaveT[id] = setTimeout(() => { delete _orcSaveT[id]; orcSalvarMeta(id); }, 500);
-}
-// Grava só a meta alterada — sem redesenhar a lista, o foco fica onde estava
-function orcSalvarMeta(id){
-  const r = document.getElementById('orc-r-' + id);
-  if(!r) return;
-  const v = Math.max(0, +(parseFloat(document.getElementById('orc-n-' + id)?.value ?? r.value) || 0).toFixed(2));
-  const d = gs();
-  const m = d.orcs.find(o => o.id === id);
-  if(!m || m.val === v) return;
-  m.val = v;
-  m.editadoEm = new Date().toISOString();
-  ss(d);
-  if(_orcCache) _orcCache.cons.metas.forEach(x => { if(x.id === id) x.val = v; });
-  orcAtualizarAoVivo();
-  const ok = document.getElementById('orc-salvo');
-  if(ok){ ok.classList.add('on'); clearTimeout(ok._t); ok._t = setTimeout(() => ok.classList.remove('on'), 1400); }
-}
-
-// Recalcula totais, cabeçalhos de categoria e a barra da renda a partir dos
-// valores que estão nos sliders AGORA — enquanto o usuário arrasta
-function orcAtualizarAoVivo(){
-  if(!_orcCache) return;
-  const vals = {};
-  // só os sliders das metas — o do modal de nova meta não é uma meta existente
-  document.querySelectorAll('#orc-ajustar-lista .orc-range[data-id]').forEach(r => { vals[r.dataset.id] = parseFloat(r.value) || 0; });
-  _orcCache.cons.cats.forEach(g => derivarCategoria(g, vals));
-  const tot = totaisOrcamento(_orcCache.cons);
-  const renda = rendaBase({ cfg:_orcCache.cfg }, tot);   // sem reler o localStorage a cada pixel
-  _orcCache.tot = tot; _orcCache.renda = renda;
-  renderOrcKpis(tot, renda);
-  renderDistribuicaoRenda(tot, renda);
-  set('orc-sub', orcSubtitulo(_orcCache.mes, _orcCache.ano, renda));
-  _orcCache.cons.cats.forEach(g => {
-    const box = document.getElementById(orcCatId(g.tipo, g.cat));
-    if(!box) return;
-    const q = s => box.querySelector(`[data-role="${s}"]`);
-    if(q('meta')) q('meta').textContent = fmtR(g.meta);
-    if(q('st')){ q('st').className = 'badge ' + g.st.cls; q('st').textContent = `${g.st.icone} ${g.st.label}`; }
-    const av = q('aviso');
-    if(av){ av.style.display = g.subsExcedem ? 'block' : 'none';
-      if(g.subsExcedem) av.textContent = `🧩 As subcategorias somam ${fmtR(g.somaSubs)}, mais que a meta da categoria.`; }
-  });
-  TIPOS_ORC.forEach(t => {
-    const el = document.getElementById('orc-bt-' + t);
-    if(el) el.textContent = fmtR(_orcCache.cons.cats.filter(g => g.tipo === t && g.temMeta).reduce((a,g) => a + g.meta, 0));
-  });
 }
 
 // ══ Visão Acompanhamento ════════════════════════════════════════
@@ -11575,8 +11490,7 @@ function linhaAcomp(nome, g, meta, temMeta, media, eSub){
     <td class="mono">${fmtR(g.projetado)}${barra}</td>
     <td class="mono" style="color:${!temMeta ? 'var(--t4)' : (despesa ? saldo >= 0 : saldo <= 0) ? 'var(--green)' : 'var(--red)'}">${temMeta ? (despesa ? fmtR(saldo) : saldo > 0 ? `faltam ${fmtR(saldo)}` : `+${fmtR(-saldo)}`) : '—'}</td>
     <td class="mono">${p != null ? pct(p) : '—'}</td>
-    <td>${g.st ? `<span class="badge ${g.st.cls}" style="font-size:9px">${g.st.icone} ${g.st.label}</span>` : ''}
-        ${!temMeta && !eSub && _orcPer === 'mes' ? `<button class="btn btn-blue btn-xs" style="margin-left:4px" onclick="orcCriarMetaRapida('${g.tipo}', &quot;${nome.replace(/"/g,'&quot;')}&quot;, ${arred10(Math.max(g.projetado, media || 0))})">+ Meta</button>` : ''}</td>
+    <td>${g.st ? `<span class="badge ${g.st.cls}" style="font-size:9px">${g.st.icone} ${g.st.label}</span>` : ''}</td>
   </tr>`;
 }
 
@@ -11838,12 +11752,16 @@ function orcSugerirPelaMedia(tipo){
   novas.forEach(([cat, v]) => d.orcs.push({ id:uid(), tipo, mes, ano, cat, subcat:'', val:arr(v), obs:'Sugerida pela média de 3 meses' }));
   ss(d); renderOrc();
 }
-function orcLimparMes(){
+function orcLimparMes(tipo){
+  tipo = typeof tipo === 'string' ? tipo : '';
+  // a aba de despesas cuida também das metas de investimento
+  const doTipo = o => !tipo || o.tipo === tipo || (tipo === 'Despesa' && o.tipo === 'Investimento');
   const d = gs(); const ano = orcAno(), mes = _orcMes;
-  const atuais = metasDoMes(d, mes, ano);
+  const atuais = metasDoMes(d, mes, ano).filter(doTipo);
   if(!atuais.length) return;
-  if(!confirm(`Excluir as ${atuais.length} meta(s) de ${MESES[mes]}/${ano}?\n\nOs lançamentos não são afetados.`)) return;
-  d.orcs = d.orcs.filter(o => !(o.mes === mes && anoDaMeta(o) === ano));
+  const nome = tipo === 'Receita' ? 'meta(s) de receita' : tipo === 'Despesa' ? 'meta(s) de despesa e investimento' : 'meta(s)';
+  if(!confirm(`Excluir as ${atuais.length} ${nome} de ${MESES[mes]}/${ano}?\n\nOs lançamentos não são afetados.`)) return;
+  d.orcs = d.orcs.filter(o => !(o.mes === mes && anoDaMeta(o) === ano && doTipo(o)));
   ss(d); renderOrc();
 }
 

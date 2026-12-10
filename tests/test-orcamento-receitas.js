@@ -1,4 +1,4 @@
-// Orçamento com receitas: resumo Receitas/Despesas/Saldo, aba Receitas editável, quadro do mês e anual (hoje = 2026-10-15)
+// Orçamento com receitas: resumo Receitas/Despesas/Saldo, aba Metas de Receitas editável, quadro do mês e anual (hoje = 2026-10-15)
 const { chromium } = require('./_pw.js');
 const CHART_STUB = `window.Chart=class Chart{constructor(el,cfg){this.canvas=el;this.config=cfg;}destroy(){}};Chart.defaults={};`;
 const base = JSON.parse(JSON.stringify(require('./dados-pagar.js')));
@@ -83,7 +83,7 @@ const T = []; const eq = (n, g, e) => T.push({ n, g:String(g), e:String(e), ok:S
       o.plCel = cel(pl).slice(2, 7).join(' ; ');
       o.vdCel = cel(vd).slice(2, 7).join(' ; ');
       const catRow = linhaDe('Receitas', '');
-      o.catSoma = !catRow.querySelector('input') + '|' + cel(catRow)[1];
+      o.catSoma = catRow.querySelector('input').placeholder + '|' + cel(catRow)[1];
       o.totPrev = txt('orc-rec-tot-prev'); o.totReal = txt('orc-rec-tot-real');
       // editar na linha: Vendas passa a ter previsão de 800
       let inp = vd.querySelector('input'); inp.value = '800'; inp.dispatchEvent(new Event('change'));
@@ -134,12 +134,12 @@ const T = []; const eq = (n, g, e) => T.push({ n, g:String(g), e:String(e), ok:S
       setOrcView('acomp');
       o.acompGrupos = [...document.querySelectorAll('#orc-acomp-tbody .orc-tr-grupo')].map(t => t.textContent.trim()).join(',');
       o.acompRod = [...document.querySelectorAll('#orc-acomp-tfoot tr')].map(t => t.querySelector('td').textContent.trim().split(' (')[0]).join(',');
-      // Ajustar: bloco de Receitas primeiro
+      // nome antigo 'ajustar' abre a aba Metas de Despesas
       setOrcView('ajustar');
-      o.ajBlocos = [...document.querySelectorAll('#orc-ajustar-lista .orc-bloco-hd span:first-child')].map(t => t.textContent).join(',');
+      o.ajBlocos = _orcView + '|' + getComputedStyle($('orc-view-despesas')).display;
       return o;
     });
-    eq('cabeçalho tem os botões "+ Receita prevista" e "+ Meta de despesa"', r.botoes, 'true|true');
+    eq('cabeçalho sem botões de meta (metas só nas abas de metas)', r.botoes, 'false|false');
     eq('subtítulo mostra a receita prevista', r.sub, 'Outubro de 2026 · receita prevista: R$ 6.000,00');
     eq('resumo: receita prevista', r.recPrev.startsWith('R$ 6.000,00'), true);
     eq('resumo: receita recebida', r.recReal, 'R$ 6.000,00');
@@ -157,7 +157,7 @@ const T = []; const eq = (n, g, e) => T.push({ n, g:String(g), e:String(e), ok:S
     eq('Pro-Labore: previsão no campo editável', r.plIn, '6000');
     eq('Pro-Labore: recebido, a receber, falta, %', r.plCel, 'R$ 6.000,00 ; — ; +R$ 0,00 ; 100.0% ; ✓ Recebido');
     eq('Vendas: a receber sem previsão', r.vdCel, '— ; R$ 500,00 ; — ; — ; Não previsto');
-    eq('categoria só com fontes previstas mostra a soma (sem campo)', r.catSoma, 'true|R$ 6.000,00soma das fontes');
+    eq('categoria só com subcategorias previstas mostra a soma e continua editável', r.catSoma, '= R$ 6.000,00|soma das subcategorias: R$ 6.000,00');
     eq('rodapé: totais de receitas', r.totPrev + ' | ' + r.totReal, 'R$ 6.000,00 | R$ 6.000,00');
     eq('digitar na linha cria a previsão no mês e ano certos', r.criou, '800/2026');
     eq('total previsto atualiza', r.totPrev2, 'R$ 6.800,00');
@@ -178,7 +178,7 @@ const T = []; const eq = (n, g, e) => T.push({ n, g:String(g), e:String(e), ok:S
     eq('anual: linhas de receita sobre as colunas de despesa', r.anualLinhas, 'line:Receita prevista,line:Receita recebida,bar:Despesa orçada,bar:Despesa realizada,bar:Despesa pendente');
     eq('acompanhamento: receitas primeiro', r.acompGrupos, 'Receitas,Despesas');
     eq('acompanhamento: rodapé com receitas, despesas e saldo', r.acompRod, 'Total de receitas,Total de despesas,Saldo');
-    eq('ajustar metas: receitas primeiro', r.ajBlocos, 'Receitas,Despesas,Sem meta neste mês');
+    eq('link antigo "ajustar" abre Metas de Despesas', r.ajBlocos, 'despesas|block');
     eq('sem erros de JavaScript', errs.join(' | '), '');
     await ctx.close();
   }

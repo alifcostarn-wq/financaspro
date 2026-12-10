@@ -150,7 +150,7 @@ const T = []; const eq = (n, g, e) => T.push({ n, g:String(g), e:String(e), ok:S
     eq('clicar no mês abre a visão geral nele', r.clique, 'geral|8');
     eq('ano sem dados mostra aviso', r.vazio, 'Sem metas nem realizado em 2027.');
     eq('acompanhamento do mês continua igual', r.perMes, 'Período: Outubro de 2026 || R$ 2.000,00 ; R$ 1.500,00 ; — ; 75.0% ; ✓ No limite');
-    eq('mês: botão de criar meta continua', r.btnMeta, true);
+    eq('acompanhamento só analisa: sem botão de criar meta (metas ficam nas abas de metas)', r.btnMeta, false);
     eq('acumulado: faixa, moradia e receitas somadas', r.perAcum,
       'Período: Acumulado de 2026: jan–out · até o último mês com realizado, para comparar os mesmos meses || R$ 3.500,00 ; R$ 1.500,00 ; — ; 42.9% ; ✓ No limite || R$ 12.100,00 ; R$ 25.200,00 ; R$ 500,00 ; 208.3% ; ✓ Atingida');
     eq('acumulado: sem botão de criar meta (ele cria meta de um mês só)', r.btnMetaAcum, false);
