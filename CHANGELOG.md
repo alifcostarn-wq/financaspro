@@ -4,6 +4,25 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-10] Fluxo de Caixa: expandir e retrair as categorias
+
+O demonstrativo do Fluxo de Caixa agora abre e fecha as linhas, como os grupos de uma planilha. É só apresentação, os valores não mudam.
+
+### Implementado
+- Clique em **( + ) Entradas** ou **( − ) Saídas** para esconder ou mostrar as categorias do grupo. Fechado, o grupo mostra quantas categorias tem e o total continua aparecendo.
+- Clique numa **categoria** (as que têm a seta ▸) para abrir as **subcategorias** dela, com os valores de cada período, o total e a participação.
+- Botões **⊞ Expandir tudo** (abre os grupos e todas as subcategorias) e **⊟ Retrair tudo** (deixa só saldos e totais).
+- Funciona também pelo teclado (Tab + Enter).
+
+### Alterado
+- A dica embaixo do título explica que dá para expandir e retrair.
+- A escolha de aberto ou fechado continua ao trocar entre Realizado/Previsto e Mensal/Semanal/Diário.
+
+### Melhorado
+- 9 verificações novas em `tests/test-fluxo-caixa.js` (agora 53), incluindo a que confere que as subcategorias somam exatamente a categoria.
+
+---
+
 ## [2026-12-10] Fluxo de Caixa no modelo de planilha
 
 O Fluxo de Caixa ganhou um demonstrativo no formato das planilhas clássicas de fluxo de caixa: os períodos nas colunas e as entradas e saídas por categoria nas linhas. É só outra forma de mostrar os mesmos números da tela. Nenhuma regra de cálculo mudou.
