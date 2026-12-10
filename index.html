@@ -456,6 +456,33 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .rc-matriz.demo-tbl td.sel{box-shadow:inset 0 0 0 9999px rgba(57,135,229,.07)}
 .rc-matriz.demo-tbl tfoot td{border-bottom:1px solid var(--line2)}
 .rc-matriz.demo-tbl tfoot td.nro,.rc-matriz.demo-tbl tfoot td.pct{background:transparent !important;border-top:none}
+/* Apuração mensal: três meses lado a lado */
+.apm-nav{display:flex;gap:6px}
+.apm-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.apm-mes thead th{text-align:left !important;font-size:12px !important;color:var(--t1) !important;letter-spacing:0 !important}
+.apm-mes{min-width:0 !important;width:100%;table-layout:fixed}
+.apm-mes td.cat{position:static;width:50%;white-space:normal}
+.apm-mes td.num{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apm-mes td.num{font-size:12px;color:var(--t1)}
+.apm-mes .zero{color:var(--t4)}
+.apm-agora{font:600 10px var(--fonte-texto, 'Sora'), sans-serif;color:var(--cyan);margin-left:6px}
+@media (max-width:900px){ .apm-grade{grid-template-columns:1fr} }
+/* Medidores de % atingido (Orçamento › Visão Geral) */
+.orc-meds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.orc-med{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 6px 4px;border:1px solid var(--line);border-radius:var(--r2);background:var(--surface2)}
+.orc-med-t{font-size:11.5px;font-weight:600;color:var(--t2);margin-bottom:4px}
+.orc-med-svg{width:150px;max-width:100%;height:auto;display:block}
+.orc-med-svg path{fill:none;stroke-width:12;stroke-linecap:round}
+.orc-med-svg path.trilho{stroke:var(--surface3)}
+.orc-med-svg path.pend{opacity:.38}
+.orc-med-v{font:700 22px 'JetBrains Mono',monospace;margin-top:-30px;line-height:1}
+.orc-med-s{font-size:11px;color:var(--t3);margin-top:12px}
+.orc-med-n{font-size:11px;font-weight:600;color:var(--t2);margin-top:2px}
+.orc-med.vazio .orc-med-v{color:var(--t4)}
+@media (max-width:768px){ .orc-meds{grid-template-columns:1fr} }
+/* Uma categoria no ano */
+.orc-mz td.mz-cat.mz-link{cursor:pointer}
+.orc-mz td.mz-cat.mz-link:hover{color:var(--blue)}
 .rc-matriz td.tot{color:var(--t1);font-weight:600}
 @media (max-width:768px){
   .rc-chips{order:-1;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
@@ -2634,6 +2661,13 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div class="chart-box" style="height:280px"><canvas id="ch-rel-ano"></canvas></div>
     </div>
     <div class="card">
+      <div class="card-header"><div><span class="card-title">Apuração mensal</span><div class="card-sub" id="rel-apm-sub"></div></div>
+        <div class="apm-nav"><button type="button" class="btn btn-ghost btn-xs" onclick="apmPasso(-1)" aria-label="Meses anteriores">‹</button>
+          <button type="button" class="btn btn-ghost btn-xs" onclick="apmPasso(0)">Hoje</button>
+          <button type="button" class="btn btn-ghost btn-xs" onclick="apmPasso(1)" aria-label="Próximos meses">›</button></div></div>
+      <div class="apm-grade" id="rel-apm"></div>
+    </div>
+    <div class="card">
       <div class="card-header"><div><span class="card-title">Apuração do ano</span><div class="card-sub" id="rel-apur-sub"></div></div></div>
       <div class="tbl-wrap"><table class="tbl demo-tbl rel-apur" id="rel-apur"><thead></thead><tbody></tbody></table></div>
     </div>
@@ -2722,6 +2756,11 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
         </div>
       </div>
       <div class="tbl-wrap"><table class="tbl demo-tbl rc-matriz" id="rc-matriz"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div><span class="card-title">Mês a mês por conta e forma de pagamento</span><div class="card-sub" id="rc-fp-sub"></div></div></div>
+      <div class="tbl-wrap"><table class="tbl demo-tbl rc-matriz rc-fp" id="rc-fp"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
     </div>
 
     <div class="card">
@@ -3091,6 +3130,11 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
 
   <!-- ── Visão Geral ── -->
   <div id="orc-view-geral">
+    <div class="card orc-med-card">
+      <div class="card-header"><div><span class="card-title">Metas atingidas</span>
+        <div class="card-sub">Quanto de cada meta do mês já aconteceu</div></div></div>
+      <div class="orc-meds" id="orc-medidores"></div>
+    </div>
     <div class="card">
       <div class="card-header">
         <div><span class="card-title">Quadro do Mês — Previsto × Realizado</span>
@@ -3270,7 +3314,14 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
         </div>
       </div>
       <div class="tbl-wrap orc-mz-wrap"><table class="tbl orc-tbl orc-mz" id="orc-mz"></table></div>
-      <div class="orc-nota" style="margin-top:10px">💡 Clique no nome de um mês para abri-lo na Visão Geral. Em vermelho: despesa acima do orçado. Em verde: receita que atingiu a previsão. Resultado = receitas − despesas − investimentos.</div>
+      <div class="orc-nota" style="margin-top:10px">💡 Clique no nome de um mês para abri-lo na Visão Geral e no nome de uma categoria para vê-la no gráfico abaixo. Em vermelho: despesa acima do orçado. Em verde: receita que atingiu a previsão. Resultado = receitas − despesas − investimentos.</div>
+    </div>
+    <div class="card orc-cat-ano">
+      <div class="card-header">
+        <div><span class="card-title">Uma categoria no ano</span><div class="card-sub" id="orc-cat-ano-sub"></div></div>
+        <select id="orc-cat-ano-sel" class="orc-sel" onchange="orcCatAnoSel(this.value)" aria-label="Categoria do gráfico"></select>
+      </div>
+      <div class="chart-box" style="height:260px"><canvas id="ch-orc-cat-ano" role="img" aria-label="Realizado e orçado da categoria escolhida em cada mês do ano"></canvas></div>
     </div>
   </div>
 </div>
@@ -7794,7 +7845,7 @@ function renderRel(){
       </tr>`;}).join('');
   }
 
-  if(_relView==='anual') renderApuracaoAno(d, ano);
+  if(_relView==='anual'){ renderApuracaoMensal(d); renderApuracaoAno(d, ano); }
 
   // ── Por Categoria ──
   if(_relView==='cat') renderRelCategorias(d);
@@ -7872,6 +7923,52 @@ function renderApuracaoAno(d, ano){
   const sub = document.getElementById('rel-apur-sub');
   if(sub) sub.innerHTML = `<span class="demo-filtro">Ano: ${parseInt(ano)}<i>•</i>Realizado e a realizar<i>•</i>Sem as contas de reserva</span>`
     + (atraso.length ? ` <span class="demo-alerta">${atraso.length === 1 ? MESES[atraso[0]] + ' ainda tem' : atraso.length + ' meses que já passaram ainda têm'} contas a pagar</span>` : '');
+}
+
+// ══ APURAÇÃO MENSAL ═════════════════════════════════════════════
+// Três meses lado a lado, cada um com o realizado, o que falta e o previsto. Usa as mesmas
+// contas da Apuração do ano (dadosApuracaoAno), só que mês a mês e atravessando a virada do ano.
+let _apmIni = null;   // mês absoluto (ano*12 + mês) do primeiro dos três
+const apmPadrao = () => { const h = new Date(); return h.getFullYear() * 12 + h.getMonth() - 1; };   // mês passado, este e o próximo
+function apmPasso(dir){
+  _apmIni = dir === 0 ? apmPadrao() : (_apmIni == null ? apmPadrao() : _apmIni) + dir;
+  renderApuracaoMensal(gs());
+}
+function renderApuracaoMensal(d){
+  const el = document.getElementById('rel-apm');
+  if(!el) return;
+  if(_apmIni == null) _apmIni = apmPadrao();
+  const cache = {};
+  const ano = a => cache[a] || (cache[a] = dadosApuracaoAno(d, a));
+  const h = new Date(), absHoje = h.getFullYear() * 12 + h.getMonth();
+  const val = v => Math.abs(v) < 0.005 ? '<span class="zero">—</span>' : fmtR(v).replace('-', '−');
+  const corRes = v => Math.abs(v) < 0.005 ? 'var(--t4)' : v >= 0 ? 'var(--green)' : 'var(--red)';
+  // as três tabelas têm sempre as mesmas linhas, para os valores ficarem alinhados
+  const mesesV = [0, 1, 2].map(k => { const abs = _apmIni + k; return { abs, a:Math.floor(abs / 12), m:abs % 12 }; });
+  const algum = campo => mesesV.some(x => Math.abs(ano(x.a)[campo][x.m]) >= 0.005);
+  const temInv = algum('inv'), temAInv = algum('aInv');
+  el.innerHTML = mesesV.map(({ abs, a, m }) => {
+    const o = ano(a);
+    const lin = (rot, v, cls, cor, corRot) => `<tr class="${cls || ''}"><td class="cat"${corRot ? ` style="color:${corRot}"` : ''}>${rot}</td><td class="num"${cor ? ` style="color:${cor}"` : ''}>${val(v)}</td></tr>`;
+    const vao = '<tr class="vao" aria-hidden="true"><td colspan="2"></td></tr>';
+    const quando = abs === absHoje ? ' <span class="apm-agora">este mês</span>' : '';
+    return `<table class="tbl demo-tbl apm-mes" data-abs="${abs}"><thead><tr><th colspan="2">${MESES[m]}, ${a}${quando}</th></tr></thead><tbody>
+      ${lin('Receitas', o.rec[m])}
+      ${lin('Despesas', o.des[m])}
+      ${temInv ? lin('<span class="demo-sub">└ Investido</span>', o.inv[m], 'sub', 'var(--t2)') : ''}
+      ${lin('Resultado', o.resReal[m], 'res', corRes(o.resReal[m]))}
+      ${vao}
+      ${lin('A receber', o.aRec[m], '', '', 'var(--green)')}
+      ${lin('A pagar', o.aPagTot[m], '', '', 'var(--red)')}
+      ${temAInv ? lin('<span class="demo-sub">└ A investir</span>', o.aInv[m], 'sub', 'var(--t2)') : ''}
+      ${lin('A realizar', o.resFalta[m], 'res', corRes(o.resFalta[m]))}
+      ${vao}
+      ${lin('Previsto', o.resPrev[m], 'res fim', corRes(o.resPrev[m]))}
+    </tbody></table>`;
+  }).join('');
+  const sub = document.getElementById('rel-apm-sub');
+  const ini = _apmIni, fim = _apmIni + 2;
+  if(sub) sub.innerHTML = `<span class="demo-filtro">Meses: ${MESES3[ini % 12]}/${Math.floor(ini / 12)} a ${MESES3[fim % 12]}/${Math.floor(fim / 12)}<i>•</i>Realizado e a realizar<i>•</i>Sem as contas de reserva</span>`;
 }
 
 // ══ RELATÓRIO POR CATEGORIA ════════════════════════════════════
@@ -8096,6 +8193,7 @@ function renderRelCategorias(d){
   renderRcRanking(r, lista, tot);
   renderRcEvolucao(r);
   renderRcMatriz(r);
+  renderRcFormas(r);
   renderRcTop(r, tot);
 }
 
@@ -8232,6 +8330,17 @@ function rcMatAbrir(cat){
   renderRelCategorias();
 }
 let _rcMatNomes = [];
+// Lançamentos das matrizes mês a mês: os 12 meses, no status escolhido (Realizado/Previsto
+// do topo ou só pendente) e da categoria em foco
+function baseMatrizRC(d, r){
+  const meses = r.meses;
+  let base = lancsRC(d, meses[0], meses[11], _rc.tipo, r.cartao, _rcMat.status === 'pendente' ? 'pendente' : null);
+  // Só pendente, em despesas: entram também as contas, faturas e parcelas de dívida em aberto
+  // (pelo vencimento), como no "A pagar" da Apuração do ano. Com o cartão ligado, a fatura
+  // já entra pelas compras de cada categoria, então ela mesma não entra.
+  if(_rcMat.status === 'pendente' && _rc.tipo === 'Despesa') base = base.concat(compromissosComoLancsRC(d, meses[0], meses[11], r.cartao));
+  return base.filter(l => !_rc.foco || l.cat === _rc.foco);
+}
 function compromissosComoLancsRC(d, ini, fim, semFaturas){
   const de = `${Math.floor(ini / 12)}-${String(ini % 12 + 1).padStart(2, '0')}-01`;
   const ate = fimDoMes(Math.floor(fim / 12), fim % 12);
@@ -8262,12 +8371,7 @@ function renderRcMatriz(r){
     b.classList.toggle('on', b.dataset.st === _rcMat.status); b.setAttribute('aria-pressed', String(b.dataset.st === _rcMat.status)); });
 
   // Lançamentos da tabela: os 12 meses, no status escolhido, e da conta escolhida
-  let base = lancsRC(d, meses[0], meses[11], _rc.tipo, r.cartao, _rcMat.status === 'pendente' ? 'pendente' : null);
-  // Só pendente, em despesas: entram também as contas, faturas e parcelas de dívida em aberto
-  // (pelo vencimento), como no "A pagar" da Apuração do ano. Com o cartão ligado, a fatura
-  // já entra pelas compras de cada categoria, então ela mesma não entra.
-  if(_rcMat.status === 'pendente' && _rc.tipo === 'Despesa') base = base.concat(compromissosComoLancsRC(d, meses[0], meses[11], r.cartao));
-  base = base.filter(l => !foco || l.cat === foco);
+  const base = baseMatrizRC(d, r);
   const contaDe = l => l.caixaNome || SEM_CONTA_RC;
   const contas = [...new Set(base.map(contaDe))].sort((a, b) => a.localeCompare(b));
   if(_rcMat.conta && !contas.includes(_rcMat.conta)) contas.push(_rcMat.conta);
@@ -8350,6 +8454,62 @@ function renderRcMatriz(r){
     </tr>` + (aberta ? ordena(Object.values(g.subs)).map(s2 => tr(s2, 1)).join('') : '');
   };
   tb.tBodies[0].innerHTML = lista.map(g => tr(g, 0)).join('');
+  tb.tFoot.innerHTML = `<tr class="res"><td class="nro"></td><td class="cat">Total</td>${totMes.map((v, i) => `<td class="num${sel(i) ? ' sel' : ''}">${numRC(v)}</td>`).join('')}
+    <td class="num tot">${numRC(totalGeral)}</td><td class="num med">${numRC(totalGeral / mesesComDado)}</td><td class="num pct">100%</td></tr>`;
+}
+
+// Mês a mês por conta e forma de pagamento: por onde o dinheiro passou (conta, cartão ou
+// pagamento de fatura) × os 12 meses, com os mesmos lançamentos e o mesmo status da matriz
+// de categorias acima. Ordena por qualquer coluna.
+const _rcFp = { ord:'total', dir:-1 };
+function rcFpOrd(col){
+  const c = String(col);
+  if(_rcFp.ord === c) _rcFp.dir = -_rcFp.dir; else { _rcFp.ord = c; _rcFp.dir = c === 'nome' ? 1 : -1; }
+  renderRelCategorias();
+}
+const formaDeRC = l => l.caixaNome || (l.origem === 'fatura' ? 'Pagamento de fatura' : '(sem conta vinculada)');
+function renderRcFormas(r){
+  const tb = document.getElementById('rc-fp');
+  if(!tb) return;
+  const d = gs(), { meses, p } = r;
+  const base = baseMatrizRC(d, r);
+  const linhas = {};
+  base.forEach(l => {
+    const i = meses.indexOf(absData(l.data));
+    if(i < 0) return;
+    const k = formaDeRC(l);
+    const g = linhas[k] || (linhas[k] = { nome:k, vals:new Array(12).fill(0), n:0 });
+    g.vals[i] += l.valor || 0; g.n++;
+  });
+  const lista = Object.values(linhas).map(g => { g.vals = g.vals.map(v => +v.toFixed(2)); g.total = +g.vals.reduce((a, v) => a + v, 0).toFixed(2); return g; })
+    .filter(g => Math.abs(g.total) >= 0.005 || g.vals.some(v => v));
+  const totalGeral = +lista.reduce((a, g) => a + g.total, 0).toFixed(2);
+  const totMes = Array.from({ length:12 }, (_, i) => +lista.reduce((a, g) => a + g.vals[i], 0).toFixed(2));
+  const mesesComDado = totMes.filter(v => Math.abs(v) >= 0.005).length || 1;
+  const chave = g => _rcFp.ord === 'nome' ? g.nome : /^\d+$/.test(_rcFp.ord) ? g.vals[+_rcFp.ord] : g.total;
+  lista.sort((a, b) => { const ka = chave(a), kb = chave(b); return (typeof ka === 'string' ? ka.localeCompare(kb) : ka - kb) * _rcFp.dir || a.nome.localeCompare(b.nome); });
+  const sel = i => meses[i] >= p.ini && meses[i] <= p.fim && !(p.ini <= meses[0] && p.fim >= meses[11]);
+  const anoUnico = Math.floor(meses[0] / 12) === Math.floor(meses[11] / 12);
+  const th = (col, rot, cls, dica) => {
+    const on = _rcFp.ord === String(col), seta = on ? (_rcFp.dir > 0 ? ' ▲' : ' ▼') : '';
+    return `<th class="${cls}${on ? ' ord' : ''}" onclick="rcFpOrd('${col}')" title="${escAttr(dica || 'Ordenar por esta coluna')}" aria-sort="${on ? (_rcFp.dir > 0 ? 'ascending' : 'descending') : 'none'}">${rot}${seta}</th>`;
+  };
+  tb.tHead.innerHTML = `<tr><th class="nro" aria-label="Nº"></th>${th('nome', 'Conta / forma', 'cat')}${meses.map((a, i) => th(i, anoUnico ? MESES3[a % 12] : rotuloAbs(a, true), `num mes${sel(i) ? ' sel' : ''}`, `Ordenar por ${rotuloAbs(a)}`)).join('')}
+    ${th('total', 'Total', 'num tot')}${th('media', 'Média', 'num med', 'Média dos meses com lançamento · ordena pelo total')}${th('pct', '%', 'num pct', '% do total · ordena pelo total')}</tr>`;
+  const sub = document.getElementById('rc-fp-sub');
+  if(sub) sub.innerHTML = `<span class="demo-filtro">${[`Período: ${anoUnico ? Math.floor(meses[0] / 12) : faixaCurtaRC({ ini:meses[0], fim:meses[11] })}`,
+      `Categoria: ${escHtml(_rc.foco || 'Todas')}`, `Tipo: ${ROTULO_TIPO_RC[_rc.tipo]}`,
+      `Status: ${_rcMat.status === 'pendente' ? 'Só pendente' : _relFilterView === 'realizado' ? 'Realizado' : 'Previsto'}`].join('<i>•</i>')}</span>`
+    + `<span class="demo-dica">${r.cartao ? 'Com "compras no cartão" ligado, cada compra aparece no cartão em que foi feita' : 'Ligue "compras no cartão" para ver as compras por cartão em vez do pagamento da fatura'}</span>`;
+  if(!lista.length){
+    tb.tBodies[0].innerHTML = `<tr><td colspan="${meses.length + 5}" style="text-align:center;color:var(--t3);padding:20px">${_rcMat.status === 'pendente' ? 'Nada pendente nestes meses.' : 'Nada lançado nestes meses.'}</td></tr>`;
+    tb.tFoot.innerHTML = '';
+    return;
+  }
+  tb.tBodies[0].innerHTML = lista.map((g, k) => `<tr data-nome="${escAttr(g.nome)}"><td class="nro">${k + 1}</td><td class="cat" title="${g.n} lançamento(s)">${escHtml(g.nome)}</td>
+      ${g.vals.map((v, i) => `<td class="num${sel(i) ? ' sel' : ''}${v ? '' : ' zero'}" title="${escAttr(g.nome)} · ${rotuloAbs(meses[i])}: ${fmtR(v)}">${numRC(v)}</td>`).join('')}
+      <td class="num tot">${numRC(g.total)}</td><td class="num med">${numRC(g.total / mesesComDado)}</td>
+      <td class="num pct">${pctRC(totalGeral ? g.total / totalGeral * 100 : 0)}</td></tr>`).join('');
   tb.tFoot.innerHTML = `<tr class="res"><td class="nro"></td><td class="cat">Total</td>${totMes.map((v, i) => `<td class="num${sel(i) ? ' sel' : ''}">${numRC(v)}</td>`).join('')}
     <td class="num tot">${numRC(totalGeral)}</td><td class="num med">${numRC(totalGeral / mesesComDado)}</td><td class="num pct">100%</td></tr>`;
 }
@@ -11474,7 +11634,47 @@ function renderDistribuicaoRenda(tot, renda){
 }
 
 // ══ Visão Geral: pizzas, colunas, 50/30/20 e leitura ════════════
+// ── Medidores de % atingido: receitas recebidas, orçamento de despesas usado e investimento
+// feito, sobre a meta do mês. Só lê os totais do orçamento (totaisOrcamento).
+function medidorSVG(pctReal, pctPend, cor){
+  // meia-lua: 0% à esquerda, 100% à direita; acima de 100% o arco fica cheio
+  const r = 52, L = Math.PI * r, a = Math.max(0, Math.min(100, pctReal)) / 100, b = Math.max(0, Math.min(100 - Math.min(100, pctReal), pctPend)) / 100;
+  const arco = `M 8 62 A ${r} ${r} 0 0 1 112 62`;
+  return `<svg viewBox="0 0 120 70" class="orc-med-svg" aria-hidden="true">
+    <path d="${arco}" class="trilho"/>
+    ${b > 0 ? `<path d="${arco}" class="pend" style="stroke:${cor}" stroke-dasharray="0 ${(a * L).toFixed(2)} ${(b * L).toFixed(2)} ${L.toFixed(2)}"/>` : ''}
+    ${a > 0 ? `<path d="${arco}" style="stroke:${cor}" stroke-dasharray="${(a * L).toFixed(2)} ${L.toFixed(2)}"/>` : ''}
+  </svg>`;
+}
+function renderOrcMedidores(tot){
+  const el = document.getElementById('orc-medidores');
+  if(!el) return;
+  const pc = (v, m) => m > 0 ? v / m * 100 : 0;
+  const fmtP = v => `${Math.round(v).toLocaleString('pt-BR')}%`;
+  const corDes = v => v > 100.0001 ? 'var(--red)' : v >= 80 ? 'var(--amber)' : 'var(--green)';
+  const corMeta = v => v >= 99.9999 ? 'var(--green)' : 'var(--blue)';
+  const med = (id, titulo, meta, real, pend, tipo) => {
+    if(!(meta > 0)) return `<div class="orc-med vazio" id="${id}"><div class="orc-med-t">${titulo}</div>${medidorSVG(0, 0, 'var(--t4)')}
+      <div class="orc-med-v">—</div><div class="orc-med-s">sem meta neste mês</div></div>`;
+    const pR = pc(real, meta), pP = pc(pend, meta), pT = pR + pP;
+    const cor = tipo === 'des' ? corDes(pT) : corMeta(pR);
+    const s = tipo === 'des'
+      ? `${fmtR(real)} pago${pend > 0 ? ` + ${fmtR(pend)} pendente` : ''} de ${fmtR(meta)}`
+      : `${fmtR(real)} de ${fmtR(meta)}${pend > 0 ? ` · ${fmtR(pend)} a ${tipo === 'rec' ? 'receber' : 'investir'}` : ''}`;
+    const nota = tipo === 'des'
+      ? (pT > 100.0001 ? `passou ${fmtR(real + pend - meta)} do orçado` : `sobram ${fmtR(meta - real - pend)}`)
+      : (pR >= 99.9999 ? 'meta atingida ✓' : `faltam ${fmtR(meta - real)}`);
+    return `<div class="orc-med" id="${id}" title="${escAttr(s)}"><div class="orc-med-t">${titulo}</div>${medidorSVG(pR, pP, cor)}
+      <div class="orc-med-v" style="color:${cor}">${fmtP(tipo === 'des' ? pT : pR)}</div>
+      <div class="orc-med-s">${s}</div><div class="orc-med-n">${nota}</div></div>`;
+  };
+  el.innerHTML = med('orc-med-rec', 'Receitas recebidas', tot.recMeta, tot.recReal, tot.recPend, 'rec')
+    + med('orc-med-des', 'Orçamento de despesas usado', tot.desMeta, tot.desReal, tot.desPend, 'des')
+    + med('orc-med-inv', 'Investimento feito', tot.invMeta, tot.invReal, tot.invPend, 'inv');
+}
+
 function renderOrcGeral(cons, tot, renda){
+  renderOrcMedidores(tot);
   const pal = paletaOrc();
   const desp = cons.cats.filter(g => g.tipo === 'Despesa');
   const ordem = _orcCache.ordem;
@@ -12061,7 +12261,8 @@ function renderOrcMatriz(d, ano, comCartao){
   };
   const linhaHtml = (nome, real, meta, tipo, cls, sinal) => {
     const acR = temAc ? soma(real, 0, ult) : 0, acM = temAc ? soma(meta, 0, ult) : 0;
-    return `<tr${cls ? ` class="${cls}"` : ''}><td class="mz-cat" title="${escAttr(nome)}">${escHtml(nome)}</td>
+    const chaveCat = !cls && !sinal ? `${tipo}|${nome}` : '';
+    return `<tr${cls ? ` class="${cls}"` : ''}><td class="mz-cat${chaveCat ? ' mz-link' : ''}" title="${escAttr(chaveCat ? `${nome}: ver no gráfico` : nome)}"${chaveCat ? ` onclick="orcCatAnoSel(${argJs(chaveCat)}, true)"` : ''}>${escHtml(nome)}</td>
       ${real.map((v, m) => bloco(v, meta[m], tipo, `${nome} · ${MESES[m]}`, sinal)).join('')}
       ${temAc ? bloco(acR, acM, tipo, `${nome} · acumulado`, sinal) : cols.map((_, i) => `<td class="mz-v mz-o${i ? '' : ' mz-b'}">—</td>`).join('')}
       ${pctCel(sinal ? 'Res' : tipo, acR, acM)}
@@ -12091,10 +12292,59 @@ function renderOrcMatriz(d, ano, comCartao){
   }
   tb.innerHTML = head + `<tbody>${corpo.length ? corpo.join('')
     : `<tr><td class="mz-cat" style="color:var(--t3)">Sem metas nem realizado em ${ano}.</td><td colspan="${nCols - 1}"></td></tr>`}</tbody>`;
+  _orcMzLinhas = linhas;
+  renderOrcCatAno(ano);
   const sub = document.getElementById('orc-mz-sub');
   if(sub) sub.textContent = `Realizado = pago ou recebido. ` + (temAc
     ? `O acumulado vai de janeiro a ${MESES[ult].toLowerCase()}, o último mês com realizado, para comparar os mesmos meses.`
     : `Ainda não há realizado em ${ano}; o acumulado aparece quando houver.`);
+}
+
+// ── Uma categoria no ano: realizado (barras) e orçado (linha) de cada mês, com os mesmos
+// números da matriz acima ──
+let _orcMzLinhas = {}, _orcCatAno = '';
+function orcCatAnoSel(chave, rolar){
+  _orcCatAno = chave;
+  renderOrcCatAno(orcAno());
+  if(rolar){ const c = document.querySelector('.orc-cat-ano'); if(c && c.scrollIntoView) c.scrollIntoView({ behavior:'smooth', block:'nearest' }); }
+}
+function renderOrcCatAno(ano){
+  const sel = document.getElementById('orc-cat-ano-sel');
+  if(!sel) return;
+  const soma = a => +a.reduce((x, v) => x + v, 0).toFixed(2);
+  const ls = Object.values(_orcMzLinhas).filter(L => L.real.concat(L.meta).some(v => Math.abs(v) > 0.004))
+    .sort((a, b) => TIPOS_VIS.indexOf(a.tipo) - TIPOS_VIS.indexOf(b.tipo) || soma(b.meta) - soma(a.meta) || soma(b.real) - soma(a.real) || a.cat.localeCompare(b.cat));
+  if(!ls.find(L => `${L.tipo}|${L.cat}` === _orcCatAno)){
+    const pri = ls.find(L => L.tipo === 'Despesa' && soma(L.meta) > 0) || ls.find(L => L.tipo === 'Despesa') || ls[0];
+    _orcCatAno = pri ? `${pri.tipo}|${pri.cat}` : '';
+  }
+  sel.innerHTML = TIPOS_VIS.map(t => { const g = ls.filter(L => L.tipo === t); return g.length ? `<optgroup label="${escAttr(nomeTipoOrc(t))}">${g.map(L =>
+    `<option value="${escAttr(L.tipo + '|' + L.cat)}">${escHtml(L.cat)}</option>`).join('')}</optgroup>` : ''; }).join('');
+  sel.value = _orcCatAno;
+  const L = ls.find(x => `${x.tipo}|${x.cat}` === _orcCatAno);
+  const sub = document.getElementById('orc-cat-ano-sub');
+  if(!L){ if(sub) sub.textContent = `Sem metas nem realizado em ${ano}.`; mkCh('ch-orc-cat-ano', { type:'bar', data:{ labels:MESES3, datasets:[] }, options:{ ...chartBase } }); return; }
+  const pal = paletaOrc();
+  const corReal = L.tipo === 'Receita' ? (getComputedStyle(document.body).getPropertyValue('--viz-rec').trim() || pal.pendente)
+    : L.tipo === 'Investimento' ? pal.previsto : pal.realizado;
+  const tR = soma(L.real), tM = soma(L.meta);
+  const hj = new Date(), ult = ano === hj.getFullYear() ? hj.getMonth() : ano < hj.getFullYear() ? 11 : -1;
+  const acR = ult >= 0 ? soma(L.real.slice(0, ult + 1)) : 0, acM = ult >= 0 ? soma(L.meta.slice(0, ult + 1)) : 0;
+  if(sub) sub.innerHTML = `<span class="demo-filtro">${[nomeTipoOrc(L.tipo), `Realizado no ano: ${fmtR(tR)}`, tM > 0 ? `Orçado no ano: ${fmtR(tM)}` : 'Sem orçado',
+    acM > 0 ? `Até ${MESES3[ult].toLowerCase()}: ${Math.round(acR / acM * 100)}% do orçado` : ''].filter(Boolean).join('<i>•</i>')}</span>`;
+  mkCh('ch-orc-cat-ano', { type:'bar', data:{ labels:MESES3, datasets:[
+      { type:'line', label:'Orçado', data:L.meta.map((v, m) => L.tem[m] ? v : null), borderColor:pal.previsto, backgroundColor:pal.previsto,
+        borderWidth:2, borderDash:[5, 4], pointRadius:3, pointHoverRadius:5, tension:.2, spanGaps:true, order:-1 },
+      { label:'Realizado', data:L.real, backgroundColor:L.real.map((v, m) => L.tipo === 'Despesa' && L.tem[m] && v > L.meta[m] + 0.005 ? 'var(--red)' : corReal).map(c => c === 'var(--red)' ? (getComputedStyle(document.body).getPropertyValue('--red').trim() || '#ff4d6d') : c),
+        borderRadius:4, maxBarThickness:28 },
+    ]},
+    options:{ ...chartBase, maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
+      onClick:(e, el) => { if(el.length){ orcIrMes(el[0].index, ano); setOrcView('geral'); } },
+      plugins:{ legend:{ display:true, labels:{ color:pal.tick, font:{ size:11 }, boxWidth:12, boxHeight:12 } },
+        tooltip:{ callbacks:{ title:its => `${L.cat} · ${MESES[its[0].dataIndex]}`,
+          label:c => c.raw == null ? null : ` ${c.dataset.label}: ${fmtR(c.raw)}`,
+          footer:its => { const m = its[0].dataIndex; return L.tem[m] && L.meta[m] > 0 ? `${Math.round(L.real[m] / L.meta[m] * 100)}% do orçado` : ''; } } } },
+      scales:{ ...chartBase.scales, y:{ ...chartBase.scales.y, beginAtZero:true } } } });
 }
 
 // ══ Visão Anual ═════════════════════════════════════════════════

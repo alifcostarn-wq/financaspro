@@ -51,6 +51,23 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   eq('apuração: avisa de mês passado com conta a pagar', await p.evaluate(() => document.querySelector('#rel-apur-sub .demo-alerta').textContent), '2 meses que já passaram ainda têm contas a pagar');
   eq('apuração: o botão Realizado/Previsto não muda a apuração', await p.evaluate(() => { const a = document.getElementById('rel-apur').textContent; setRelView('previsto'); const b2 = document.getElementById('rel-apur').textContent; setRelView('realizado'); return a === b2; }), true);
 
+  // ── Apuração mensal: três meses lado a lado ──
+  const apm = () => p.evaluate(() => [...document.querySelectorAll('#rel-apm table')].map(t => t.querySelector('th').textContent.trim() + ' # ' +
+    [...t.querySelectorAll('tbody tr:not(.vao)')].map(r => r.children[1].textContent.trim()).join(' ')));
+  let ap = await apm();
+  eq('apuração mensal: mês passado, este e o próximo', ap.map(x => x.split(' # ')[0]).join(' | '), 'Setembro, 2026 | Outubro, 2026 este mês | Novembro, 2026');
+  eq('apuração mensal: mesmas linhas nas três (valores alinhados)', await p.evaluate(() => [...document.querySelectorAll('#rel-apm table')].map(t =>
+    [...t.querySelectorAll('tbody td.cat')].map(c => c.textContent.trim()).join(',')).every((x, i, arr) => x === arr[0])), true);
+  eq('apuração mensal: outubro (realizado, a realizar, previsto)', ap[1].split(' # ')[1], 'R$ 8.064,00 R$ 4.566,40 — R$ 3.497,60 R$ 1.680,00 R$ 4.644,80 R$ 672,00 −R$ 3.636,80 −R$ 139,20');
+  eq('apuração mensal: bate com a apuração do ano', await p.evaluate(() => { const o = dadosApuracaoAno(gs(), 2026);
+    return [o.resReal[9], o.resFalta[9], o.resPrev[9]].map(fmtR).join(' '); }), 'R$ 3.497,60 -R$ 3.636,80 -R$ 139,20');
+  await p.click('.apm-nav button[aria-label="Próximos meses"]'); await p.click('.apm-nav button[aria-label="Próximos meses"]'); await p.click('.apm-nav button[aria-label="Próximos meses"]');
+  ap = await apm();
+  eq('apuração mensal: atravessa a virada do ano', ap.map(x => x.split(' # ')[0]).join(' | '), 'Dezembro, 2026 | Janeiro, 2027 | Fevereiro, 2027');
+  await p.click('.apm-nav button:nth-child(2)');
+  eq('apuração mensal: "Hoje" volta', (await apm())[1].split(' # ')[0], 'Outubro, 2026 este mês');
+  eq('apuração mensal: linha de filtros', await p.evaluate(() => document.querySelector('#rel-apm-sub .demo-filtro').textContent), 'Meses: Set/2026 a Nov/2026•Realizado e a realizar•Sem as contas de reserva');
+
   // ── Mês a mês por categoria ──
   await p.evaluate(() => tglRel('cat', document.querySelectorAll('#page-rel .tgl')[1]));
   const cats = () => p.evaluate(() => [...document.querySelectorAll('#rc-matriz tbody tr')].map(t => (t.classList.contains('rc-mat-subl') ? '  ' : '') + t.dataset.nome).join(' | '));
@@ -104,6 +121,52 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   await p.click('#rc-matriz tr[data-nome="Moradia"] td.cat');
   eq('foco: clicar no nome analisa só a categoria', await p.evaluate(() => _rc.foco + '|' + document.getElementById('rc-mat-titulo').textContent + '|' + getComputedStyle(document.getElementById('rc-mat-abrir')).display), 'Moradia|Mês a mês — subcategorias de Moradia|none');
   eq('foco: linhas são as subcategorias', await cats(), 'Aluguel | Energia Elétrica');
+
+  // ── Mês a mês por conta e forma de pagamento ──
+  await p.evaluate(() => rcFoco(''));
+  const fp = () => p.evaluate(() => [...document.querySelectorAll('#rc-fp tbody tr, #rc-fp tfoot tr')].map(r => [...r.children].slice(1).map(c => c.textContent.trim()).join(' ')).join(' | '));
+  eq('formas: contas × meses, total, média e %', await fp(),
+    'Itaú 4.117 4.129 4.142 4.163 4.072 4.118 4.180 4.177 4.063 3.502 — — 40.664 4.066 70,4% | Nubank 1.880 1.984 1.504 1.714 1.504 1.894 2.282 1.804 1.429 1.064 — — 17.059 1.706 29,6% | Total 5.997 6.113 5.646 5.877 5.576 6.012 6.461 5.981 5.492 4.566 — — 57.723 5.772 100%');
+  eq('formas: total igual ao da matriz de categorias', await p.evaluate(() => document.querySelector('#rc-fp tfoot td.tot').textContent === document.querySelector('#rc-matriz tfoot td.tot').textContent), true);
+  await p.click('#rc-fp thead th:nth-child(2)');
+  eq('formas: ordenar pelo nome', await p.evaluate(() => [...document.querySelectorAll('#rc-fp tbody tr')].map(r => r.dataset.nome).join(',')), 'Itaú,Nubank');
+  await p.click('#rc-fp thead th:nth-child(2)');
+  eq('formas: inverter', await p.evaluate(() => [...document.querySelectorAll('#rc-fp tbody tr')].map(r => r.dataset.nome).join(',')), 'Nubank,Itaú');
+  await p.click('.rc-mat-ctrl button[data-st="pendente"]');
+  eq('formas: segue o "Só pendente" da matriz', await p.evaluate(() => document.querySelector('#rc-fp tfoot td.tot').textContent + '|' + document.getElementById('rc-fp-sub').textContent.includes('Status: Só pendente')), '10.601|true');
+  await p.click('.rc-mat-ctrl button[data-st="topo"]');
+  await p.evaluate(() => rcFoco('Alimentação'));
+  eq('formas: segue a categoria em foco', await p.evaluate(() => document.querySelector('#rc-fp tfoot td.tot').textContent + '|' + document.getElementById('rc-fp-sub').textContent.includes('Categoria: Alimentação')), '13.765|true');
+  await p.evaluate(() => rcFoco(''));
+
+  // ── Orçamento: medidores de % atingido ──
+  await p.evaluate(() => { irPagina('orc'); setOrcView('geral'); });
+  const med = id => p.evaluate(id => [...document.getElementById(id).children].map(c => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' '), id);
+  eq('medidor: despesas (pago + pendente sobre o orçado)', await med('orc-med-des'), 'Orçamento de despesas usado 207% R$ 4.566,40 pago + R$ 3.294,80 pendente de R$ 3.800,00 passou R$ 4.061,20 do orçado');
+  eq('medidor: confere com o resumo do orçamento', await p.evaluate(() => { const t = _orcCache.tot; return Math.round((t.desReal + t.desPend) / t.desMeta * 100) + '%'; }), '207%');
+  eq('medidor: sem meta', await med('orc-med-rec'), 'Receitas recebidas — sem meta neste mês');
+  eq('medidor: acima de 100% fica vermelho e com o arco cheio', await p.evaluate(() => { const v = document.querySelector('#orc-med-des .orc-med-v');
+    const arcos = document.querySelectorAll('#orc-med-des path:not(.trilho)'); return v.style.color + '|' + arcos.length + '|' + arcos[arcos.length - 1].getAttribute('stroke-dasharray').split(' ')[0]; }), 'var(--red)|1|163.36');
+  await p.evaluate(() => { const d = gs(); d.orcs.push({ id:'tmed1', tipo:'Receita', cat:'Receitas', subcat:'', val:10000, mes:9, ano:2026, obs:'' }); ss(d); renderOrc(); });
+  eq('medidor: receita com meta (recebido e a receber)', await med('orc-med-rec'), 'Receitas recebidas 81% R$ 8.064,00 de R$ 10.000,00 · R$ 1.680,00 a receber faltam R$ 1.936,00');
+  eq('medidor: receita abaixo da meta em azul, com a parte a receber mais clara', await p.evaluate(() => document.querySelector('#orc-med-rec .orc-med-v').style.color + '|' + document.querySelectorAll('#orc-med-rec path.pend').length), 'var(--blue)|1');
+  await p.evaluate(() => { const d = gs(); d.orcs = d.orcs.filter(o => o.id !== 'tmed1'); ss(d); renderOrc(); });
+
+  // ── Orçamento › Matriz: uma categoria no ano ──
+  await p.evaluate(() => setOrcView('matriz'));
+  const cg = () => p.evaluate(() => { const c = CH['ch-orc-cat-ano'].config.data.datasets; return { sel:document.getElementById('orc-cat-ano-sel').value, o:c[0].data.join(','), r:c[1].data.join(','),
+    sub:document.getElementById('orc-cat-ano-sub').textContent }; });
+  let g = await cg();
+  eq('categoria no ano: começa pela maior despesa orçada', g.sel, 'Despesa|Moradia');
+  eq('categoria no ano: realizado mês a mês = matriz', g.r, '2241,2252.5,2266,2286.75,2196,2241.75,2303.5,2301,2187,2231,0,0');
+  eq('categoria no ano: orçado mês a mês', g.o, '2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300');
+  eq('categoria no ano: resumo', g.sub, 'Despesas•Realizado no ano: R$ 22.506,50•Orçado no ano: R$ 27.600,00•Até out: 98% do orçado');
+  eq('categoria no ano: mês acima do orçado em vermelho', await p.evaluate(() => { const c = CH['ch-orc-cat-ano'].config.data.datasets[1].backgroundColor; return c[6] !== c[0]; }), true);
+  await p.click('#orc-mz td.mz-link:text-is("Alimentação")');
+  g = await cg();
+  eq('categoria no ano: clicar na categoria da matriz troca o gráfico', g.sel + '|' + g.r.split(',').slice(0, 3).join(','), 'Despesa|Alimentação|1680,1478.4,1344');
+  await p.selectOption('#orc-cat-ano-sel', 'Receita|Receitas');
+  eq('categoria no ano: escolher no seletor', (await cg()).sel, 'Receita|Receitas');
 
   eq('sem erros de JS', errs.join(' ; '), '');
   let ok=0; T.forEach(t=>{ if(t.ok) ok++; console.log((t.ok?'✓ ':'✗ ')+t.n+(t.ok?'':`  → obtido: ${t.g} | esperado: ${t.e}`)); });
