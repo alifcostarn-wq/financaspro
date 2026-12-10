@@ -1098,6 +1098,88 @@ button.ia-l:focus-visible{box-shadow:inset 3px 0 0 var(--blue)}
 .inv-tbl .pos{color:var(--green)}
 .inv-tbl tfoot td{font-weight:700;color:var(--t1);border-top:1px solid var(--line2);border-bottom:none}
 .dk-cat-l small{color:var(--t3);font-size:10px;margin-left:4px}
+/* ── Investimentos › Desafios de poupança ── */
+.inv-vistas{margin-bottom:16px}
+.inv-t-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:9px;background:var(--green-dim);color:var(--green);font:700 10px 'JetBrains Mono',monospace;line-height:16px;text-align:center}
+.inv-t-n:empty{display:none}
+.dz-card{margin-bottom:16px}
+.dz-hd{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.dz-emo{font-size:26px;line-height:1;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--surface2);flex-shrink:0}
+.dz-tit{flex:1 1 200px;min-width:0}
+.dz-tit h2{margin:0;font-size:15px;color:var(--t1);font-weight:700}
+.dz-tit .dash-sub{margin-top:2px}
+.dz-acoes{display:flex;gap:6px;flex-wrap:wrap}
+.dz-prog{margin:14px 0 10px}
+.dz-prog-n{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--t2);margin-bottom:6px}
+.dz-prog-n b{font:700 18px 'JetBrains Mono',monospace;color:var(--green)}
+.dz-prog-n .dz-pct{font:700 13px 'JetBrains Mono',monospace;color:var(--t1)}
+.dz-barra{height:12px;border-radius:8px;background:var(--surface3);overflow:hidden;position:relative}
+.dz-barra > i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--marca-a),var(--marca-b));transition:width .5s ease}
+.dz-barra > s{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);opacity:.9}
+.dz-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.dz-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:var(--surface2);border:1px solid var(--line);font-size:11.5px;color:var(--t2)}
+.dz-chip b{color:var(--t1)}
+.dz-chip.fogo{border-color:color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--amber)}
+.dz-chip.bom{border-color:color-mix(in srgb,var(--green) 45%,var(--line));color:var(--green)}
+.dz-chip.ruim{border-color:color-mix(in srgb,var(--red) 45%,var(--line));color:var(--red)}
+.dz-prox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface2);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:var(--r2);padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--t2)}
+.dz-prox > span{flex:1 1 220px}
+.dz-prox b{color:var(--t1)}
+.dz-prox .n{font-family:'JetBrains Mono',monospace;color:var(--green);font-weight:700}
+.dz-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.dz-grade.mini{grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:4px}
+.dz-c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:4px 2px;border-radius:9px;border:1px solid var(--line);background:var(--surface1);color:var(--t2);font:inherit;cursor:pointer;transition:transform .12s,background .15s,border-color .15s}
+.dz-c b{font:700 12px 'JetBrains Mono',monospace;color:var(--t1)}
+.dz-c small{font:500 10px 'JetBrains Mono',monospace;color:var(--t3);white-space:nowrap}
+.dz-grade.mini .dz-c{min-height:30px;border-radius:6px}
+.dz-grade.mini .dz-c b{font-size:9.5px;font-weight:600;color:var(--t3)}
+.dz-c:hover,.dz-c:focus-visible{border-color:var(--green);transform:translateY(-1px);outline:none}
+.dz-c.agora{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
+.dz-c.atras{border-color:color-mix(in srgb,var(--amber) 55%,var(--line));border-style:dashed}
+.dz-c.ok{background:linear-gradient(135deg,color-mix(in srgb,var(--marca-a) 85%,transparent),color-mix(in srgb,var(--marca-b) 70%,transparent));border-color:transparent}
+.dz-c.ok b,.dz-c.ok small{color:#06281a}
+.dz-grade.mini .dz-c.ok b{color:#06281a}
+.dz-c.ok::after{content:'✓';position:absolute;top:2px;right:5px;font-size:10px;font-weight:800;color:#06281a}
+.dz-grade.mini .dz-c.ok::after{display:none}
+.dz-c.pop{animation:dzPop .35s ease}
+@keyframes dzPop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.dz-leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:var(--t3)}
+.dz-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.dz-leg .l-ok{background:linear-gradient(135deg,var(--marca-a),var(--marca-b));border-color:transparent}
+.dz-leg .l-agora{border-color:var(--cyan)}
+.dz-leg .l-atras{border:1px dashed var(--amber)}
+.dz-conqs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.dz-bdg{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:20px;background:var(--surface2);border:1px solid var(--line);font-size:11px;color:var(--t2)}
+.dz-bdg span{font-size:15px;line-height:1}
+.dz-bdg.off{opacity:.38;filter:grayscale(1)}
+.dz-bdg.on{border-color:color-mix(in srgb,var(--amber) 50%,var(--line));color:var(--t1)}
+.dz-fim{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--r2);margin-bottom:12px;background:color-mix(in srgb,var(--green) 12%,var(--surface1));border:1px solid color-mix(in srgb,var(--green) 40%,var(--line));color:var(--t1);font-size:13px}
+.dz-fim span{font-size:24px}
+.dz-modelos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.dz-mod{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface1);color:var(--t2);font:inherit;font-size:11.5px;cursor:pointer;transition:border-color .15s,transform .12s}
+.dz-mod:hover,.dz-mod:focus-visible{border-color:var(--green);transform:translateY(-2px);outline:none}
+.dz-mod .e{font-size:24px;line-height:1;margin-bottom:4px}
+.dz-mod b{color:var(--t1);font-size:13px}
+.dz-mod .t{margin-top:4px;font:600 11px 'JetBrains Mono',monospace;color:var(--green)}
+.dz-nota{margin-top:14px}
+.dzf-tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.dzf-tipo{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:var(--r2);border:1px solid var(--line);background:var(--surface1);color:var(--t2);font:inherit;font-size:10.5px;font-weight:600;cursor:pointer;text-align:center}
+.dzf-tipo span{font-size:20px;line-height:1}
+.dzf-tipo[aria-checked="true"]{border-color:var(--green);background:var(--green-dim);color:var(--t1)}
+.dzf-tipo:disabled{cursor:default;opacity:.45}
+.dzf-tipo[aria-checked="true"]:disabled{opacity:1}
+.dzf-previa{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:10px 14px;font-size:12px;color:var(--t2);line-height:1.7}
+.dzf-previa b{color:var(--t1);font-family:'JetBrains Mono',monospace}
+.dzf-previa .g{color:var(--green);font-size:15px}
+.dzf-previa:empty{display:none}
+.dz-festa{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);z-index:9999;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:14px;background:var(--surface3);border:1px solid color-mix(in srgb,var(--amber) 55%,var(--line));box-shadow:0 12px 40px rgba(0,0,0,.45);color:var(--t1);font-size:13px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:92vw}
+.dz-festa.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.dz-festa > span{font-size:28px;line-height:1}
+.dz-festa small{display:block;color:var(--t2);font-size:11.5px}
+.dz-confete{position:fixed;top:-12px;z-index:9998;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:dzCai linear forwards}
+@keyframes dzCai{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+@media (prefers-reduced-motion:reduce){.dz-c.pop{animation:none}.dz-confete{display:none}.dz-barra > i{transition:none}}
+@media (max-width:768px){.dz-grade{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}.dz-acoes .btn{padding:6px 10px}}
 .inv-isento{margin-top:14px}
 .ip-ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,210px));gap:12px;margin-bottom:16px}
 .ip-num{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
@@ -3944,12 +4026,22 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
 <div class="page" id="page-invest">
   <div class="topbar">
     <div class="topbar-left"><h1>Investimentos</h1><p>Suas aplicações, quanto rendem por mês e quanto podem render</p></div>
-    <div class="topbar-right inv-ctrl">
+    <div class="topbar-right inv-ctrl" id="inv-ctrl-carteira">
       <button class="btn btn-ghost" onclick="abrirInvTaxas(this)">Taxas de referência</button>
       <button class="btn btn-ghost" onclick="novoLancTipo('Resgate', this)">↙ Resgatar</button>
       <button class="btn btn-green" onclick="abrirAtivoForm(null, this)">+ Nova aplicação</button>
     </div>
+    <div class="topbar-right inv-ctrl" id="inv-ctrl-desafios" style="display:none">
+      <button class="btn btn-green" onclick="abrirDesafioForm(null, null, this)">+ Novo desafio</button>
+    </div>
   </div>
+
+  <div class="toggle-row inv-vistas" role="tablist" aria-label="Carteira ou desafios">
+    <div class="tgl active" id="inv-t-carteira" role="tab" tabindex="0" aria-selected="true" onclick="setInvVista('carteira')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setInvVista('carteira')}">📈 Carteira</div>
+    <div class="tgl" id="inv-t-desafios" role="tab" tabindex="0" aria-selected="false" onclick="setInvVista('desafios')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setInvVista('desafios')}">🎯 Desafios <span class="inv-t-n" id="inv-t-desafios-n"></span></div>
+  </div>
+
+  <div id="inv-v-carteira">
 
   <!-- 1. A carteira em quatro números -->
   <div class="kpi-grid cols4 inv-kpis">
@@ -4017,6 +4109,23 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
     </div>
     <div class="dash-vazio" id="inv-proj-vazio" style="display:none">Cadastre uma aplicação ou informe um aporte por mês para ver a projeção.</div>
   </section>
+  </div><!-- /inv-v-carteira -->
+
+  <!-- ── Desafios de poupança: dados próprios, não mexem em saldos nem nos cálculos ── -->
+  <div id="inv-v-desafios" style="display:none">
+    <div class="kpi-grid cols4 inv-kpis">
+      <div class="kpi g"><div class="kpi-label">Guardado nos desafios</div><div class="kpi-val g" id="dzk-guard">R$ 0,00</div><div class="dk-nota" id="dzk-guard-nota"></div></div>
+      <div class="kpi c"><div class="kpi-label">Desafios ativos</div><div class="kpi-val c" id="dzk-ativos">0</div><div class="dk-nota" id="dzk-ativos-nota"></div></div>
+      <div class="kpi a"><div class="kpi-label">Melhor sequência</div><div class="kpi-val" id="dzk-seq">—</div><div class="dk-nota" id="dzk-seq-nota"></div></div>
+      <div class="kpi b"><div class="kpi-label">Conquistas</div><div class="kpi-val b" id="dzk-conq">0</div><div class="dk-nota" id="dzk-conq-nota"></div></div>
+    </div>
+    <div id="dz-lista"></div>
+    <section class="card inv-card">
+      <div class="dash-card-hd"><div><h2 class="card-title" id="dz-mod-tit">Escolha um desafio</h2><div class="dash-sub">Comece pequeno: o importante é não quebrar a sequência</div></div></div>
+      <div class="dz-modelos" id="dz-modelos"></div>
+      <p class="dash-sub dz-nota">Os desafios ficam guardados à parte: marcar um depósito aqui não cria lançamento e não muda seus saldos, investimentos nem relatórios. Separe o dinheiro de verdade (numa conta, caixinha ou aplicação) e risque aqui para acompanhar.</p>
+    </section>
+  </div>
 </div>
 
 <!-- ───── KANBAN ───── -->
@@ -5032,6 +5141,33 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
 </div>
 
 <!-- Modal: taxas de referência dos investimentos -->
+<!-- Modal: Desafio de poupança -->
+<div class="overlay" id="m-desafio" style="display:none" onclick="cmoOut(event,'m-desafio')">
+  <div class="modal" style="max-width:560px" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <div><h2 id="dzf-tit">Novo desafio</h2><div class="card-sub">Um jeito leve de criar o hábito de guardar</div></div>
+      <button class="btn btn-ghost btn-xs" onclick="closeM('m-desafio')" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-bd">
+      <div id="dzf-err" class="alert alert-r" style="display:none;margin-bottom:12px"></div>
+      <div class="dzf-tipos" id="dzf-tipos" role="radiogroup" aria-label="Tipo de desafio"></div>
+      <div class="form-grid cols2" style="margin:12px 0">
+        <div class="fg" style="grid-column:1 / -1"><label for="dzf-nome">Nome</label><input type="text" id="dzf-nome" maxlength="60" oninput="dzPrevia()"></div>
+        <div class="fg" id="dzf-meta-fg"><label for="dzf-meta">Quanto quer juntar</label><input type="number" id="dzf-meta" min="0" step="50" placeholder="0,00" oninput="dzPrevia()"></div>
+        <div class="fg" id="dzf-base-fg"><label for="dzf-base" id="dzf-base-lbl">Valor da semana 1</label><input type="number" id="dzf-base" min="0" step="0.5" placeholder="0,00" oninput="dzPrevia()"></div>
+        <div class="fg" id="dzf-qtd-fg"><label for="dzf-qtd" id="dzf-qtd-lbl">Número de depósitos</label><input type="number" id="dzf-qtd" min="2" max="400" step="1" oninput="dzPrevia()"></div>
+        <div class="fg" id="dzf-freq-fg"><label for="dzf-freq">Frequência</label><select id="dzf-freq" onchange="dzPrevia()"><option value="semana">Toda semana</option><option value="mes">Todo mês</option></select></div>
+        <div class="fg"><label for="dzf-ini">Começa em</label><input type="date" id="dzf-ini" onchange="dzPrevia()"></div>
+      </div>
+      <div class="dzf-previa" id="dzf-previa" aria-live="polite"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost btn-cancel" onclick="closeM('m-desafio')">Cancelar</button>
+      <button class="btn btn-green" id="dzf-ok" onclick="salvarDesafio()">Começar desafio</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="m-inv-taxas" style="display:none" onclick="cmoOut(event,'m-inv-taxas')">
   <div class="modal" style="max-width:480px" onclick="event.stopPropagation()">
     <div class="modal-hd">
@@ -10708,7 +10844,293 @@ function renderInvest(){
   renderInvComposicao(ativas, V);
   renderInvRendimentos();
   renderInvProjecao();
+  renderDesafios();   // só a aba Desafios (dados próprios); não entra em nenhum número acima
 }
+// ── DESAFIOS DE POUPANÇA (Investimentos › Desafios) ──
+// Dados próprios em d.desafios. Marcar um depósito aqui NÃO cria lançamento e não entra em
+// saldo, investimento, orçamento nem relatório: é só o acompanhamento do hábito de guardar.
+const DZ_TIPOS = {
+  s52:  { nome:'Desafio das 52 semanas', curto:'52 semanas', e:'📅', desc:'Semana 1 guarda 1×, semana 2 guarda 2×… até a semana 52. Começa bem leve.', base:1, baseLbl:'Valor da semana 1' },
+  s52i: { nome:'52 semanas invertido', curto:'Invertido', e:'🔄', desc:'Começa pelo maior valor, quando a motivação está alta, e vai ficando leve até o fim.', base:1, baseLbl:'Valor da semana 1 do desafio normal' },
+  d365: { nome:'Desafio dos 365 dias', curto:'365 dias', e:'☀️', desc:'Um depósito por dia, crescendo de pouquinho em pouquinho. Ótimo para criar o hábito.', base:0.05, baseLbl:'Valor do dia 1' },
+  env:  { nome:'Desafio dos envelopes', curto:'Envelopes', e:'✉️', desc:'Envelopes numerados. Sorteie um, guarde o valor dele e risque. Sem ordem nem data.', base:1, qtd:100, baseLbl:'Valor do envelope 1', qtdLbl:'Número de envelopes' },
+  meta: { nome:'Minha meta', curto:'Meta própria', e:'🎯', desc:'Diga quanto quer juntar e em quantos depósitos. O app divide em partes iguais.', meta:1200, qtd:12, freq:'mes', qtdLbl:'Número de depósitos' },
+};
+const DZ_UN = { dia:['dia','dias','seguidos'], semana:['semana','semanas','seguidas'], mes:['mês','meses','seguidos'] };
+const DZ_SEQ = { dia:[7, 30], semana:[4, 12], mes:[3, 6] };
+const dzC2 = v => Math.round((+v || 0) * 100) / 100;
+const dzIso = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+const dzData = iso => new Date(iso + 'T00:00:00');
+const dzDias = (a, b) => Math.round((dzData(b) - dzData(a)) / 864e5);
+const dzCurto = v => Math.abs(v) >= 1000 ? 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits:1 }) + ' mil'
+  : 'R$ ' + v.toLocaleString('pt-BR', Number.isInteger(v) ? {} : { minimumFractionDigits:2, maximumFractionDigits:2 });
+function dzUnidade(dz){ return dz.tipo === 'd365' ? 'dia' : dz.tipo === 'meta' ? (dz.freq === 'mes' ? 'mes' : 'semana') : 'semana'; }
+function dzTemAgenda(dz){ return dz.tipo !== 'env'; }
+// em que "casa" (0, 1, 2…) do calendário do desafio cai a data
+function dzIdx(dz, iso, un = dzUnidade(dz)){
+  if(un === 'mes'){ const a = dzData(dz.inicio), b = dzData(iso); return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() - (b.getDate() < a.getDate() ? 1 : 0); }
+  const d = dzDias(dz.inicio, iso); return un === 'dia' ? d : Math.floor(d / 7);
+}
+// data prevista do depósito n (1, 2, 3…)
+function dzDataCasa(dz, n, un = dzUnidade(dz)){
+  const dt = dzData(dz.inicio);
+  if(un === 'mes') dt.setMonth(dt.getMonth() + n - 1); else dt.setDate(dt.getDate() + (n - 1) * (un === 'dia' ? 1 : 7));
+  return dzIso(dt);
+}
+// as casas do desafio: número e valor de cada depósito
+function dzCasas(dz){
+  const b = +dz.base || 0, cs = [];
+  if(dz.tipo === 's52')  for(let i = 1; i <= 52; i++) cs.push({ n:i, v:dzC2(b * i) });
+  if(dz.tipo === 's52i') for(let i = 1; i <= 52; i++) cs.push({ n:i, v:dzC2(b * (53 - i)) });
+  if(dz.tipo === 'd365') for(let i = 1; i <= 365; i++) cs.push({ n:i, v:dzC2(b * i) });
+  if(dz.tipo === 'env'){ const q = Math.max(1, Math.round(+dz.qtd || 0)); for(let i = 1; i <= q; i++) cs.push({ n:i, v:dzC2(b * i) }); }
+  if(dz.tipo === 'meta'){
+    const q = Math.max(1, Math.round(+dz.qtd || 0)), meta = +dz.meta || 0, p = Math.floor(meta / q * 100) / 100;
+    for(let i = 1; i <= q; i++) cs.push({ n:i, v:i < q ? p : dzC2(meta - p * (q - 1)) });
+  }
+  return cs;
+}
+function dzSituacao(dz, hj = today()){
+  const casas = dzCasas(dz), m = dz.marcados || {}, un = dzUnidade(dz), agenda = dzTemAgenda(dz);
+  const total = dzC2(casas.reduce((x, c) => x + c.v, 0));
+  const feitas = casas.filter(c => m[c.n]);
+  const guardado = dzC2(feitas.reduce((x, c) => x + c.v, 0));
+  const pct = total > 0 ? guardado / total * 100 : 0;
+  const idxHoje = dzIdx(dz, hj, un), comecou = hj >= dz.inicio;
+  const esperadas = agenda ? Math.max(0, Math.min(casas.length, idxHoje + 1)) : 0;
+  const valorEsperado = dzC2(casas.slice(0, esperadas).reduce((x, c) => x + c.v, 0));
+  const dif = feitas.length - esperadas;
+  const concluido = casas.length > 0 && feitas.length === casas.length;
+  const prox = agenda ? casas.find(c => !m[c.n]) || null : null;
+  // sequência: períodos seguidos (dias, semanas ou meses do desafio) com pelo menos um depósito
+  const per = new Set(Object.values(m).filter(Boolean).map(iso => dzIdx(dz, iso, un)));
+  let k = idxHoje; if(!per.has(k)) k--;
+  let seq = 0; while(per.has(k)){ seq++; k--; }
+  let melhor = 0, run = 0, ant = null;
+  [...per].sort((a, b) => a - b).forEach(i => { run = ant !== null && i === ant + 1 ? run + 1 : 1; melhor = Math.max(melhor, run); ant = i; });
+  return { casas, total, guardado, pct, falta:dzC2(total - guardado), nFeitas:feitas.length, n:casas.length, un, agenda, idxHoje, comecou,
+    esperadas, valorEsperado, dif, concluido, prox, seq, melhorSeq:Math.max(melhor, seq), fim:agenda && casas.length ? dzDataCasa(dz, casas.length, un) : null };
+}
+function dzConquistas(dz, s = dzSituacao(dz)){
+  const [a, b] = DZ_SEQ[s.un], u = DZ_UN[s.un];
+  return [
+    { id:'primeiro', e:'🌱', t:'Primeiro depósito', ok:s.nFeitas >= 1 },
+    { id:'p25', e:'🥉', t:'25% do caminho', ok:s.pct >= 25 },
+    { id:'p50', e:'🥈', t:'Metade do caminho', ok:s.pct >= 50 },
+    { id:'p75', e:'🥇', t:'75% do caminho', ok:s.pct >= 75 },
+    { id:'seqA', e:'🔥', t:`${a} ${u[1]} ${u[2]}`, ok:s.melhorSeq >= a },
+    { id:'seqB', e:'⚡', t:`${b} ${u[1]} ${u[2]}`, ok:s.melhorSeq >= b },
+    { id:'adiant', e:'🚀', t:'Adiantado', ok:s.agenda && s.comecou && s.dif >= 1 && !s.concluido },
+    { id:'mil', e:'💰', t:'R$ 1.000 guardados', ok:s.guardado >= 1000 },
+    { id:'p100', e:'🏆', t:'Desafio concluído', ok:s.concluido },
+  ].map(c => ({ ...c, on:c.ok || !!(dz.conq || {})[c.id] }));
+}
+function desafiosDe(d){ return Array.isArray(d.desafios) ? d.desafios : []; }
+
+let _invVista = 'carteira';
+function setInvVista(v){
+  _invVista = v === 'desafios' ? 'desafios' : 'carteira';
+  const des = _invVista === 'desafios', $ = id => document.getElementById(id);
+  if(!$('inv-v-carteira')) return;
+  $('inv-v-carteira').style.display = des ? 'none' : '';
+  $('inv-v-desafios').style.display = des ? '' : 'none';
+  $('inv-ctrl-carteira').style.display = des ? 'none' : '';
+  $('inv-ctrl-desafios').style.display = des ? '' : 'none';
+  [['carteira', !des], ['desafios', des]].forEach(([k, on]) => { const t = $('inv-t-' + k); t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+  if(des) renderDesafios(); else renderInvest();
+}
+
+function renderDesafios(){
+  const d = gs(), hj = today(), lista = desafiosDe(d);
+  const sits = lista.map(dz => ({ dz, s:dzSituacao(dz, hj) }));
+  const ativos = sits.filter(x => !x.s.concluido);
+  const guard = dzC2(sits.reduce((x, y) => x + y.s.guardado, 0));
+  const nAt = document.getElementById('inv-t-desafios-n'); if(nAt) nAt.textContent = ativos.length || '';
+  if(!document.getElementById('dz-lista')) return;
+  set('dzk-guard', fmtR(guard));
+  const totAt = ativos.reduce((x, y) => x + y.s.total, 0);
+  set('dzk-guard-nota', lista.length ? `${sits.reduce((x, y) => x + y.s.nFeitas, 0)} depósitos marcados` : 'comece um desafio abaixo');
+  set('dzk-ativos', String(ativos.length));
+  set('dzk-ativos-nota', ativos.length ? `meta de ${fmtR(totAt)}` : sits.length ? 'todos concluídos 🎉' : '');
+  const top = sits.slice().sort((a, b) => b.s.seq - a.s.seq)[0];
+  set('dzk-seq', top && top.s.seq ? `🔥 ${top.s.seq}` : '—');
+  set('dzk-seq-nota', top && top.s.seq ? `${DZ_UN[top.s.un][top.s.seq > 1 ? 1 : 0]} ${top.s.seq > 1 ? DZ_UN[top.s.un][2] : DZ_UN[top.s.un][2].replace(/s$/, '')} · ${top.dz.nome}` : 'guarde hoje para começar');
+  const cq = sits.map(x => dzConquistas(x.dz, x.s));
+  const on = cq.reduce((x, l) => x + l.filter(c => c.on).length, 0), tot = cq.reduce((x, l) => x + l.length, 0);
+  set('dzk-conq', `${on}`); set('dzk-conq-nota', tot ? `de ${tot} possíveis` : '');
+  document.getElementById('dz-lista').innerHTML = sits.map((x, i) => dzCardHtml(x.dz, x.s, cq[i], hj)).join('');
+  set('dz-mod-tit', lista.length ? 'Começar outro desafio' : 'Escolha um desafio');
+  document.getElementById('dz-modelos').innerHTML = Object.entries(DZ_TIPOS).map(([k, t]) => {
+    const tot = dzSituacao({ tipo:k, base:t.base, qtd:t.qtd, meta:t.meta, freq:t.freq, inicio:hj, marcados:{} }, hj).total;
+    return `<button type="button" class="dz-mod" data-tipo="${k}" onclick="abrirDesafioForm(null,'${k}',this)"><span class="e" aria-hidden="true">${t.e}</span><b>${escH(t.nome)}</b><span>${escH(t.desc)}</span><span class="t">${k === 'meta' ? 'você escolhe o valor' : 'ex.: ' + fmtR(tot) + ' no final'}</span></button>`;
+  }).join('');
+}
+
+function dzCardHtml(dz, s, cq, hj){
+  const t = DZ_TIPOS[dz.tipo] || DZ_TIPOS.meta, m = dz.marcados || {}, u = DZ_UN[s.un];
+  const mini = s.n > 120, rotCasa = dz.tipo === 'env' ? 'Envelope' : s.un === 'dia' ? 'Dia' : s.un === 'mes' ? 'Mês' : 'Semana';
+  const agora = s.agenda && s.comecou && s.idxHoje < s.n ? s.idxHoje + 1 : 0;
+  const sub = [t.curto, s.agenda ? `${fmtDataBR(dz.inicio)} a ${fmtDataBR(s.fim)}` : `${s.n} envelopes`].join(' · ');
+  const chips = [];
+  if(s.seq) chips.push(`<span class="dz-chip fogo" title="Períodos seguidos com depósito">🔥 <b>${s.seq}</b> ${u[s.seq > 1 ? 1 : 0]} ${s.seq > 1 ? u[2] : u[2].replace(/s$/, '')}</span>`);
+  if(s.agenda && !s.concluido){
+    if(!s.comecou) chips.push(`<span class="dz-chip">⏳ começa em ${fmtDataBR(dz.inicio)}</span>`);
+    else if(s.dif >= 0) chips.push(`<span class="dz-chip bom">✅ ${s.dif > 0 ? `adiantado ${s.dif} ${s.dif > 1 ? 'depósitos' : 'depósito'}` : 'em dia'}</span>`);
+    else chips.push(`<span class="dz-chip ruim">⏰ ${-s.dif > 1 ? `faltam ${-s.dif} depósitos` : 'falta 1 depósito'} para ficar em dia</span>`);
+  }
+  chips.push(`<span class="dz-chip">${s.nFeitas} de ${s.n} ${dz.tipo === 'env' ? 'envelopes' : 'depósitos'}</span>`);
+  if(s.melhorSeq > s.seq) chips.push(`<span class="dz-chip">recorde: ${s.melhorSeq} ${u[1]}</span>`);
+  let prox = '';
+  if(s.concluido) prox = `<div class="dz-fim"><span aria-hidden="true">🏆</span><div><b>Desafio concluído!</b> Você juntou ${fmtR(s.guardado)}. Que tal começar o próximo?</div></div>`;
+  else if(dz.tipo === 'env') prox = `<div class="dz-prox"><span>Faltam <b>${s.n - s.nFeitas}</b> envelopes · <span class="n">${fmtR(s.falta)}</span> para completar</span><button class="btn btn-green btn-sm" onclick="sortearEnvelope('${dz.id}')">🎲 Sortear envelope</button></div>`;
+  else if(s.prox){
+    const quando = dzDataCasa(dz, s.prox.n, s.un), atras = quando < hj && s.dif < 0;
+    prox = `<div class="dz-prox"><span>Próximo: <b>${rotCasa} ${s.prox.n}</b> · <span class="n">${fmtR(s.prox.v)}</span> · ${atras ? 'era para ' : ''}${fmtDataBR(quando)}${s.dif < 0 && s.comecou ? ` · para ficar em dia: <b>${fmtR(dzC2(s.valorEsperado - s.casas.slice(0, s.esperadas).filter(c => m[c.n]).reduce((x, c) => x + c.v, 0)))}</b>` : ''}</span><button class="btn btn-green btn-sm" onclick="marcarDesafio('${dz.id}',${s.prox.n})">✓ Guardei ${fmtR(s.prox.v)}</button></div>`;
+  }
+  const grade = s.casas.map(c => {
+    const ok = !!m[c.n], cls = ['dz-c', ok ? 'ok' : '', c.n === agora ? 'agora' : '', !ok && s.agenda && s.comecou && c.n <= s.esperadas && c.n !== agora ? 'atras' : ''].filter(Boolean).join(' ');
+    const tit = `${rotCasa} ${c.n}: ${fmtR(c.v)}${s.agenda ? ' · ' + fmtDataBR(dzDataCasa(dz, c.n, s.un)) : ''}${ok ? ` · guardado em ${fmtDataBR(m[c.n])} (clique para desmarcar)` : ' · clique para marcar'}`;
+    return `<button type="button" class="${cls}" data-n="${c.n}" aria-pressed="${ok}" title="${escH(tit)}" aria-label="${escH(tit)}" onclick="marcarDesafio('${dz.id}',${c.n})"><b>${c.n}</b>${mini ? '' : `<small>${dzCurto(c.v)}</small>`}</button>`;
+  }).join('');
+  const marcaEsp = s.agenda && s.comecou && !s.concluido && s.total > 0 ? `<s style="left:${Math.min(100, s.valorEsperado / s.total * 100).toFixed(2)}%" title="Onde você deveria estar hoje: ${fmtR(s.valorEsperado)}"></s>` : '';
+  return `<section class="card dz-card" id="dz-${dz.id}" data-dz="${dz.id}">
+    <div class="dz-hd"><div class="dz-emo" aria-hidden="true">${t.e}</div>
+      <div class="dz-tit"><h2>${escH(dz.nome)}</h2><div class="dash-sub">${escH(sub)}</div></div>
+      <div class="dz-acoes"><button class="btn btn-ghost btn-sm" onclick="abrirDesafioForm('${dz.id}',null,this)">Editar</button><button class="btn btn-ghost btn-sm" onclick="excluirDesafio('${dz.id}')" aria-label="Excluir o desafio ${escH(dz.nome)}">Excluir</button></div></div>
+    <div class="dz-prog"><div class="dz-prog-n"><span><b class="dz-guard">${fmtR(s.guardado)}</b> de ${fmtR(s.total)}</span><span class="dz-pct">${s.pct.toLocaleString('pt-BR', { maximumFractionDigits:1 })}%</span></div>
+      <div class="dz-barra" role="progressbar" aria-label="Progresso do desafio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(s.pct)}"><i style="width:${Math.min(100, s.pct).toFixed(2)}%"></i>${marcaEsp}</div></div>
+    <div class="dz-chips">${chips.join('')}</div>
+    ${prox}
+    <div class="dz-grade${mini ? ' mini' : ''}">${grade}</div>
+    <div class="dz-leg" aria-hidden="true"><span><i class="l-ok"></i>Guardado</span>${s.agenda ? `<span><i class="l-agora"></i>${s.un === 'dia' ? 'Hoje' : s.un === 'mes' ? 'Este mês' : 'Esta semana'}</span><span><i class="l-atras"></i>Ficou para trás</span>` : ''}${mini ? '<span>Passe o mouse num dia para ver o valor</span>' : ''}</div>
+    <div class="dz-conqs" aria-label="Conquistas">${cq.map(c => `<span class="dz-bdg ${c.on ? 'on' : 'off'}" title="${c.on ? 'Conquistada' : 'Ainda não'}: ${escH(c.t)}"><span aria-hidden="true">${c.e}</span>${escH(c.t)}</span>`).join('')}</div>
+  </section>`;
+}
+
+function marcarDesafio(id, n){
+  const d = gs(), dz = desafiosDe(d).find(x => x.id === id); if(!dz) return;
+  const antes = dzConquistas(dz).filter(c => c.on).map(c => c.id);
+  dz.marcados = dz.marcados || {};
+  const marcou = !dz.marcados[n];
+  if(marcou) dz.marcados[n] = today(); else delete dz.marcados[n];
+  const s = dzSituacao(dz), novas = marcou ? dzConquistas(dz, s).filter(c => c.ok && !antes.includes(c.id)) : [];
+  dz.conq = dz.conq || {}; novas.forEach(c => { dz.conq[c.id] = today(); });
+  ss(d);
+  renderDesafios();
+  if(!marcou) return;
+  const cel = document.querySelector(`#dz-${CSS.escape(id)} .dz-c[data-n="${n}"]`); if(cel) cel.classList.add('pop');
+  const casa = s.casas.find(c => c.n === n);
+  if(novas.length){
+    const c = novas.find(x => x.id === 'p100') || novas[novas.length - 1];
+    dzFesta(c.e, c.id === 'p100' ? 'Desafio concluído!' : 'Nova conquista: ' + c.t, `+${fmtR(casa ? casa.v : 0)} · ${fmtR(s.guardado)} guardados no total`, true);
+  } else dzFesta('💚', `+${fmtR(casa ? casa.v : 0)} guardados`, s.seq > 1 ? `🔥 ${s.seq} ${DZ_UN[s.un][1]} ${DZ_UN[s.un][2]} · ${s.pct.toLocaleString('pt-BR', { maximumFractionDigits:1 })}% do desafio` : `${s.pct.toLocaleString('pt-BR', { maximumFractionDigits:1 })}% do desafio`, false);
+}
+function sortearEnvelope(id){
+  const d = gs(), dz = desafiosDe(d).find(x => x.id === id); if(!dz) return;
+  const livres = dzCasas(dz).filter(c => !(dz.marcados || {})[c.n]); if(!livres.length) return;
+  const c = livres[Math.floor(Math.random() * livres.length)];
+  const cel = document.querySelector(`#dz-${CSS.escape(id)} .dz-c[data-n="${c.n}"]`);
+  document.querySelectorAll(`#dz-${CSS.escape(id)} .dz-c.agora`).forEach(e => e.classList.remove('agora'));
+  if(cel){ cel.classList.add('agora', 'pop'); cel.scrollIntoView({ block:'nearest', behavior:'smooth' }); cel.focus({ preventScroll:true }); }
+  dzFesta('🎲', `Envelope ${c.n}: guarde ${fmtR(c.v)}`, 'Depois de guardar, clique no envelope para riscar', false);
+}
+let _dzFestaT = null;
+function dzFesta(emoji, titulo, sub, confete){
+  let el = document.getElementById('dz-festa');
+  if(!el){ el = document.createElement('div'); el.id = 'dz-festa'; el.className = 'dz-festa'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+  el.innerHTML = `<span aria-hidden="true">${emoji}</span><div><b>${escH(titulo)}</b><small>${escH(sub)}</small></div>`;
+  requestAnimationFrame(() => el.classList.add('on'));
+  clearTimeout(_dzFestaT); _dzFestaT = setTimeout(() => el.classList.remove('on'), confete ? 4200 : 2600);
+  if(confete && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const cores = ['#00d97e', '#22d3ee', '#ffd43b', '#f06595', '#4dabf7', '#cc5de8'];
+    for(let i = 0; i < 60; i++){
+      const p = document.createElement('i'); p.className = 'dz-confete';
+      p.style.left = Math.random() * 100 + 'vw'; p.style.background = cores[i % cores.length];
+      p.style.animationDuration = (1.6 + Math.random() * 1.6) + 's'; p.style.animationDelay = Math.random() * .4 + 's';
+      document.body.appendChild(p); setTimeout(() => p.remove(), 3800);
+    }
+  }
+}
+function excluirDesafio(id){
+  const d = gs(), dz = desafiosDe(d).find(x => x.id === id); if(!dz) return;
+  if(!confirm(`Excluir o desafio "${dz.nome}"? Os depósitos marcados nele também saem (nada muda nos seus saldos).`)) return;
+  d.desafios = desafiosDe(d).filter(x => x.id !== id); ss(d); renderDesafios();
+}
+
+// ── formulário ──
+let _dzEditId = null, _dzTipo = 's52';
+function abrirDesafioForm(id, tipo, origem){
+  const dz = id ? desafiosDe(gs()).find(x => x.id === id) : null, $ = x => document.getElementById(x);
+  _dzEditId = dz ? dz.id : null; _dzTipo = dz ? dz.tipo : (DZ_TIPOS[tipo] ? tipo : 's52');
+  const t = DZ_TIPOS[_dzTipo];
+  set('dzf-tit', dz ? 'Editar desafio' : 'Novo desafio');
+  set('dzf-ok', dz ? 'Salvar' : 'Começar desafio');
+  $('dzf-nome').value = dz ? dz.nome : t.nome;
+  $('dzf-base').value = dz ? dz.base ?? '' : t.base ?? '';
+  $('dzf-qtd').value = dz ? dz.qtd ?? '' : t.qtd ?? '';
+  $('dzf-meta').value = dz ? dz.meta ?? '' : t.meta ?? '';
+  $('dzf-freq').value = dz ? dz.freq || 'semana' : t.freq || 'semana';
+  $('dzf-ini').value = dz ? dz.inicio : today();
+  $('dzf-err').style.display = 'none';
+  dzFormTipo(_dzTipo, true);
+  openM('m-desafio', origem);
+  animarAberturaModal(document.getElementById('m-desafio'), origem);
+}
+function dzFormTipo(tipo, manterValores){
+  const $ = x => document.getElementById(x), antigo = DZ_TIPOS[_dzTipo];
+  if(!manterValores){
+    const t = DZ_TIPOS[tipo];
+    if(!$('dzf-nome').value.trim() || $('dzf-nome').value === antigo.nome) $('dzf-nome').value = t.nome;
+    $('dzf-base').value = t.base ?? ''; $('dzf-qtd').value = t.qtd ?? ''; $('dzf-meta').value = t.meta ?? ''; $('dzf-freq').value = t.freq || 'semana';
+  }
+  _dzTipo = tipo;
+  const t = DZ_TIPOS[tipo];
+  $('dzf-tipos').innerHTML = Object.entries(DZ_TIPOS).map(([k, x]) => `<button type="button" class="dzf-tipo" role="radio" data-tipo="${k}" aria-checked="${k === tipo}"${_dzEditId ? ' disabled' : ''} onclick="dzFormTipo('${k}')"><span aria-hidden="true">${x.e}</span>${escH(x.curto)}</button>`).join('');
+  $('dzf-meta-fg').style.display = tipo === 'meta' ? '' : 'none';
+  $('dzf-freq-fg').style.display = tipo === 'meta' ? '' : 'none';
+  $('dzf-base-fg').style.display = tipo === 'meta' ? 'none' : '';
+  $('dzf-qtd-fg').style.display = tipo === 'env' || tipo === 'meta' ? '' : 'none';
+  set('dzf-base-lbl', t.baseLbl || 'Valor inicial');
+  set('dzf-qtd-lbl', t.qtdLbl || 'Quantidade');
+  dzPrevia();
+}
+function dzLerForm(){
+  const $ = x => document.getElementById(x), tipo = _dzTipo;
+  const o = { tipo, nome:$('dzf-nome').value.trim(), inicio:$('dzf-ini').value };
+  if(tipo === 'meta'){ o.meta = dzC2($('dzf-meta').value); o.qtd = Math.round(+$('dzf-qtd').value || 0); o.freq = $('dzf-freq').value === 'mes' ? 'mes' : 'semana'; }
+  else { o.base = dzC2($('dzf-base').value); if(tipo === 'env') o.qtd = Math.round(+$('dzf-qtd').value || 0); }
+  let erro = '';
+  if(!o.nome) erro = 'Dê um nome ao desafio.';
+  else if(!/^\d{4}-\d{2}-\d{2}$/.test(o.inicio || '')) erro = 'Escolha a data de início.';
+  else if(tipo === 'meta' && !(o.meta > 0)) erro = 'Informe quanto quer juntar.';
+  else if(tipo !== 'meta' && !(o.base > 0)) erro = 'Informe um valor maior que zero.';
+  else if((tipo === 'meta' || tipo === 'env') && !(o.qtd >= 2 && o.qtd <= 400)) erro = 'Use de 2 a 400 ' + (tipo === 'env' ? 'envelopes.' : 'depósitos.');
+  else if(tipo === 'meta' && o.meta / o.qtd < 0.01) erro = 'Cada depósito precisa ser de pelo menos R$ 0,01.';
+  return { o, erro };
+}
+function dzPrevia(){
+  const el = document.getElementById('dzf-previa'); if(!el) return;
+  const { o, erro } = dzLerForm();
+  if(erro){ el.innerHTML = ''; return; }
+  const s = dzSituacao({ ...o, marcados:{} }, o.inicio), vs = s.casas.map(c => c.v);
+  const min = Math.min(...vs), max = Math.max(...vs);
+  el.innerHTML = `No final você terá <b class="g">${fmtR(s.total)}</b><br>`
+    + `${s.n} depósitos ${min === max ? `de <b>${fmtR(min)}</b>` : `de <b>${fmtR(min)}</b> a <b>${fmtR(max)}</b>`}`
+    + (s.agenda ? ` · ${s.un === 'dia' ? 'um por dia' : s.un === 'mes' ? 'um por mês' : 'um por semana'} · termina em <b>${fmtDataBR(s.fim)}</b>` : ' · na ordem que você quiser');
+}
+function salvarDesafio(){
+  const { o, erro } = dzLerForm(), err = document.getElementById('dzf-err');
+  if(erro){ err.textContent = erro; err.style.display = ''; return; }
+  const d = gs(); d.desafios = desafiosDe(d);
+  if(_dzEditId){
+    const dz = d.desafios.find(x => x.id === _dzEditId); if(!dz) return closeM('m-desafio');
+    Object.assign(dz, o, { tipo:dz.tipo });
+    const n = dzCasas(dz).length; Object.keys(dz.marcados || {}).forEach(k => { if(+k > n) delete dz.marcados[k]; });
+  } else d.desafios.push({ id:uid(), ...o, marcados:{}, conq:{}, criadoEm:today() });
+  ss(d); closeM('m-desafio');
+  if(_invVista !== 'desafios') setInvVista('desafios'); else renderDesafios();
+}
+
 function renderInvAvisos(d, ativas, cfg){
   const el = document.getElementById('inv-avisos');
   if(!el) return;
