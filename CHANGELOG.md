@@ -4,6 +4,32 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-10] Novo módulo: Diagnóstico
+
+Novo item **Diagnóstico** no menu (logo abaixo de Relatórios). Ele lê os lançamentos, contas, cartões, dívidas e metas que você já tem e explica, em linguagem simples, para onde está indo o seu dinheiro e o que fazer para melhorar. É só leitura: nada é gravado e nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Resumo em poucas frases**: quanto entrou, quanto saiu, quanto foi investido e quanto sobrou; as 3 categorias que mais pesam; se os gastos subiram ou caíram e o que puxou; e quanto dá para economizar seguindo as recomendações.
+- **Indicadores** com a comparação com o período anterior: Recebeu, Gastou, Investiu, Sobrou e Guardou da renda (referência de 20%).
+- **O que fazer para melhorar**: recomendações em ordem de prioridade (Urgente, Importante, Oportunidade), cada uma com o porquê, um atalho para a tela certa e a **economia estimada por mês**. Regras: contas em atraso, gastar mais do que ganha, dívidas acima do limite, categorias acima da meta, gastos que subiram ou são novos, guardar menos de 20%, reserva de emergência abaixo de 3 meses, parcelas pesando na próxima fatura, assinaturas, gastos por escolha acima de 30%, maiores gastos sem meta e despesas sem categoria.
+- **Potencial de economia** por mês e por ano, sem contar duas vezes a mesma categoria.
+- **Para onde vai o dinheiro**: as categorias com média por mês, % das despesas e tendência (▲▼, estável ou novo). Toque numa categoria para abrir as subcategorias.
+- **Necessidades, desejos e investimento** comparados com a regra 50/30/20 (mesma classificação do Orçamento).
+- **O que mais mudou**: os gastos que mais subiram e os que caíram, por subcategoria.
+- **Gastos que se repetem**: contas recorrentes e o que aparece quase todo mês com o mesmo valor, com destaque para as assinaturas. Compras parceladas não entram.
+- **Cartão, parcelas e dívidas**: quanto das despesas vai no cartão, parcelas da próxima fatura e dos próximos 12 meses, parcelas de dívidas e quantos meses a reserva cobre.
+- **Contas e metas**: contas em atraso (as mesmas de Contas a Pagar) e cada meta do orçamento contra o gasto médio.
+- Períodos: Este mês, Mês passado, 3, 6 e 12 meses. Os períodos longos usam meses fechados, para a média não cair por causa de um mês pela metade.
+
+### Alterado
+- Menu lateral ganhou o item Diagnóstico.
+
+### Melhorado
+- Funciona no celular (indicadores em 2 colunas, cartões empilhados) e no tema claro.
+- Novo `tests/test-diagnostico.js` com 41 verificações, incluindo a que confere que nada é gravado e que os números batem com os lançamentos.
+
+---
+
 ## [2026-12-10] Fluxo de Caixa: expandir e retrair as categorias
 
 O demonstrativo do Fluxo de Caixa agora abre e fecha as linhas, como os grupos de uma planilha. É só apresentação, os valores não mudam.
