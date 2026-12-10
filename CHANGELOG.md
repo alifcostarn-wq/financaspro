@@ -4,6 +4,28 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-10] Apuração mensal, matriz por conta, gráfico de uma categoria e medidores de metas
+
+Mais quatro ideias das planilhas (J-Fin e orçamento do provedor), no mesmo estilo de demonstrativo da Apuração do ano. Elas só mostram de outro jeito os números que o app já calcula. Nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Apuração mensal** (Relatórios › Visão Anual): três meses lado a lado (por padrão o mês passado, este e o próximo). Cada um mostra receitas, despesas e resultado realizados, depois a receber, a pagar e a realizar, e por último o previsto. Os botões ‹ › e "Hoje" mudam os meses, inclusive na virada do ano. As três tabelas têm sempre as mesmas linhas, para os valores ficarem alinhados.
+- **Mês a mês por conta e forma de pagamento** (Relatórios › Por Categoria): cada conta ou cartão × os 12 meses, com total, média e %. Segue o "Só pendente" e a categoria em foco da matriz de categorias, e ordena clicando no título da coluna. Com "compras no cartão" ligado, cada compra aparece no cartão em que foi feita.
+- **Uma categoria no ano** (Orçamento › Matriz): gráfico com o realizado (barras) e o orçado (linha) de cada mês da categoria escolhida, com o resumo do ano e o % do orçado até o mês atual. O mês acima do orçado fica em vermelho. Escolha a categoria no seletor ou clicando no nome dela na matriz.
+- **Metas atingidas** (Orçamento › Visão Geral): três medidores em meia-lua.
+  - Receitas recebidas sobre a previsão, com a parte a receber mais clara.
+  - Orçamento de despesas usado (pago + pendente): verde até 80%, amarelo até 100% e vermelho acima disso.
+  - Investimento feito sobre a meta.
+  - Sem meta no mês, o medidor avisa.
+
+### Alterado
+- Na Matriz do Orçamento, o nome da categoria agora é clicável e abre o gráfico dela.
+
+### Melhorado
+- 26 verificações novas em `tests/test-demonstrativos.js`, que agora tem 68. Os números conferem com a Apuração do ano, com a matriz de categorias e com o resumo do orçamento.
+
+---
+
 ## [2026-12-10] Relatórios: "Apuração do ano" e matriz de categorias no estilo de demonstrativo
 
 Ideias dos demonstrativos da planilha J-Fin (Apuração e Grupos e Subgrupos), feitas do zero no visual Noite Clara. As tabelas só reorganizam os lançamentos que já existem. Nenhuma regra de cálculo mudou.
