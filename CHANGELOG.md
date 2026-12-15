@@ -4,6 +4,40 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-15] Contas a Pagar: nova baixa parcial depois da primeira
+
+### Corrigido
+- **Depois de uma baixa parcial, a conta só oferecia "Pagar o restante".** Agora dá para registrar outra baixa parcial, quantas vezes precisar, até quitar a conta.
+- O campo de valor vazio mostrava um aviso errado de "a mais (juros/multa)". Não mostra mais.
+
+### Implementado
+- **"+ Nova baixa parcial"** na conta "Parcial", em dois lugares:
+  - no rodapé do detalhe, ao lado de "✓ Pagar o restante";
+  - no menu ⋯ da lista.
+
+  O botão abre o pagamento com o valor em branco e o cursor no campo. A janela mostra o que já foi pago e o que falta ("Já pago R$ 345,93 em 1 pagamento · falta R$ 854,07").
+- **"O que vai pagar agora?"** no topo da janela de pagamento, em toda conta:
+  - **Pagar tudo** (ou **Tudo o que falta**, se a conta já tem pagamento): preenche o valor que quita a conta, por exemplo "R$ 854,07 · quita a conta".
+  - **Só uma parte:** deixa o valor em branco, com o aviso "Digite quanto vai pagar agora. O que faltar de R$ 854,07 continua em aberto.", e o botão vira "Registrar baixa parcial".
+  - A escolha acompanha o valor digitado: um valor menor marca "Só uma parte" e o valor que falta marca "Tudo o que falta".
+  - Com valor menor, a janela continua perguntando como registrar ("Baixa parcial" já marcada ou "Quitar com desconto") e mostra quanto vai faltar.
+
+### Melhorado
+- **Botão de confirmar sempre à vista.** A janela de pagamento agora tem cabeçalho e rodapé fixos. Em tela baixa, como a de um notebook, só o meio rola.
+- **Teclado:** as setas trocam entre "Tudo o que falta" e "Só uma parte" sem tirar o foco da escolha.
+- **Celular:** no detalhe da conta parcial, "+ Nova baixa parcial" e "✓ Pagar o restante" ficam lado a lado, numa linha só.
+
+### Testes
+- `tests/test-baixa-parcial.js` passou de 31 para 49 verificações. Agora cobre:
+  - a escolha no topo e "Só uma parte" sem valor;
+  - a 2ª e a 3ª baixa parcial, pelo detalhe e pelo menu ⋯;
+  - o teclado e a quitação depois de três pagamentos;
+  - o botão de confirmar à vista numa tela de 650 px de altura.
+- `tests/test-botoes-destaque.js` agora espera a transição de cor terminar antes de medir. Com a máquina ocupada, ele às vezes lia a cor no meio da troca de tema.
+- Suíte completa: 895/895.
+
+---
+
 ## [2026-12-07] Contas a Pagar: baixa parcial
 
 ### Corrigido

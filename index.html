@@ -1365,6 +1365,11 @@ td.cc-trava{width:44px;text-align:center;color:var(--t3)}
 .cpd-tot b{color:var(--t1);font-family:'JetBrains Mono',monospace;font-weight:600}
 .cpd-ft{flex-wrap:wrap}
 .cpd-ft .cpd-esq{margin-right:auto}
+.cpd-ft .cpd-pg{display:flex;gap:8px}   /* conta parcial: "nova baixa parcial" e "pagar o restante" juntos */
+@media (max-width:560px){
+  .cpd-ft .cpd-pg{flex:1 1 100%}
+  .cpd-ft .cpd-pg .btn{flex:1 1 0;justify-content:center}
+}
 @media (max-width:768px){
   .cpd-info{grid-template-columns:1fr 1fr;gap:12px 14px}
   .cpd-tiles{grid-template-columns:1fr 1fr}
@@ -1806,6 +1811,19 @@ body.theme-light{--fx-ent:#1baf7a;--fx-sai:#eb6834;--fx-total:#2a78d6}
 .pg-op input{margin-top:3px;width:15px;height:15px;accent-color:var(--blue);flex-shrink:0}
 .pg-op b{display:block;font-size:12.5px;color:var(--t1)}
 .pg-op small{display:block;font-size:11px;color:var(--t3);margin-top:1px}
+/* "O que vai pagar agora?": tudo o que falta ou só uma parte (nova baixa parcial) */
+/* cabeçalho e rodapé fixos: em tela baixa só o meio rola, e o botão de confirmar fica sempre à vista */
+#m-pagar .modal{display:flex;flex-direction:column;overflow:hidden}
+#m-pagar .modal-bd{overflow-y:auto;min-height:0;flex:1 1 auto}
+.pg-quanto{margin-bottom:14px}
+.pg-quanto-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pg-q{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border:1px solid var(--line2);border-radius:var(--r2);cursor:pointer;background:var(--surface2)}
+.pg-q:has(input:checked){border-color:var(--blue);background:var(--blue-dim)}
+.pg-q:focus-within{box-shadow:0 0 0 3px var(--blue-dim)}
+.pg-q input{margin-top:2px;width:15px;height:15px;accent-color:var(--blue);flex-shrink:0}
+.pg-q b{display:block;font-size:12.5px;color:var(--t1)}
+.pg-q small{display:block;font-size:11px;color:var(--t3);margin-top:2px;line-height:1.35}
+@media(max-width:400px){.pg-quanto-ops{grid-template-columns:1fr}}
 .cp-parc-pago{font-size:10px;color:var(--blue);font-weight:600}
 .cpd-baixas{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
 .cpd-bx{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -4041,6 +4059,13 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
           <span style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--amber)" id="pg-valor-orig">—</span>
         </div>
         <div class="pg-parciais" id="pg-parciais" style="display:none"></div>
+      </div>
+      <div class="pg-quanto" role="radiogroup" aria-labelledby="pg-quanto-tit">
+        <div class="pg-modo-tit" id="pg-quanto-tit">O que vai pagar agora?</div>
+        <div class="pg-quanto-ops">
+          <label class="pg-q"><input type="radio" name="pg-quanto" value="tudo" checked onchange="setPgQuanto('tudo')"><span><b id="pg-q-tudo-tit">Pagar tudo</b><small id="pg-q-tudo">—</small></span></label>
+          <label class="pg-q"><input type="radio" name="pg-quanto" value="parte" onchange="setPgQuanto('parte')"><span><b>Só uma parte</b><small>baixa parcial · o resto fica em aberto</small></span></label>
+        </div>
       </div>
       <div class="form-grid cols2" style="margin-bottom:12px">
         <div class="fg"><label>Data do pagamento *</label><input type="date" id="pg-data"></div>
@@ -12100,7 +12125,8 @@ function removerLancDaConta(c, d){
 }
 
 // ── Pagamento: abre o modal com data, valor e conta ──
-function pagarConta(id){
+// quanto = 'parte' abre já em "Só uma parte" (nova baixa parcial), com o valor em branco
+function pagarConta(id, quanto){
   const d = gs();
   const c = d.contas.find(x => x.id === id);
   if(!c) return;
@@ -12126,8 +12152,10 @@ function pagarConta(id){
   // conta bancária: a da conta ou, se já foi paga em parte, a do último pagamento
   const cxPadrao = c.caixaId || (bs.length ? bs[bs.length - 1].caixaId || '' : '');
   if(cxPadrao){ const cx = document.getElementById('pg-caixa'); if(cx) cx.value = cxPadrao; }
+  marcarPgQuanto('tudo');
   updPgDif();
   document.getElementById('m-pagar').style.display = 'flex';
+  if(quanto === 'parte'){ setPgQuanto('parte'); document.getElementById('pg-valor').focus(); }
 }
 
 // Abre a aba Cartões na fatura de uma competência
@@ -12155,22 +12183,49 @@ function abrirDivida(id){
 // Valor diferente do que falta pagar: a mais = juros/multa; a menos = baixa parcial (o resto
 // continua em aberto) ou quitação com desconto — a escolha começa em "baixa parcial"
 const modoPagamento = () => document.querySelector('input[name="pg-modo"]:checked')?.value || 'parcial';
+// "O que vai pagar agora?": tudo o que falta (quita a conta) ou só uma parte (baixa parcial: o resto fica em
+// aberto, e dá para fazer quantas baixas parciais quiser). A escolha acompanha o valor digitado.
+const quantoPagamento = () => document.querySelector('input[name="pg-quanto"]:checked')?.value || 'tudo';
+function marcarPgQuanto(q){ const r = document.querySelector(`input[name="pg-quanto"][value="${q}"]`); if(r) r.checked = true; }
+const faltaPagamento = c => baixasConta(c).length ? saldoConta(c) : +(c.valor || 0);
+function setPgQuanto(q){
+  const c = gs().contas.find(x => x.id === document.getElementById('pg-conta-id')?.value);
+  const inp = document.getElementById('pg-valor');
+  if(!c || !inp) return;
+  const falta = faltaPagamento(c), v = parseFloat(inp.value) || 0;
+  marcarPgQuanto(q);
+  if(q === 'tudo') inp.value = falta;
+  else {
+    if(!(v > 0 && v < falta - 0.005)) inp.value = '';   // em branco para digitar quanto vai pagar agora
+    const op = document.querySelector('input[name="pg-modo"][value="parcial"]'); if(op) op.checked = true;
+  }
+  updPgDif();
+}
 function updPgDif(){
   const d = gs();
   const c = d.contas.find(x => x.id === document.getElementById('pg-conta-id')?.value);
   const el = document.getElementById('pg-dif'), modo = document.getElementById('pg-modo'), btn = document.getElementById('pg-btn');
   if(!c || !el) return;
   const pago = parseFloat(document.getElementById('pg-valor')?.value) || 0;
-  const temBaixas = baixasConta(c).length > 0, falta = temBaixas ? saldoConta(c) : +(c.valor || 0);
+  const temBaixas = baixasConta(c).length > 0, falta = faltaPagamento(c);
   const dif  = +(pago - falta).toFixed(2);
   const menor = pago > 0 && dif <= -0.005, parcial = menor && modoPagamento() === 'parcial';
+  if(pago > 0) marcarPgQuanto(menor ? 'parte' : 'tudo');
+  const parteSemValor = !(pago > 0) && quantoPagamento() === 'parte';
+  set('pg-q-tudo-tit', temBaixas ? 'Tudo o que falta' : 'Pagar tudo');
+  set('pg-q-tudo', `${fmtR(falta)} · quita a conta`);
   if(modo) modo.style.display = menor ? 'block' : 'none';
   if(menor){
     set('pg-op-parcial', `Fica como pago em parte: faltam ${fmtR(-dif)}, que continuam em Contas a Pagar.`);
     set('pg-op-desconto', `A conta fica paga, com ${fmtR(-dif)} de desconto.`);
   }
-  if(btn) btn.textContent = parcial ? 'Registrar baixa parcial' : menor ? '✓ Quitar com desconto' : temBaixas ? '✓ Pagar o restante' : '✓ Confirmar Pagamento';
-  if(menor || Math.abs(dif) < 0.005){ el.style.display = 'none'; return; }
+  if(btn) btn.textContent = parcial || parteSemValor ? 'Registrar baixa parcial' : menor ? '✓ Quitar com desconto' : temBaixas ? '✓ Pagar o restante' : '✓ Confirmar Pagamento';
+  if(parteSemValor){
+    el.style.display = 'block';
+    el.innerHTML = `<span style="color:var(--t2)">Digite quanto vai pagar agora. O que faltar de ${fmtR(falta)} continua em aberto.</span>`;
+    return;
+  }
+  if(!(pago > 0) || menor || Math.abs(dif) < 0.005){ el.style.display = 'none'; return; }
   el.style.display = 'block';
   el.innerHTML = `<span style="color:var(--amber)">↑ ${fmtR(dif)} a mais que ${temBaixas ? 'o que falta' : 'o previsto'} (juros/multa)</span>`;
 }
@@ -12800,6 +12855,7 @@ function linhaContaPagar(x, d){
           : parcial ? { r:'✓ Pagar o restante', f:`pagarConta('${c.id}')`, c:'btn-green' }
           : st !== 'Pago' ? { r:'✓ Pagar', f:`pagarConta('${c.id}')`, c:'btn-green' }
           : { r:baixasConta(c).length ? '↩ Desfazer o último pagamento' : '↩ Desfazer pagamento', f:`desfazerPagamento('${c.id}')` },
+        parcial ? { r:'+ Nova baixa parcial', f:`pagarConta('${c.id}','parte')` } : null,
         parcial ? { r:'↩ Desfazer o último pagamento', f:`desfazerPagamento('${c.id}')` } : null,
         { r:'✎ Editar', f:`editConta('${c.id}')` },
         { r:'🔎 Detalhes e parcelas', f:`abrirDetalhePagar('${x.chave}')` },
@@ -13112,7 +13168,10 @@ function acoesDetalhePagar(x){
   const c = x.conta;
   return b('✕ Excluir', `delConta('${c.id}')`, 'btn-red btn-out', true) + b('✎ Editar', `editConta('${c.id}')`)
     + (x.tipo === 'conta-cartao' ? b('💳 Ver fatura do cartão', sai(`abrirFaturaDaConta('${c.id}')`))
-      : x.aberto ? b(x.status === 'Parcial' ? '✓ Pagar o restante' : '✓ Pagar', `pagarConta('${c.id}')`, 'btn-green') : b('↩ Desfazer pagamento', `cpdDesfazerConta('${c.id}')`));
+      : x.aberto ? (x.status === 'Parcial'
+          ? `<span class="cpd-pg">${b('+ Nova baixa parcial', `pagarConta('${c.id}','parte')`)}${b('✓ Pagar o restante', `pagarConta('${c.id}')`, 'btn-green')}</span>`
+          : b('✓ Pagar', `pagarConta('${c.id}')`, 'btn-green'))
+      : b('↩ Desfazer pagamento', `cpdDesfazerConta('${c.id}')`));
 }
 // Desfazer pelo detalhe pede confirmação (o lançamento gerado pelo pagamento sai junto)
 function cpdDesfazerConta(id){

@@ -1,6 +1,7 @@
 // Contas a Pagar: baixa parcial — pagar menos do que o valor não quita a conta; ela fica "Parcial", com o resto
 // em aberto, até o pagamento que completa (ou a quitação com desconto) — hoje = 2026-10-15
 // Luz: R$ 200, vence 20/10 · Aluguel de outubro: R$ 1.500, venceu 05/10 (recorrente)
+// Depois de uma baixa parcial dá para fazer outras: "Só uma parte" no pagamento, "+ Nova baixa parcial" no detalhe e no menu
 const { chromium } = require('./_pw.js');
 const CHART_STUB = `window.Chart=class Chart{constructor(el,cfg){this.canvas=el;this.config=cfg;}destroy(){}};`;
 const DATA = JSON.parse(JSON.stringify(require('./dados-pagar.js')));
@@ -33,9 +34,11 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   // ══ 1. Pagar menos do que o valor: a escolha começa em "baixa parcial" ══
   await p.evaluate(() => pagarConta('luz'));
   eq('modal abre com o valor da conta, sem escolha', `${await p.inputValue('#pg-valor')}|${await vis('#pg-modo')}|${await txt('#pg-btn')}|${await vis('#pg-parciais')}`, '200|false|✓ Confirmar Pagamento|false');
+  eq('no topo, "Pagar tudo" marcado, com o valor que quita', `${await p.evaluate(() => quantoPagamento())}|${await txt('#pg-q-tudo-tit')}|${await txt('#pg-q-tudo')}`, 'tudo|Pagar tudo|R$ 200,00 · quita a conta');
   await p.fill('#pg-valor', '80');
   eq('valor menor: pergunta como registrar, já em "baixa parcial"', `${await vis('#pg-modo')}|${await p.evaluate(() => modoPagamento())}|${await txt('#pg-op-parcial')}|${await txt('#pg-op-desconto')}|${await txt('#pg-btn')}`,
     'true|parcial|Fica como pago em parte: faltam R$ 120,00, que continuam em Contas a Pagar.|A conta fica paga, com R$ 120,00 de desconto.|Registrar baixa parcial');
+  eq('e o topo passa para "Só uma parte" sozinho', await p.evaluate(() => quantoPagamento()), 'parte');
   await p.selectOption('#pg-caixa', 'bk'); await p.fill('#pg-obs', 'metade agora');
   await p.click('#pg-btn');
   eq('baixa parcial: a conta fica "Parcial", com R$ 120 em aberto', await conta('luz'), 'Parcial|120|1|');
@@ -44,7 +47,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
 
   // ══ 2. Na lista ══
   eq('linha: "Parcial", o que falta e o que já foi pago', await linha('Luz'), '2026-10-20 Vence em 5d # Luz # Conta # Moradia Energia # R$ 120,00 falta · de R$ 200,00 # R$ 80,00 pago último em 15/10/2026 🏦 Itaú # Parcial # ⋯');
-  eq('menu: pagar o restante e desfazer o último pagamento', await menu('Luz'), '✓ Pagar o restante,↩ Desfazer o último pagamento,✎ Editar,🔎 Detalhes e parcelas,✕ Excluir');
+  eq('menu: pagar o restante, nova baixa parcial e desfazer o último pagamento', await menu('Luz'), '✓ Pagar o restante,+ Nova baixa parcial,↩ Desfazer o último pagamento,✎ Editar,🔎 Detalhes e parcelas,✕ Excluir');
   const kDepois = await kpis();
   const num = s => parseFloat(s.replace(/[^\d,-]/g, '').replace(',', '.'));
   const [tA, pA, gA] = kAntes.split(' / ').map(num), [tD, pD, gD] = kDepois.split(' / ').map(num);
@@ -57,6 +60,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   // ══ 3. Pagar o restante ══
   await p.evaluate(() => pagarConta('luz'));
   eq('segundo pagamento: mostra o que já foi pago e sugere o que falta, na mesma conta bancária', `${await txt('#pg-parciais')}|${await p.inputValue('#pg-valor')}|${await txt('#pg-btn')}|${await p.inputValue('#pg-caixa')}`, 'Já pago R$ 80,00 em 1 pagamento · falta R$ 120,00|120|✓ Pagar o restante|bk');
+  eq('a escolha mostra o que falta e deixa pagar só mais uma parte', `${await p.evaluate(() => quantoPagamento())}|${await txt('#pg-q-tudo-tit')}|${await txt('#pg-q-tudo')}|${await txt('.pg-q:nth-child(2) b')}`, 'tudo|Tudo o que falta|R$ 120,00 · quita a conta|Só uma parte');
   await p.click('#pg-btn');
   eq('quitada: paga, com o total pago e os dois lançamentos', `${await conta('luz')}|${await lancs('luz')}`, 'Pago|0|2|200|Luz — 1º pagamento=80@2026-10-15+Itaú ; Luz — 2º pagamento (quitação)=120@2026-10-15+Itaú');
   await p.evaluate(() => abrirDetalhePagar('conta:luz'));
@@ -87,7 +91,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   await p.evaluate(() => abrirDetalhePagar('conta:al10'));
   eq('detalhe: situação e valor', await p.evaluate(() => [...document.querySelectorAll('#cpd-corpo .cpd-info > div')].slice(1, 3).map(e => e.innerText.replace(/\s+/g, ' ').trim()).join(' # ')),
     'VALOR R$ 1.500,00 pago R$ 500,00 · falta R$ 1.000,00 # SITUAÇÃO Parcial pago R$ 500,00 de R$ 1.500,00 · venceu há 10 dias');
-  eq('rodapé do detalhe: pagar o restante', await txt('#cpd-ft .btn-green'), '✓ Pagar o restante');
+  eq('rodapé do detalhe: nova baixa parcial e pagar o restante', await txt('#cpd-ft .btn'), '✕ Excluir | ✎ Editar | + Nova baixa parcial | ✓ Pagar o restante');
   await p.evaluate(() => closeM('m-cp-det'));
 
   // ══ 7. Conta com pagamento não se exclui ══
@@ -112,6 +116,50 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
     if(!f){ f = { ...d.contas.find(x => x.id === 'al10'), id:'al11', venc:'2026-11-05', serieNum:11, status:'Pendente', dataPg:'', valorPago:null, valor:1500 }; delete f.pags; d.contas.push(f); }
     f.pags = [{ id:'px', data:'2026-10-15', valor:300, caixaId:'', caixaNome:'', obs:'' }]; ss(d); encerrarRecorrencia('sAlug', true); });
   eq('encerrar a recorrência mantém a futura paga em parte', await p.evaluate(() => gs().contas.filter(x => x.serieId === 'sAlug' && x.venc > today()).map(x => statusConta(x)).join(',')), 'Parcial');
+
+  // ══ 10. Mais de uma baixa parcial: "Só uma parte" quantas vezes quiser ══
+  await p.evaluate(() => { irPagina('contas'); renderContas(); pagarConta('luz'); });
+  await p.fill('#pg-valor', '');
+  eq('campo vazio em "Pagar tudo": sem aviso de juros', `${await vis('#pg-dif')}|${await txt('#pg-btn')}`, 'false|✓ Confirmar Pagamento');
+  await p.check('input[name="pg-quanto"][value="parte"]');
+  eq('"Só uma parte": valor em branco, à espera de quanto vai pagar', `${await p.inputValue('#pg-valor')}|${await txt('#pg-dif')}|${await txt('#pg-btn')}|${await vis('#pg-modo')}`,
+    '|Digite quanto vai pagar agora. O que faltar de R$ 200,00 continua em aberto.|Registrar baixa parcial|false');
+  await p.click('#pg-btn');
+  eq('sem valor não registra nada', `${await conta('luz')}|${await vis('#m-pagar')}`, 'Pendente|200|0||true');
+  await p.fill('#pg-valor', '50'); await p.click('#pg-btn');
+  eq('1ª baixa parcial', await conta('luz'), 'Parcial|150|1|');
+
+  // pelo detalhe: o rodapé oferece outra baixa parcial além de pagar o restante
+  await p.evaluate(() => abrirDetalhePagar('conta:luz'));
+  await p.locator('#cpd-ft button', { hasText:'Nova baixa parcial' }).click();
+  eq('abre o pagamento em "Só uma parte", por cima do detalhe e com o cursor no valor', await p.evaluate(() => {
+    const r = document.getElementById('pg-btn').getBoundingClientRect(), topo = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return [quantoPagamento(), document.getElementById('pg-valor').value, document.activeElement.id, topo && topo.id].join('|'); }), 'parte||pg-valor|pg-btn');
+  eq('mostra o que já foi pago e o que falta', `${await txt('#pg-parciais')}|${await txt('#pg-q-tudo-tit')}|${await txt('#pg-q-tudo')}`, 'Já pago R$ 50,00 em 1 pagamento · falta R$ 150,00|Tudo o que falta|R$ 150,00 · quita a conta');
+  await p.keyboard.type('30');
+  eq('digitando: continua baixa parcial e diz quanto vai faltar', `${await txt('#pg-op-parcial')}|${await txt('#pg-btn')}`, 'Fica como pago em parte: faltam R$ 120,00, que continuam em Contas a Pagar.|Registrar baixa parcial');
+  await p.setViewportSize({ width:1366, height:650 });
+  eq('tela baixa (notebook): o botão de confirmar continua à vista', await p.evaluate(() => { const r = document.getElementById('pg-btn').getBoundingClientRect();
+    const topo = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.bottom <= innerHeight && !!topo && topo.id; }), 'pg-btn');
+  await p.setViewportSize({ width:1400, height:900 });
+  await p.click('#pg-btn');
+  eq('2ª baixa parcial: continua Parcial, com dois lançamentos', `${await conta('luz')}|${await lancs('luz')}`, 'Parcial|120|2||Luz — 1º pagamento=50@2026-10-15 ; Luz — 2º pagamento=30@2026-10-15');
+  eq('o detalhe atualiza com os dois pagamentos', await txt('#cpd-corpo .cpd-baixas + .cpd-tot'), 'Pago: R$ 80,00 de R$ 200,00 Falta: R$ 120,00');
+  await p.evaluate(() => closeM('m-cp-det'));
+
+  // pelo menu ⋯ da lista
+  await p.click('tr.cp-clic[data-chave="conta:luz"] .cp-mais');
+  await p.locator('#cp-acoes-pop button', { hasText:'Nova baixa parcial' }).click();
+  eq('o menu ⋯ abre a terceira baixa parcial', `${await vis('#m-pagar')}|${await p.evaluate(() => quantoPagamento())}|${await p.inputValue('#pg-valor')}`, 'true|parte|');
+  // pelo teclado as setas trocam a opção sem tirar o foco do grupo
+  await p.focus('input[name="pg-quanto"][value="parte"]'); await p.keyboard.press('ArrowLeft');
+  eq('seta: "Tudo o que falta" preenche o que falta, e o foco fica na escolha', `${await p.evaluate(() => quantoPagamento())}|${await p.inputValue('#pg-valor')}|${await p.evaluate(() => document.activeElement.name)}|${await txt('#pg-btn')}`, 'tudo|120|pg-quanto|✓ Pagar o restante');
+  await p.keyboard.press('ArrowRight');
+  eq('e "Só uma parte" volta a deixar o valor em branco', `${await p.evaluate(() => quantoPagamento())}|${await p.inputValue('#pg-valor')}`, 'parte|');
+  await p.fill('#pg-valor', '120');
+  eq('digitar tudo o que falta volta para "Tudo o que falta"', `${await p.evaluate(() => quantoPagamento())}|${await txt('#pg-btn')}`, 'tudo|✓ Pagar o restante');
+  await p.click('#pg-btn');
+  eq('o pagamento do que faltava quita a conta (3 pagamentos)', `${await conta('luz')}|${await lancs('luz')}`, 'Pago|0|3|200|Luz — 1º pagamento=50@2026-10-15 ; Luz — 2º pagamento=30@2026-10-15 ; Luz — 3º pagamento (quitação)=120@2026-10-15');
 
   eq('sem erros de JS', errs.join(' ; '), '');
   let ok=0; T.forEach(t=>{ if(t.ok) ok++; console.log((t.ok?'✓ ':'✗ ')+t.n+(t.ok?'':`  → obtido: ${t.g} | esperado: ${t.e}`)); });

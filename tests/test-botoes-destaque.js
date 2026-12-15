@@ -33,8 +33,13 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
       return Math.round((l1 + .05) / (l2 + .05) * 10) / 10;
     };
   });
-  const medir = (sel, alvo) => p.evaluate(([sel, alvo]) => __contraste(document.querySelector(sel), alvo), [sel, alvo || null]);
-  const estilo = (sel, props) => p.evaluate(([sel, props]) => { const cs = getComputedStyle(document.querySelector(sel)); return props.map(k => cs[k]).join('|'); }, [sel, props]);
+  // .btn tem "transition: all .15s": antes de ler cores, espera as transições (finitas) terminarem
+  // (com a máquina ocupada, a espera fixa às vezes pegava a cor no meio da troca de tema ou do hover)
+  const semTransicao = () => p.evaluate(() => Promise.all(document.getAnimations()
+    .filter(a => isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => {}))));
+  const medir = async (sel, alvo) => { await semTransicao(); return p.evaluate(([sel, alvo]) => __contraste(document.querySelector(sel), alvo), [sel, alvo || null]); };
+  const estilo = async (sel, props) => { await semTransicao();
+    return p.evaluate(([sel, props]) => { const cs = getComputedStyle(document.querySelector(sel)); return props.map(k => cs[k]).join('|'); }, [sel, props]); };
 
   // ── todo "Cancelar" e "Voltar" das janelas usa o estilo novo ──
   eq('todos os "Cancelar"/"Voltar" das janelas com o estilo de destaque', await p.evaluate(() => {
