@@ -156,7 +156,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   eq('vencimentos: faixas somam o aberto', r.aging, 'true|8');
   eq('dívidas zeram no fim', r.dividas, 'true|R$ 2.122,09');
   eq('curva ABC', r.pareto, 'AAAABBCC');
-  eq('orçado × realizado', r.orcado, 'true|Orçado+Realizado');
+  eq('orçado × realizado (receitas e despesas)', r.orcado, 'true|Receita prevista+Receita recebida+Despesa orçada+Despesa realizada');
   eq('compras do cartão por categoria', r.cartao, 'true|true|true');
   eq('personalizado mostra as datas', r.pers, 'true|2024-03|2025-08');
   eq('personalizado aplica', r.persFaixa, true);

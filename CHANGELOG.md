@@ -34,6 +34,353 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
   - o teclado e a quitação depois de três pagamentos;
   - o botão de confirmar à vista numa tela de 650 px de altura.
 - `tests/test-botoes-destaque.js` agora espera a transição de cor terminar antes de medir. Com a máquina ocupada, ele às vezes lia a cor no meio da troca de tema.
+- Suíte completa, já com as mudanças da `main` (PRs #1 a #12): 1186/1186 em 31 arquivos.
+
+---
+
+## [2026-12-10] Novo módulo: Diagnóstico
+
+Novo item **Diagnóstico** no menu (logo abaixo de Relatórios). Ele lê os lançamentos, contas, cartões, dívidas e metas que você já tem e explica, em linguagem simples, para onde está indo o seu dinheiro e o que fazer para melhorar. É só leitura: nada é gravado e nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Resumo em poucas frases**: quanto entrou, quanto saiu, quanto foi investido e quanto sobrou; as 3 categorias que mais pesam; se os gastos subiram ou caíram e o que puxou; e quanto dá para economizar seguindo as recomendações.
+- **Indicadores** com a comparação com o período anterior: Recebeu, Gastou, Investiu, Sobrou e Guardou da renda (referência de 20%).
+- **O que fazer para melhorar**: recomendações em ordem de prioridade (Urgente, Importante, Oportunidade), cada uma com o porquê, um atalho para a tela certa e a **economia estimada por mês**. Regras: contas em atraso, gastar mais do que ganha, dívidas acima do limite, categorias acima da meta, gastos que subiram ou são novos, guardar menos de 20%, reserva de emergência abaixo de 3 meses, parcelas pesando na próxima fatura, assinaturas, gastos por escolha acima de 30%, maiores gastos sem meta e despesas sem categoria.
+- **Potencial de economia** por mês e por ano, sem contar duas vezes a mesma categoria.
+- **Para onde vai o dinheiro**: as categorias com média por mês, % das despesas e tendência (▲▼, estável ou novo). Toque numa categoria para abrir as subcategorias.
+- **Necessidades, desejos e investimento** comparados com a regra 50/30/20 (mesma classificação do Orçamento).
+- **O que mais mudou**: os gastos que mais subiram e os que caíram, por subcategoria.
+- **Gastos que se repetem**: contas recorrentes e o que aparece quase todo mês com o mesmo valor, com destaque para as assinaturas. Compras parceladas não entram.
+- **Cartão, parcelas e dívidas**: quanto das despesas vai no cartão, parcelas da próxima fatura e dos próximos 12 meses, parcelas de dívidas e quantos meses a reserva cobre.
+- **Contas e metas**: contas em atraso (as mesmas de Contas a Pagar) e cada meta do orçamento contra o gasto médio.
+- Períodos: Este mês, Mês passado, 3, 6 e 12 meses. Os períodos longos usam meses fechados, para a média não cair por causa de um mês pela metade.
+
+### Alterado
+- Menu lateral ganhou o item Diagnóstico.
+
+### Melhorado
+- Funciona no celular (indicadores em 2 colunas, cartões empilhados) e no tema claro.
+- Novo `tests/test-diagnostico.js` com 41 verificações, incluindo a que confere que nada é gravado e que os números batem com os lançamentos.
+## [2026-12-10] Investimentos: aba "Desafios" para poupar de forma gamificada
+
+Inspirado no Desafio das 52 semanas (só a ideia, feito do zero no visual Noite Clara). Os desafios guardam os próprios dados à parte (`desafios` no backup): marcar um depósito não cria lançamento e não muda saldos, investimentos, orçamento nem relatórios. Nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Aba Desafios** em Investimentos, ao lado da **Carteira** (a tela de antes, sem mudanças). O botão do topo vira "+ Novo desafio" e a aba mostra quantos desafios estão ativos.
+- **Cinco tipos de desafio**, com prévia do total antes de começar:
+  - **52 semanas**: semana 1 guarda 1×, semana 2 guarda 2×… (valor inicial à escolha; com R$ 1 junta R$ 1.378).
+  - **52 semanas invertido**: começa pelo maior valor e termina leve.
+  - **365 dias**: um depósito por dia, crescendo aos poucos (com R$ 0,05 junta R$ 3.339,75).
+  - **Envelopes**: envelopes numerados, sem ordem nem data, com botão **🎲 Sortear envelope**.
+  - **Minha meta**: quanto quer juntar e em quantos depósitos (por semana ou por mês), em partes iguais.
+- **Grade para riscar** cada depósito com um clique (clicar de novo desmarca). Destaca a semana/dia/mês atual e o que ficou para trás.
+- **Progresso**: barra com o guardado × total e a marca de onde você deveria estar hoje; aviso de "em dia", "adiantado" ou "falta X para ficar em dia" (com o valor); próximo depósito com botão "✓ Guardei".
+- **Sequência 🔥**: semanas (ou dias/meses) seguidas com depósito, e o recorde.
+- **Conquistas**: primeiro depósito, 25%, 50%, 75%, sequências, adiantado, R$ 1.000 guardados e desafio concluído, com comemoração (confete) ao ganhar. Uma conquista ganha não se perde.
+- **Resumo no topo**: guardado nos desafios, desafios ativos, melhor sequência e conquistas.
+- Editar (nome, valores, início) e excluir desafios.
+
+### Alterado
+- Investimentos agora tem duas abas: Carteira e Desafios.
+
+### Melhorado
+- Testes novos: `tests/test-desafios.js`, com 46 verificações, incluindo que nenhum número da Carteira e nenhum outro dado salvo muda ao marcar depósitos. `test-botoes-destaque` passa a contar o "Cancelar" do novo formulário.
+
+---
+
+## [2026-12-10] Fluxo de Caixa: expandir e retrair as categorias
+
+O demonstrativo do Fluxo de Caixa agora abre e fecha as linhas, como os grupos de uma planilha. É só apresentação, os valores não mudam.
+
+### Implementado
+- Clique em **( + ) Entradas** ou **( − ) Saídas** para esconder ou mostrar as categorias do grupo. Fechado, o grupo mostra quantas categorias tem e o total continua aparecendo.
+- Clique numa **categoria** (as que têm a seta ▸) para abrir as **subcategorias** dela, com os valores de cada período, o total e a participação.
+- Botões **⊞ Expandir tudo** (abre os grupos e todas as subcategorias) e **⊟ Retrair tudo** (deixa só saldos e totais).
+- Funciona também pelo teclado (Tab + Enter).
+
+### Alterado
+- A dica embaixo do título explica que dá para expandir e retrair.
+- A escolha de aberto ou fechado continua ao trocar entre Realizado/Previsto e Mensal/Semanal/Diário.
+
+### Melhorado
+- 9 verificações novas em `tests/test-fluxo-caixa.js` (agora 53), incluindo a que confere que as subcategorias somam exatamente a categoria.
+
+---
+
+## [2026-12-10] Fluxo de Caixa no modelo de planilha
+
+O Fluxo de Caixa ganhou um demonstrativo no formato das planilhas clássicas de fluxo de caixa: os períodos nas colunas e as entradas e saídas por categoria nas linhas. É só outra forma de mostrar os mesmos números da tela. Nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Demonstrativo do fluxo de caixa** (Relatórios › Fluxo de Caixa), logo abaixo da conta do caixa:
+  - Linhas como na planilha: Saldo inicial, **( + ) Entradas** por categoria, Total de entradas, **( − ) Saídas** por categoria, Total de saídas, Saldo do período e Saldo final.
+  - Colunas: os meses do ano, as semanas ou os dias do mês, conforme o botão Mensal / Semanal / Diário. No diário aparecem os 31 dias com o dia da semana.
+  - À direita, a coluna **Total** e a **Participação** de cada categoria no total de entradas ou de saídas.
+  - Categorias numeradas ("1 - Moradia", "2 - Alimentação"...) e ordenadas pelo total.
+  - Segue o Realizado / Previsto e a opção de incluir contas, faturas e dívidas em aberto. O período atual fica destacado e a projeção aparece em itálico.
+  - Clicar no título de um período abre as movimentações dele.
+  - Botão **⬇ CSV** que exporta o demonstrativo no mesmo formato.
+
+### Alterado
+- O cartão "Período a período" e os gráficos continuam como estavam, agora abaixo do demonstrativo.
+
+### Melhorado
+- 11 verificações novas em `tests/test-fluxo-caixa.js` (agora 44). Elas conferem que cada coluna do demonstrativo soma exatamente as entradas e saídas do período a período e que os saldos batem com a conta do caixa.
+
+---
+
+## [2026-12-10] Apuração mensal, matriz por conta, gráfico de uma categoria e medidores de metas
+
+Mais quatro ideias das planilhas (J-Fin e orçamento do provedor), no mesmo estilo de demonstrativo da Apuração do ano. Elas só mostram de outro jeito os números que o app já calcula. Nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Apuração mensal** (Relatórios › Visão Anual): três meses lado a lado (por padrão o mês passado, este e o próximo). Cada um mostra receitas, despesas e resultado realizados, depois a receber, a pagar e a realizar, e por último o previsto. Os botões ‹ › e "Hoje" mudam os meses, inclusive na virada do ano. As três tabelas têm sempre as mesmas linhas, para os valores ficarem alinhados.
+- **Mês a mês por conta e forma de pagamento** (Relatórios › Por Categoria): cada conta ou cartão × os 12 meses, com total, média e %. Segue o "Só pendente" e a categoria em foco da matriz de categorias, e ordena clicando no título da coluna. Com "compras no cartão" ligado, cada compra aparece no cartão em que foi feita.
+- **Uma categoria no ano** (Orçamento › Matriz): gráfico com o realizado (barras) e o orçado (linha) de cada mês da categoria escolhida, com o resumo do ano e o % do orçado até o mês atual. O mês acima do orçado fica em vermelho. Escolha a categoria no seletor ou clicando no nome dela na matriz.
+- **Metas atingidas** (Orçamento › Visão Geral): três medidores em meia-lua.
+  - Receitas recebidas sobre a previsão, com a parte a receber mais clara.
+  - Orçamento de despesas usado (pago + pendente): verde até 80%, amarelo até 100% e vermelho acima disso.
+  - Investimento feito sobre a meta.
+  - Sem meta no mês, o medidor avisa.
+
+### Alterado
+- Na Matriz do Orçamento, o nome da categoria agora é clicável e abre o gráfico dela.
+
+### Melhorado
+- 26 verificações novas em `tests/test-demonstrativos.js`, que agora tem 68. Os números conferem com a Apuração do ano, com a matriz de categorias e com o resumo do orçamento.
+
+---
+
+## [2026-12-10] Relatórios: "Apuração do ano" e matriz de categorias no estilo de demonstrativo
+
+Ideias dos demonstrativos da planilha J-Fin (Apuração e Grupos e Subgrupos), feitas do zero no visual Noite Clara. As tabelas só reorganizam os lançamentos que já existem. Nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Apuração do ano** (Relatórios › Visão Anual): os 12 meses nas colunas e o total do ano.
+  - Bloco **realizado**: receitas e despesas realizadas, investido e resultado realizado.
+  - Bloco **a realizar**: contas a receber, contas a pagar e resultado a realizar. Em "a pagar" entram os lançamentos pendentes e também as contas, faturas e parcelas de dívida em aberto, pelo vencimento.
+  - Por último, o **resultado previsto** de cada mês (realizado + a realizar).
+  - Mostra os dois ao mesmo tempo, então não depende do botão Realizado/Previsto. O mês atual fica destacado e há um aviso quando um mês que já passou ainda tem contas a pagar.
+- **Mês a mês por categoria** (Relatórios › Por Categoria) ganhou controles próprios:
+  - **Abrir subcategorias** na própria tabela: pela seta de cada categoria ou por "Abrir subcategorias", que abre todas.
+  - **Só pendente**: o que ainda falta pagar ou receber. Em despesas entram também as contas, faturas e parcelas de dívida em aberto, e o total do mês bate com "Contas a pagar" da Apuração.
+  - **Filtro por conta ou cartão**.
+  - **Ordenar** clicando no título de qualquer coluna (nome, mês ou total). O segundo clique inverte a ordem.
+
+### Alterado
+- As duas tabelas usam um visual de demonstrativo: grade com colunas separadas, linhas zebradas, coluna de rótulos sombreada, total separado e destacado, resultados em faixa, subcategorias recuadas com "└", linhas numeradas, % fora da grade e uma linha de filtros no topo (Período • Conta • Modo • Tipo • Status).
+- A matriz de categorias **deixou de ter o mapa de calor**. Agora o zero aparece apagado e o total fica em destaque.
+- Clicar no nome do mês na matriz agora ordena a tabela. Para analisar um mês, use os botões de mês no topo da tela.
+
+### Melhorado
+- Testes novos: `tests/test-demonstrativos.js`, com 42 verificações. A apuração confere com o Resumo Anual no Realizado e no Previsto.
+
+---
+
+## [2026-12-10] Dashboard: "O mês dia a dia" e "Calendário de contas"
+
+Duas ideias tiradas da planilha J-Fin, feitas do zero no visual do app. Elas só mostram de outro jeito os dados que o app já tinha. Nenhuma regra de cálculo mudou.
+
+### Implementado
+- **Gráfico "O mês dia a dia"**: o valor acumulado de cada dia do mês escolhido (linha cheia) contra o mês anterior (linha tracejada). Dá para alternar entre **Despesas**, **Receitas** e **Saldo**.
+  - O resumo compara até o mesmo dia, por exemplo "Despesas até o dia 15: R$ 4.566,40 · ▲ 2,2% vs R$ 4.469,20 em set". A cor diz se a variação é boa ou ruim (despesa subindo é ruim).
+  - Segue o botão Realizado/Previsto do topo. No Realizado, o mês atual para em hoje; no Previsto, vai até o fim do mês.
+  - O último ponto da linha é sempre igual ao cartão do topo (Receitas, Despesas ou Saldo do mês).
+- **Calendário de contas**: o mês em grade, com quanto falta pagar (vermelho) e receber (verde) em cada dia, e o total do mês no topo.
+  - Entram as contas a pagar, as faturas de cartão e as parcelas de dívida em aberto, mais os lançamentos ainda pendentes ou agendados.
+  - Dia com conta atrasada fica destacado em vermelho e o dia de hoje fica contornado.
+  - Clicar no dia mostra a lista daquele dia, com o botão **Pagar**, que abre o pagamento na aba certa. Clicar de novo fecha a lista.
+  - No celular, cada dia mostra só pontinhos coloridos; o toque mostra os valores.
+
+### Alterado
+- O Dashboard ganhou uma linha nova, logo abaixo de "Receitas e despesas" e "Precisa de atenção".
+
+### Melhorado
+- 20 verificações novas em `tests/test-dashboard.js` (gráfico, calendário, Previsto, celular). A verificação da altura da página passou de 1.500px para 2.000px por causa da linha nova.
+
+---
+
+## [2026-12-10] Orçamento: abas separadas "Metas de Receitas" e "Metas de Despesas"
+
+A antiga aba "Ajustar Metas" misturava tudo num seletor e não deixava criar meta por subcategoria. Agora cada tipo tem a sua aba, e as outras abas ficam só para a análise do orçado × realizado. Nenhuma regra de cálculo mudou e as metas já salvas continuam valendo, no mesmo formato.
+
+### Implementado
+- **Aba "💸 Metas de Despesas"**: lista todas as categorias de despesa com as suas subcategorias. Basta digitar o teto na linha da **categoria** ou da **subcategoria**; grava ao sair do campo e o valor 0 remove a meta.
+  - Cada linha mostra pago, pendente (inclusive contas a pagar da subcategoria), saldo, % usado, média dos últimos 3 meses e situação (No limite, Atenção, Vai estourar, Estourou).
+  - Atalhos só de despesas: copiar do mês anterior, replicar para os próximos meses, sugerir pela média de 3 meses, meta com observação e limpar as despesas do mês.
+  - **Metas de Investimento** ficam numa seção recolhível no fim dessa aba.
+- **Busca de categoria** nas duas abas de metas (acha também pelo nome da subcategoria).
+- Subcategorias sem meta nem movimento ficam recolhidas: o botão "＋ Meta em outra subcategoria" abre todas da categoria.
+
+### Alterado
+- **Aba "Receitas" virou "💰 Metas de Receitas"**, só com a edição das receitas previstas por categoria e por subcategoria (fonte). O gráfico "Receitas: Previsto × Recebido por Fonte" foi para a **Visão Geral**.
+- A aba **"Ajustar Metas" saiu**. Links antigos para ela abrem "Metas de Despesas".
+- Abas de análise primeiro (Visão Geral, Acompanhamento, Anual, Matriz) e depois as duas de metas, separadas por um divisor.
+- Visão Geral, Acompanhamento, Anual e Matriz não editam mais metas: saíram os botões "+ Receita prevista" e "+ Meta de despesa" do cabeçalho, o "Editar receitas" da Visão Geral e o "+ Meta" do Acompanhamento. Os botões "Metas ›" do resumo levam à aba certa.
+- "Limpar mês" agora limpa só o tipo da aba (receitas, ou despesas e investimentos).
+
+### Melhorado
+- A categoria que só tem metas nas subcategorias mostra a soma delas e continua aceitando um teto próprio para a categoria inteira.
+- Testes novos (`tests/test-orcamento-metas.js`, 23 verificações) e testes de receitas e matriz atualizados para as abas novas.
+
+---
+
+## [2026-12-09] Orçamento: matriz do ano, acumulado do ano e receitas no Orçado × Realizado
+
+Ideias trazidas da planilha "ORÇAMENTO MENSAL". Nenhuma regra de cálculo existente mudou: as telas novas só somam o que o Orçamento já calcula mês a mês.
+
+### Implementado
+- **Aba "🗂 Matriz" no Orçamento.** Uma tabela com as categorias nas linhas e os 12 meses nas colunas, com realizado e orçado lado a lado.
+  - Agrupada em Receitas, Despesas e Investimentos, com total de cada grupo e a linha **Resultado** (receitas − despesas − investimentos).
+  - Colunas finais: **Acumulado** (de janeiro até o último mês com realizado), **% atingido** do acumulado e **Total do ano**.
+  - Despesa acima do orçado fica em vermelho; receita que atingiu a previsão fica em verde.
+  - Opções para mostrar só o realizado ou só o orçado e para filtrar por tipo. Clicar num mês abre esse mês na Visão Geral.
+  - No celular a tabela rola de lado e a coluna da categoria fica fixa.
+- **Período no Acompanhamento:** além do mês selecionado, agora dá para ver o **trimestre do mês**, o **acumulado do ano** e o **ano inteiro**, com metas, realizado, pendente, saldo, % e situação somados no período.
+  - O acumulado vai só até o último mês com realizado (no ano atual, no máximo até o mês de hoje). Assim o orçado e o realizado cobrem os mesmos meses.
+
+### Alterado
+- **Relatório "Orçado × Realizado"** (Central de Relatórios) agora mostra receitas e investimentos, além das despesas:
+  - indicadores de receita recebida contra a prevista, despesa realizada contra a orçada e **resultado realizado contra o orçado**;
+  - gráfico com receita prevista, receita recebida, despesa orçada e despesa realizada;
+  - tabela com a coluna Tipo, total de cada tipo, "Diferença a favor" e "% atingido", e o resultado orçado × realizado no rodapé.
+
+### Melhorado
+- No acumulado, trimestre e ano, o botão "+ Meta" do Acompanhamento some, porque ele cria a meta de um mês só.
+- Testes novos (`tests/test-orcamento-matriz.js`, 34 verificações) conferem a matriz, os períodos e o relatório com valores calculados à mão.
+
+---
+
+## [2026-12-09] Orçamento reorganizado: receitas com o mesmo peso das despesas
+
+### Implementado
+- **Aba "💰 Receitas" no Orçamento.** Lista cada fonte de receita (categoria e subcategorias) com Previsto, Recebido, A receber, Falta, % e Situação.
+  - O valor previsto é digitado direto na linha e grava ao sair do campo. Digitar 0 remove a previsão.
+  - Atalhos só de receitas: copiar do mês anterior, replicar para os próximos meses e sugerir pela média recebida em 3 meses (arredonda para baixo).
+  - Gráfico de colunas Previsto × Recebido por fonte.
+  - Fontes que receberam dinheiro sem previsão aparecem como "Não previsto".
+- **Botão "+ Receita prevista"** no topo da tela, ao lado de "+ Meta de despesa". O modal já abre no tipo certo, com título e rótulo próprios.
+- **Quadro do Mês** na Visão Geral: Receitas, Despesas, Investimentos e Saldo, com Previsto, Realizado, Pendente, Projetado e Diferença.
+- **Sem receita prevista no mês**, a tela avisa qual referência está usando (salário das Configurações ou receita recebida) e oferece um botão para transformar esse valor em receita prevista.
+
+### Alterado
+- **Topo do Orçamento:** os 6 indicadores focados em despesa viraram 3 blocos do mesmo tamanho:
+  - **Receitas:** previsto, recebido, a receber e quanto falta entrar;
+  - **Despesas:** orçado, pago, pendente e quanto ainda cabe;
+  - **Saldo do mês:** previsto (receitas − despesas − investimentos), realizado até agora e projetado com os pendentes.
+- **"Renda de referência" saiu da tela.** O texto agora fala em "receita prevista" e só cita o salário quando não há previsão.
+- **Visão Anual:** a tabela ganhou Receita prevista, Receita recebida, Saldo previsto e Saldo realizado. O gráfico mostra as receitas em linhas sobre as colunas de despesa.
+- **Acompanhamento e Ajustar Metas:** as receitas vêm primeiro. O rodapé mostra os totais de receitas, despesas, investimentos e o saldo, e não só as despesas.
+- **Títulos das pizzas e colunas** da Visão Geral deixam claro que são de despesas.
+
+### Melhorado
+- **Leitura do Orçamento:** passa a avisar quando não há receita prevista, quando falta receita para entrar e quando entrou mais que o previsto.
+- **Modal de meta:** mostra a média dos últimos 3 meses também para receitas.
+- **Celular:** os três blocos do resumo ficam um embaixo do outro, sem estourar a largura.
+
+### Regras
+- **Cálculos de despesa iguais.** Realizado, pendente, hierarquia categoria/subcategoria e regra 50/30/20 continuam os mesmos.
+- **Dados salvos compatíveis, sem migração.** As receitas previstas usam as mesmas metas do tipo Receita que já existiam (`orcs`). Metas antigas sem ano continuam valendo.
+
+### Testes
+- Novo `tests/test-orcamento-receitas.js` (44 verificações, no computador e no celular).
+- Suíte completa: 939/939.
+
+---
+
+## [2026-12-09] Relatórios no design "Noite Clara" (só aparência)
+
+### Alterado
+- **Abas dos Relatórios** (Central, Visão Anual, Por Categoria, Despesas Pessoais, Fluxo de Caixa e DRE Mensal, Semanal e Diário):
+  - viraram um controle segmentado, igual ao Realizado/Previsto do Dashboard;
+  - o texto ficou maior (13 px), em Inter;
+  - a Central de Relatórios fica em verde.
+- **Despesas em laranja nos relatórios.** Valores de despesa nas tabelas, no DRE e nos números do topo seguem o laranja do Dashboard, no lugar do vermelho. Quedas e prejuízos continuam com o sinal (−) e as setas ▲/▼.
+- **Números do topo com menos cores.** Só receitas (verde) e despesas (laranja) têm cor. Média, maior despesa, quantidade e demais números ficam em texto claro, sem o amarelo, o roxo e o azul misturados.
+
+### Melhorado
+- **Seletores de período, fonte e comparação:** Inter, cantos de 12 px e campos mais altos.
+- **Botões Previsto e Realizado:** maiores e na fonte nova.
+- **Central de Relatórios:**
+  - o item escolhido no menu virou uma pílula com o ícone em verde;
+  - os títulos ficaram maiores;
+  - os rótulos estão em letra normal, sem tudo em maiúsculas.
+- **Indicadores da Central:**
+  - o que está bom ganha um fundo verde suave, e o que pede atenção um fundo cor de tijolo, no lugar do traço na lateral;
+  - os valores ficaram maiores.
+- **Painel fixado:** blocos com mais respiro e títulos em Sora.
+- **Leitura do Período (Despesas Pessoais):**
+  - saiu a faixa colorida na lateral de cada linha, porque a cor já aparece no texto;
+  - o texto ficou maior.
+- **Tema claro:** recebeu os mesmos ajustes.
+
+### Regras
+- **Nenhuma lógica financeira foi alterada.** A mudança é só CSS no bloco `design-v2`, válida apenas dentro da página de Relatórios. Cálculos, totais, gráficos e dados salvos continuam iguais.
+- **As cores dos gráficos foram mantidas.** São as validadas para daltonismo (`--viz-*`).
+
+### Testes
+- Suíte completa: 895/895.
+
+---
+
+## [2026-12-09] Novo design "Noite Clara" (só aparência)
+
+### Alterado
+- **Paleta mais calma.** O fundo agora é azul-noite (`#070b12`), as superfícies são mais escuras e as bordas mais discretas. O verde da marca ficou mais claro (`#34e3a0`) e aparece nas ações e nas receitas.
+- **Despesas em laranja.** Os números de despesa usam o laranja `#ff9470`, no claro `#c2522e`. O vermelho continua reservado para o que é urgente: vencidas, exclusões e erros.
+- **Tipografia.** Os textos usam **Inter**, os títulos continuam em **Sora** e os valores em **JetBrains Mono**.
+- **Textos secundários mais legíveis.** O cinza dos rótulos ficou mais claro (`#7a8ba3`, antes `#4d6178`) e passa no contraste mínimo.
+
+### Melhorado
+- **Menu lateral:**
+  - o item ativo virou uma pílula arredondada com o ícone em verde, sem o traço na lateral;
+  - o saldo no rodapé fica num cartão.
+- **Cabeçalho das páginas:** título maior (28 px) e mais espaço em volta.
+- **Números do topo:**
+  - cartões com cantos de 16 px, sem a mancha colorida no canto;
+  - valores maiores;
+  - no Dashboard, o "Saldo do mês" ganha destaque em verde suave.
+- **Precisa de atenção:** cada aviso é um cartão. O urgente tem fundo cor de tijolo e o de atenção um contorno âmbar, no lugar do traço lateral.
+- **Botões, campos e janelas:**
+  - cantos mais arredondados e campos mais altos, mais fáceis de tocar;
+  - as janelas têm mais respiro e títulos maiores.
+- **Tabelas:**
+  - mais espaço entre as linhas;
+  - os selos ("Pendente", "Pago") não quebram mais em duas linhas.
+- **Tema claro:** recebeu os mesmos ajustes, com fundo `#f3f6fa` e cartões brancos.
+- **Celular:** as mesmas cores e cantos. As medidas que os testes conferem continuam iguais.
+
+### Implementado (parcelas)
+- **Selo de parcela "3/10" com barrinha de progresso.** A barra fica azul e verde na última parcela. Aparece em:
+  - **Contas a Pagar**, no lugar do selo azul antigo;
+  - **Lançamentos**, embaixo da descrição, em toda descrição que termina em "(3/10)" ou "parcela 3/10";
+  - **Dashboard**, em "Últimos lançamentos".
+- **Detalhe do parcelamento: linha do tempo.** Ao abrir uma conta parcelada (ou dívida, ou recorrência), uma faixa mostra um trecho por parcela:
+  - verde: paga;
+  - amarelo: a próxima;
+  - vermelho: vencida;
+  - meio verde: paga em parte;
+  - cinza: em aberto.
+
+  A parcela aberta fica contornada, e ao passar o mouse aparecem número, data e situação. Fica acima da barra de progresso, que não mudou.
+- **Nova conta parcelada: prévia em destaque.**
+  - No topo da prévia, o valor de cada parcela em letras grandes ("10 × R$ 459,90") e o período ("Ago/2026 → Mai/2027").
+  - Quando o 1º vencimento está no passado, a prévia avisa quantas já venceram ("3 já venceram") e cada uma ganha a marca **venceu** na tabela.
+
+### Regras
+- **Nenhuma lógica financeira foi alterada.**
+  - As cores, fontes e componentes são um bloco de estilo (`<style id="design-v2">`) no fim do `<head>`.
+  - As parcelas usam três funções novas que só montam HTML (`seloParcela`, `seloParcelaDaDesc` e a linha do tempo no detalhe), com os números que o sistema já calculava.
+  - Nada muda nos cálculos, nos totais nem nos dados salvos.
+- **O texto das listas continua igual.** Em Lançamentos e no Dashboard, o número do selo vem do estilo, porque a descrição já traz o "(3/10)".
+- **As cores dos gráficos foram mantidas.** São as validadas para daltonismo (`--viz-*`).
+
+### Testes
+- Novo `tests/test-design-v2.js` (18 verificações), cobrindo:
+  - o bloco de estilo, a fonte e a cor das despesas;
+  - o selo em Contas a Pagar, Lançamentos e Dashboard;
+  - a linha do tempo no detalhe;
+  - o destaque e as parcelas vencidas na prévia.
 - Suíte completa: 895/895.
 
 ---
