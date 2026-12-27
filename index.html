@@ -2102,6 +2102,16 @@ body.theme-light{--fx-ent:#1baf7a;--fx-sai:#eb6834;--fx-total:#2a78d6}
 .pg-q b{display:block;font-size:12.5px;color:var(--t1)}
 .pg-q small{display:block;font-size:11px;color:var(--t3);margin-top:2px;line-height:1.35}
 @media(max-width:400px){.pg-quanto-ops{grid-template-columns:1fr}}
+/* Dívida "só registro": onde deve e quanto, sem parcelas */
+.dv-sec{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:18px 2px 10px;font-size:12px;font-weight:700;color:var(--t1)}
+.dv-sec:first-child{margin-top:0}
+.dv-sec small{font-weight:400;font-size:11px;color:var(--t3)}
+.dv-reg-val{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+.dv-reg-val b{font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--red)}
+.dv-reg-val b.ok{color:var(--green)}
+.dv-reg-val span{font-size:11px;color:var(--t3)}
+.dv-reg-obs{margin-top:8px;font-size:12px;color:var(--t2);white-space:pre-line;overflow-wrap:anywhere}
+.dv-dica{font-size:11px;color:var(--t3);line-height:1.45;margin-bottom:12px}
 .cp-parc-pago{font-size:10px;color:var(--blue);font-weight:600}
 .cpd-baixas{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
 .cpd-bx{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -4917,8 +4927,16 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
 <!-- Modal: Dívida -->
 <div class="overlay" id="m-div" style="display:none" onclick="cmoOut(event,'m-div')">
   <div class="modal" style="max-width:580px" onclick="event.stopPropagation()">
-    <div class="modal-hd"><h2>Nova Dívida</h2><button class="btn btn-ghost btn-xs" onclick="closeM('m-div')">✕</button></div>
+    <div class="modal-hd"><h2 id="m-div-titulo">Nova Dívida</h2><button class="btn btn-ghost btn-xs" onclick="closeM('m-div')">✕</button></div>
     <div class="modal-bd">
+      <div id="d-err" class="form-err" role="alert" style="display:none"></div>
+      <div class="pg-quanto" id="d-modo" role="radiogroup" aria-labelledby="d-modo-tit">
+        <div class="pg-modo-tit" id="d-modo-tit">Como quer controlar esta dívida?</div>
+        <div class="pg-quanto-ops">
+          <label class="pg-q"><input type="radio" name="d-modo" value="parcelas" checked onchange="setModoDiv('parcelas')"><span><b>Com parcelas</b><small>cria as parcelas e leva para Contas a Pagar</small></span></label>
+          <label class="pg-q"><input type="radio" name="d-modo" value="registro" onchange="setModoDiv('registro')"><span><b>Só registrar</b><small>anota onde deve e quanto, sem parcelas</small></span></label>
+        </div>
+      </div>
       <div class="form-grid cols2" style="margin-bottom:12px">
         <div class="fg"><label>Credor / Nome *</label><input type="text" id="d-nome" placeholder="Ex: Banco Itaú"></div>
         <div class="fg"><label>Cor de identificação</label>
@@ -4929,6 +4947,17 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
           </select>
         </div>
       </div>
+      <div id="d-bloco-reg" style="display:none">
+        <div class="form-grid cols2" style="margin-bottom:12px">
+          <div class="fg"><label for="d-reg-hoje">Quanto deve hoje *</label><input type="number" id="d-reg-hoje" step="0.01" min="0" placeholder="0,00"></div>
+          <div class="fg"><label for="d-reg-orig">Valor original (opcional)</label><input type="number" id="d-reg-orig" step="0.01" min="0" placeholder="Igual ao que deve hoje"></div>
+        </div>
+        <div class="form-grid" style="margin-bottom:12px">
+          <div class="fg"><label for="d-reg-obs">Observação</label><textarea id="d-reg-obs" rows="2" placeholder="Ex: negociar em março, contrato 123"></textarea></div>
+        </div>
+        <div class="dv-dica" id="d-reg-dica"></div>
+      </div>
+      <div id="d-bloco-parc">
       <div class="form-grid cols2" style="margin-bottom:12px">
         <div class="fg"><label>Valor Total da Dívida *</label><input type="number" id="d-total" step="0.01" min="0" placeholder="0,00" oninput="calcParcelaDiv()"></div>
         <div class="fg"><label>Número de Parcelas *</label>
@@ -4957,6 +4986,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       <div class="form-grid cols2" style="margin-bottom:12px">
         <div class="fg"><label>Data 1ª Parcela</label><input type="date" id="d-data1"></div>
         <div class="fg"><label>Juros (% a.m.)</label><input type="number" id="d-juros" step="0.01" min="0" placeholder="0,00"></div>
+      </div>
       </div>
     </div>
     <div class="modal-ft">
@@ -6272,6 +6302,7 @@ function openM(id, origem){
     popCaixas('pf-caixa');
     updPagFatPreview();
   }
+  if(id==='m-div'){ resetModalDiv(); }
   if(id==='m-pg-div'){document.getElementById('pgd-data').value=today();}
 }
 function closeM(id){document.getElementById(id).style.display='none'; fecharCalc();}
@@ -8116,9 +8147,10 @@ const RELATORIOS = [
       const fimDe = dv => {
         const ps = (dv.parcelas || []).filter(p => p.status !== 'Pago' && p.venc);
         if(ps.length) return Math.max(hj, ...ps.map(p => absData(p.venc)));
-        return dv.mensal > 0 ? hj + Math.ceil(saldoDivida(dv) / dv.mensal - 1e-9) - 1 : hj + 120;
+        return dv.mensal > 0 ? hj + Math.ceil(saldoDivida(dv) / dv.mensal - 1e-9) - 1 : null;   // só registro: sem previsão de término
       };
-      const ate = Math.min(hj + 59, Math.max(hj + 5, ...divs.map(fimDe)));
+      const fins = divs.map(fimDe), comFim = fins.filter(f => f != null), semFim = fins.length - comFim.length;
+      const ate = Math.min(hj + 59, Math.max(hj + 5, ...comFim));
       const meses = Array.from({ length:ate - hj + 1 }, (_, i) => hj + i);
       const saldoApos = (dv, a) => {
         const ps = (dv.parcelas || []).filter(p => p.status !== 'Pago' && p.venc);
@@ -8128,13 +8160,13 @@ const RELATORIOS = [
       const series = divs.map(dv => meses.map(a => saldoApos(dv, a)));
       const total = +divs.reduce((a, dv) => a + saldoDivida(dv), 0).toFixed(2);
       const mensal = +divs.reduce((a, dv) => a + (+dv.mensal || 0), 0).toFixed(2);
-      const fins = divs.map(fimDe), ultima = fins.length ? Math.max(...fins) : null, primeira = fins.length ? Math.min(...fins) : null;
+      const ultima = comFim.length ? Math.max(...comFim) : null, primeira = comFim.length ? Math.min(...comFim) : null;
       return {
         kpis:[
           kpiCR('Saldo devedor', fmtR(total), `${divs.length} dívida(s) em aberto`),
           kpiCR('Parcelas por mês', fmtR(mensal), 'soma das parcelas mensais'),
           kpiCR('Primeira a terminar', primeira != null ? escHtml(divs[fins.indexOf(primeira)].nome) : '—', primeira != null ? `último pagamento em ${rotuloAbs(primeira, true)}` : ''),
-          kpiCR('Livre de dívidas em', ultima != null ? rotuloAbs(ultima, true) : '—', ultima != null ? `${ultima - hj + 1} meses` : 'sem dívidas', { tom:ultima == null ? 'bom' : '' }),
+          kpiCR('Livre de dívidas em', ultima != null ? rotuloAbs(ultima, true) : '—', (ultima != null ? `${ultima - hj + 1} meses` : semFim ? 'sem previsão' : 'sem dívidas') + (semFim ? ` · ${semFim} só registro, sem parcelas` : ''), { tom:!divs.length ? 'bom' : '' }),
         ],
         grafico:{ labels:meses.map(a => rotuloAbs(a, true)), empilhado:true,
           series:divs.map((dv, k) => ({ nome:dv.nome, dados:series[k], cor:k < 5 ? x.pal.cat[k] : x.pal.outras })) },
@@ -8142,9 +8174,10 @@ const RELATORIOS = [
           linhas:divs.map((dv, k) => { const ps = (dv.parcelas || []).filter(p => p.status !== 'Pago');
             return [dv.nome, celMoeda(saldoDivida(dv)), celMoeda(+dv.mensal || 0),
               { v:ps.length || (dv.mensal ? Math.ceil(saldoDivida(dv) / dv.mensal - 1e-9) : ''), h:ps.length ? String(ps.length) : (dv.mensal ? `~${Math.ceil(saldoDivida(dv) / dv.mensal - 1e-9)} (estimado)` : '—'), num:true },
-              rotuloAbs(fins[k]), dv.juros ? pctCR(dv.juros) + ' a.m.' : '—']; }),
+              fins[k] != null ? rotuloAbs(fins[k]) : '—', dv.juros ? pctCR(dv.juros) + ' a.m.' : '—']; }),
           rodape:['Total', celMoeda(total), celMoeda(mensal), '', ultima != null ? rotuloAbs(ultima) : '', ''] },
-        notas:['Do mês atual em diante. Dívida sem parcelas cadastradas cai pela parcela mensal até o saldo acabar (estimado).'],
+        notas:['Do mês atual em diante. Dívida sem parcelas cadastradas cai pela parcela mensal até o saldo acabar (estimado).',
+          ...(semFim ? ['Dívida "só registro" não tem parcelas: o saldo fica igual em todos os meses e ela não entra na data de quitação.'] : [])],
         vazio:!divs.length ? 'Nenhuma dívida em aberto. 🎉' : '',
       };
     } },
@@ -15855,7 +15888,87 @@ function calcParcelaDiv(){
 
 // ── DÍVIDAS ──
 let _divTarget=null;
+
+// Dívida "só registro": guarda onde deve e quanto, sem parcelas nem parcela mensal. Entra na
+// dívida total e no patrimônio, mas não gera conta a pagar, previsão nem lançamento. Dívida
+// antiga sem parcelas e sem parcela mensal já funcionava assim, então recebe a mesma tela.
+const soRegistro = dv => !(dv.parcelas || []).length && (!!dv.registro || !(+dv.mensal > 0));
+
+let _divRegEdit = null;   // id do registro em edição (null = dívida nova)
+const modoDiv = () => document.querySelector('input[name="d-modo"]:checked')?.value || 'parcelas';
+function setModoDiv(modo){
+  const reg = modo === 'registro';
+  const op = document.querySelector(`input[name="d-modo"][value="${modo}"]`); if(op) op.checked = true;
+  document.getElementById('d-bloco-reg').style.display  = reg ? 'block' : 'none';
+  document.getElementById('d-bloco-parc').style.display = reg ? 'none' : 'block';
+  document.getElementById('d-err').style.display = 'none';
+}
+function resetModalDiv(){
+  _divRegEdit = null;
+  ['d-nome','d-total','d-saldo','d-pagas','d-data1','d-juros','d-reg-hoje','d-reg-orig','d-reg-obs']
+    .forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('d-cor').value = '#ff4d6d';
+  document.getElementById('d-nparc').value = '1';
+  document.getElementById('d-modo').style.display = '';
+  set('m-div-titulo', 'Nova Dívida');
+  set('d-reg-dica', 'Entra na dívida total e no patrimônio. Não cria parcelas, contas a pagar nem lançamentos.');
+  setModoDiv('parcelas');
+  calcParcelaDiv();
+}
+function editarRegistroDiv(id){
+  const dv = gs().divs.find(x => x.id === id);
+  if(!dv || !soRegistro(dv)) return;
+  openM('m-div');
+  _divRegEdit = id;
+  setModoDiv('registro');
+  document.getElementById('d-modo').style.display = 'none';
+  set('m-div-titulo', 'Atualizar Dívida');
+  set('d-reg-dica', 'Pagou uma parte? Diminua o valor de "Quanto deve hoje". Quitou? Coloque 0. Nenhum lançamento é criado.');
+  document.getElementById('d-nome').value = dv.nome || '';
+  document.getElementById('d-cor').value  = dv.cor || '';
+  document.getElementById('d-reg-hoje').value = saldoDivida(dv);
+  document.getElementById('d-reg-orig').value = dv.total || '';
+  document.getElementById('d-reg-obs').value  = dv.obs || '';
+}
+function saveRegistroDiv(){
+  const v = id => document.getElementById(id).value.trim();
+  const nome = v('d-nome'), hoje = parseFloat(v('d-reg-hoje')), orig = parseFloat(v('d-reg-orig')) || 0;
+  const falha = m => { const err = document.getElementById('d-err'); err.textContent = '⚠️ ' + m; err.style.display = 'block'; };
+  if(!nome) return falha('Informe para quem deve.');
+  if(isNaN(hoje) || hoje < 0 || (!hoje && !_divRegEdit)) return falha('Informe quanto deve hoje.');
+  if(orig < 0) return falha('O valor original não pode ser negativo.');
+  const d = gs();
+  let dv = _divRegEdit && d.divs.find(x => x.id === _divRegEdit);
+  if(!dv){ dv = { id:uid(), juros:0, pags:[], ts:Date.now() }; d.divs.push(dv); }
+  // a dívida pode ter crescido: o valor original nunca fica menor que o que se deve hoje
+  Object.assign(dv, { nome, registro:true, saldo:+hoje.toFixed(2), total:+Math.max(orig, hoje).toFixed(2), mensal:0,
+    parcelas:[], cor:v('d-cor') || dv.cor || '#ff4d6d', obs:v('d-reg-obs'), atualizadoEm:today() });
+  ss(d); closeM('m-div'); renderDividas(); refreshAll();
+}
+function cardRegistroDiv(dv){
+  const saldo = saldoDivida(dv), total = +dv.total || 0, pago = +(total - saldo).toFixed(2), p = total > 0 ? pago / total * 100 : 0;
+  return `<div class="debt-card" data-registro="${dv.id}">
+      <div class="debt-hd">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div style="width:12px;height:12px;border-radius:50%;background:${dv.cor};flex-shrink:0"></div>
+          <span style="font-weight:600;color:var(--t1)">${escHtml(dv.nome)}</span>
+          ${saldo > 0 ? '' : '<span class="badge bdg-green" style="font-size:9px">Quitada</span>'}
+        </div>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-ghost btn-xs" onclick="editarRegistroDiv('${dv.id}')">✎ Atualizar</button>
+          <button class="btn btn-red btn-xs" title="Excluir" aria-label="Excluir a dívida ${escAttr(dv.nome)}" onclick="delDiv('${dv.id}')">✕</button>
+        </div>
+      </div>
+      <div class="dv-reg-val"><b class="mono${saldo > 0 ? '' : ' ok'}">${fmtR(saldo)}</b>
+        ${pago > 0 ? `<span>de ${fmtR(total)} · ${fmtR(pago)} já pago</span>` : ''}
+        ${dv.atualizadoEm ? `<span>atualizado em ${fmtDataBR(dv.atualizadoEm)}</span>` : ''}</div>
+      ${dv.obs ? `<div class="dv-reg-obs">${escHtml(dv.obs)}</div>` : ''}
+      ${pago > 0 ? `<div class="prog-track lg" style="margin-top:10px"><div class="prog-fill" style="width:${p}%;background:${dv.cor}"></div></div>` : ''}
+    </div>`;
+}
+
 function saveDiv(){
+  if(modoDiv() === 'registro') return saveRegistroDiv();
   const nome  = document.getElementById('d-nome')?.value?.trim();
   const total = parseFloat(document.getElementById('d-total')?.value)||0;
   const nparc = parseInt(document.getElementById('d-nparc')?.value)||1;
@@ -15926,7 +16039,12 @@ function renderDividas(){
     return;
   }
 
-  lista.innerHTML = d.divs.map(dv=>{
+  // As "só registro" ficam num bloco próprio, com o total, depois das que têm parcelas
+  const regs = d.divs.filter(soRegistro), comParc = d.divs.filter(dv => !soRegistro(dv));
+  const blocoReg = regs.length ? `<div class="dv-sec"><span>Só registro · ${fmtR(regs.reduce((a, dv) => a + saldoDivida(dv), 0))}</span>
+    <small>sem parcelas, fora de Contas a Pagar</small></div>` + regs.map(cardRegistroDiv).join('') : '';
+
+  lista.innerHTML = comParc.map(dv=>{
     const saldoDv = saldoDivida(dv);
     const pago   = dv.total - saldoDv;
     const p      = dv.total>0 ? pago/dv.total*100 : 0;
@@ -16015,7 +16133,7 @@ function renderDividas(){
         </div>
       </div>
     </div>`;
-  }).join('');
+  }).join('') + blocoReg;
 
   // Chart evolução de pagamentos
   const allPags = d.divs.flatMap(dv=>(dv.pags||[]));
@@ -16224,7 +16342,7 @@ function delDiv(id){
   const pagas = (dv.parcelas || []).filter(p => p.status === 'Pago').length;
   const vinc  = d.lancs.filter(l => l.refDivId === id).length;
   if(!confirm(`Excluir a dívida "${dv.nome}"?\n\n`
-    + `• ${(dv.parcelas || []).length} parcela(s), ${pagas} já paga(s)\n`
+    + (soRegistro(dv) ? `• ${fmtR(saldoDivida(dv))} registrados, sem parcelas\n` : `• ${(dv.parcelas || []).length} parcela(s), ${pagas} já paga(s)\n`)
     + (vinc ? `• ${vinc} lançamento(s) de pagamento também serão removidos\n` : '')
     + `\nEsta ação não pode ser desfeita.`)) return;
   (dv.parcelas || []).forEach(p => removerLancDaParcela(p.id, d));

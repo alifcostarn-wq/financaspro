@@ -60,7 +60,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   // ══ 3. Pagar o restante ══
   await p.evaluate(() => pagarConta('luz'));
   eq('segundo pagamento: mostra o que já foi pago e sugere o que falta, na mesma conta bancária', `${await txt('#pg-parciais')}|${await p.inputValue('#pg-valor')}|${await txt('#pg-btn')}|${await p.inputValue('#pg-caixa')}`, 'Já pago R$ 80,00 em 1 pagamento · falta R$ 120,00|120|✓ Pagar o restante|bk');
-  eq('a escolha mostra o que falta e deixa pagar só mais uma parte', `${await p.evaluate(() => quantoPagamento())}|${await txt('#pg-q-tudo-tit')}|${await txt('#pg-q-tudo')}|${await txt('.pg-q:nth-child(2) b')}`, 'tudo|Tudo o que falta|R$ 120,00 · quita a conta|Só uma parte');
+  eq('a escolha mostra o que falta e deixa pagar só mais uma parte', `${await p.evaluate(() => quantoPagamento())}|${await txt('#pg-q-tudo-tit')}|${await txt('#pg-q-tudo')}|${await txt('#m-pagar .pg-q:nth-child(2) b')}`, 'tudo|Tudo o que falta|R$ 120,00 · quita a conta|Só uma parte');
   await p.click('#pg-btn');
   eq('quitada: paga, com o total pago e os dois lançamentos', `${await conta('luz')}|${await lancs('luz')}`, 'Pago|0|2|200|Luz — 1º pagamento=80@2026-10-15+Itaú ; Luz — 2º pagamento (quitação)=120@2026-10-15+Itaú');
   await p.evaluate(() => abrirDetalhePagar('conta:luz'));

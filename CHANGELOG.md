@@ -4,6 +4,30 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-27] Dívidas: só registrar, sem criar parcelas
+
+### Implementado
+- **"Só registrar" em "+ Nova Dívida".** A janela agora pergunta "Como quer controlar esta dívida?":
+  - **Com parcelas:** como já era.
+  - **Só registrar:** anota para quem deve e quanto deve hoje. Valor original e observação são opcionais.
+- **Bloco "Só registro" na aba Dívidas**, com o total e um cartão por dívida: credor, valor, observação e data da última atualização.
+- **"✎ Atualizar"** no cartão, para mudar o valor quando pagar uma parte ou a dívida crescer. O cartão mostra quanto já foi pago; com valor 0, a dívida aparece como "Quitada".
+- O registro soma na dívida total, no saldo devedor e no patrimônio. **Não** cria parcelas, contas a pagar, previsão no fluxo de caixa nem lançamentos, e não conta no pagamento mensal nem no % do salário.
+
+### Alterado
+- Dívidas antigas sem parcelas e sem parcela mensal aparecem no bloco "Só registro" e podem ser atualizadas. Os valores delas não mudam.
+- Relatório "Dívidas: quitação projetada": dívida sem parcelas nem parcela mensal não entra mais na data de quitação. Antes, o relatório inventava uma data dez anos à frente.
+
+### Melhorado
+- A janela "Nova Dívida" abre sempre limpa. Antes, trazia os dados da última dívida digitada.
+
+### Testes
+- Novo `tests/test-divida-registro.js`, com 23 verificações.
+- `tests/test-baixa-parcial.js`: um seletor agora olha só para a janela de pagamento.
+- Suíte completa: 1209 verificações em 32 arquivos.
+
+---
+
 ## [2026-12-15] Contas a Pagar: nova baixa parcial depois da primeira
 
 ### Corrigido
