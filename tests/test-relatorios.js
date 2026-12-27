@@ -132,7 +132,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
     return o;
   });
   eq('aba nova abre a central', r.aba, 'true|true|true');
-  eq('15 relatórios no catálogo e no seletor do celular', r.catalogo, '15|15|15|15');
+  eq('18 relatórios no catálogo e no seletor do celular', r.catalogo, '18|18|18|18');
   eq('padrão: painel executivo, 12 meses, período anterior', r.padrao, 'executivo|u12|anterior');
   eq('períodos', r.periodos, 'mes:Out/26-Out/26(1) mesant:Set/26-Set/26(1) tri:Out/26-Dez/26(3) u3:Ago/26-Out/26(3) u6:Mai/26-Out/26(6) u12:Nov/25-Out/26(12) ano:Jan/26-Dez/26(12) anoant:Jan/25-Dez/25(12) pers:Mar/24-Ago/25(18)');
   eq('comparações: ano passado, anterior, nenhuma', r.comparacoes, 'Nov/24-Out/25 Nov/24-Out/25 null');

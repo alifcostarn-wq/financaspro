@@ -4,6 +4,39 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-27] Dívidas: painel, indicadores e relatórios
+
+### Implementado
+- **Três visões na aba Dívidas:** Painel, Minhas dívidas (a lista de sempre) e Relatórios.
+- **Painel com 5 indicadores novos**, abaixo dos que já existiam: vencidas, próxima parcela, próximos 30 dias, só registro e fim das parcelas.
+- **Quatro quadros no Painel:**
+  - **Para quem você deve:** da maior dívida para a menor, com o peso no total e quanto já foi quitado. Tocar abre a dívida.
+  - **Próximas parcelas:** as vencidas primeiro, com o botão "✓ Pagar".
+  - **Saldo devedor daqui para frente:** quanto falta no fim de cada mês, separando com parcelas e só registro.
+  - **Parcelas por mês:** pago, vencido e a pagar.
+- **Três relatórios novos**, na aba Dívidas e na Central de Relatórios:
+  - **Posição por credor:** valor original, já pago, quanto falta, situação e observação.
+  - **Parcelas a pagar:** as vencidas e as dos próximos 12 meses.
+  - **Pagamentos feitos:** por período, com o que foi pago a mais (juros, multa) ou a menos.
+- Todos têm gráfico, tabela, CSV e impressão. "Quitação projetada" também aparece na aba.
+
+### Alterado
+- A aba Dívidas abre no Painel. Depois de salvar uma dívida, abre em "Minhas dívidas".
+- Dívidas "só registro" entram nos totais e na posição por credor, mas ficam fora das parcelas e da data de término.
+
+### Melhorado
+- Relatório "Quitação projetada": com mais de 5 dívidas, as menores se juntam em "Outras" no gráfico. Antes, ficavam várias séries com o mesmo cinza.
+- Celular: os valores dos indicadores nos relatórios não aparecem mais cortados.
+- "Ver dívida" em Contas a Pagar abre direto na lista.
+
+Nenhuma regra de cálculo mudou: painel e relatórios só leem o que já está cadastrado.
+
+### Testes
+- Novo `tests/test-dividas-painel.js`, com 29 verificações.
+- `tests/test-relatorios.js` e `tests/test-excluir-parcela.js` ajustados às novas visões e ao catálogo de 18 relatórios.
+
+---
+
 ## [2026-12-27] Dívidas: só registrar, sem criar parcelas
 
 ### Implementado

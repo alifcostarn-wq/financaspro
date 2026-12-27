@@ -23,7 +23,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
     return `${dv.nparc}x · total ${dv.total} · saldo ${dv.saldo} · mensal ${dv.mensal} · pagas ${dv.pagas} · ` + dv.parcelas.map(x => `${x.num}/${x.total}:${x.venc.slice(5)}=${x.valor}${x.status === 'Pago' ? '✓' : ''}`).join(' '); });
 
   // ── 1. Pela aba Dívidas: excluir e diminuir a dívida ──
-  await p.evaluate(() => { irPagina('dividas'); toggleParcelas('emp'); });
+  await p.evaluate(() => { irPagina('dividas'); setDivView('lista'); toggleParcelas('emp'); });
   await p.click('#parcelas-emp tbody tr:nth-child(4) .btn-red');   // parcela 4/6 (nov)
   eq('✕ na parcela abre a escolha', `${await aberto('m-del-parc')}|${await txt('#xp-desc')}|${await txt('#xp-valor')}`, 'true|Empréstimo Itaú — parcela 4/6|R$ 400,00');
   eq('as duas opções explicam o resultado', await txt('#xp-opcoes .btn > div > div'),
