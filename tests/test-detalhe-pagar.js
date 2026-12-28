@@ -102,7 +102,7 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   // ── 6. Fatura: as compras dela ──
   await p.evaluate(() => abrirDetalhePagar(pagaveis(gs()).find(x => x.tipo === 'fatura' && x.mes === 6).chave));
   eq('fatura: título e cartão', (await txt(p, '#cpd-titulo')) + ' # ' + (await info(p)).split(' # ').slice(4).join(' # '),
-    'Fatura Nubank · Julho/2026 # Categoria / Serviços & Financeiro # Cartão / Nubank / competência julho/2026 # Fechamento / 03/07/2026');
+    'Fatura Nubank · Julho/2026 # Categoria / Casa # Cartão / Nubank / competência julho/2026 # Fechamento / 03/07/2026');
   eq('fatura: compras com a parcela de cada uma', await p.evaluate(() => [...document.querySelectorAll('#cpd-corpo .cpd-compra')].map(l => [...l.children]
     .map(c => [...c.childNodes].map(n => n.textContent.trim()).filter(Boolean).join(' ~ ')).join(' | ')).join(' || ')), '1/10 | TV 55" ~ compra em 15/06/2026 · parcela 1 de 10 · total R$ 3.000,00 | R$ 300,00');
   eq('fatura: rodapé', await rodape(p), '💳 Ver fatura no cartão | ✓ Pagar fatura');

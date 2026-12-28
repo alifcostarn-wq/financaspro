@@ -762,6 +762,10 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 /* ── CATEGORY TAG ── */
 .cat-tag{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:3px 8px;border-radius:20px;background:var(--surface3);color:var(--t2);border:1px solid var(--line);white-space:nowrap}
 .cat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+/* Fatura paga: quanto foi para cada categoria */
+.l-fat-cats{display:flex;flex-direction:column;gap:1px;margin-top:3px;font-size:9.5px;color:var(--t2)}
+.l-fat-cats span{display:flex;justify-content:space-between;gap:8px}
+.l-fat-cats b{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--t1);white-space:nowrap}
 
 /* ── SCROLLBAR ── */
 ::-webkit-scrollbar{width:4px;height:4px}
@@ -5406,11 +5410,12 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
       </div>
       <div id="pf-info" class="cp-preview" style="margin-bottom:12px"></div>
       <div class="form-grid cols2" style="margin-bottom:12px">
-        <div class="fg"><label>Valor Pago (R$)</label><input type="number" id="pf-val" step="0.01" min="0" placeholder="0,00" oninput="this.dataset.tocado=1"></div>
+        <div class="fg"><label>Valor Pago (R$)</label><input type="number" id="pf-val" step="0.01" min="0" placeholder="0,00" oninput="this.dataset.tocado=1;updPagFatCats()"></div>
         <div class="fg"><label>Conta de Débito</label><select id="pf-caixa"><option value="">— Sem vínculo de caixa —</option></select></div>
       </div>
+      <div id="pf-cats" class="cp-preview" style="margin-bottom:12px"></div>
       <div class="form-grid cols2" style="margin-bottom:12px">
-        <div class="fg"><label>Categoria do Lançamento</label><select id="pf-cat"></select></div>
+        <div class="fg" id="pf-cat-fg"><label for="pf-cat" id="pf-cat-lbl">Categoria da diferença</label><select id="pf-cat" onchange="updPagFatCats()"></select></div>
         <div class="fg" style="display:flex;align-items:flex-end">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--t2);margin:0 0 8px">
             <input type="checkbox" id="pf-gerar" checked style="width:16px;height:16px;accent-color:var(--green)">
@@ -5418,7 +5423,7 @@ if(localStorage.getItem(AUTH_KEY)==='1'){
           </label>
         </div>
       </div>
-      <div style="font-size:10px;color:var(--t3)">O lançamento entra no DRE, nos relatórios e — se você escolher uma conta — no extrato bancário.</div>
+      <div style="font-size:10px;color:var(--t3)">Entra um lançamento só, com o valor pago. No DRE, nos relatórios e no orçamento, cada compra conta na categoria dela.</div>
     </div>
     <div class="modal-ft">
       <button class="btn btn-ghost btn-cancel" onclick="closeM('m-pag-fat')">Cancelar</button>
@@ -5678,7 +5683,7 @@ const CLASSE_PADRAO = {
 // Papéis: categorias que o próprio sistema usa ao gerar registros. Acompanham
 // renomeações e mesclagens — senão o sistema gravaria numa categoria que não existe.
 const PAPEIS_PADRAO = {
-  financeiro:        { tipo:'Despesa',      cat:'Serviços & Financeiro', rotulo:'pagamento de fatura de cartão' },
+  financeiro:        { tipo:'Despesa',      cat:'Serviços & Financeiro', rotulo:'juros e diferenças de fatura de cartão' },
   pagamentoDivida:   { tipo:'Despesa',      cat:'Serviços & Financeiro', sub:'Pagamento de Dívida', rotulo:'pagamento de parcela de dívida' },
   outrasDespesas:    { tipo:'Despesa',      cat:'Outras Despesas',       rotulo:'despesa sem categoria e importação OFX' },
   receitaPadrao:     { tipo:'Receita',      cat:'Receitas',              rotulo:'receita importada por OFX' },
@@ -6867,7 +6872,7 @@ function renderDash(){
   const ano = d.cfg.ano || new Date().getFullYear();
   set('dk-ano-lbl', ano);
 
-  const ativosBase = d.lancs.filter(l => l.status !== 'cancelado');
+  const ativosBase = lancsPorCategoria(d.lancs.filter(l => l.status !== 'cancelado'), d);
   // Contas de reserva (poupança) ficam fora do resultado
   const ativos = semReservas(filtrarPorView(ativosBase, _dashView), d);
   const soma = (lista, tipo) => lista.filter(l => l.tipo === tipo).reduce((a,l) => a + l.valor, 0);
@@ -6962,9 +6967,10 @@ function renderDash(){
   renderCalDash(d, mes, ano);
   const ult = [...d.lancs].filter(l => l.status !== 'cancelado').sort((a,b) => b.data.localeCompare(a.data) || b.ts - a.ts).slice(0, 5);
   document.getElementById('dash-ultimos').innerHTML = ult.length ? ult.map(l => {
+    const pf = partesDoLancFatura(l, d);
     const cls = l.tipo === 'Receita' ? 'rec' : l.tipo === 'Investimento' ? 'inv' : l.tipo === 'Resgate' ? 'resg' : 'des';
     return `<div class="dk-ul">
-      <span class="dk-ul-txt"><b>${escHtml(l.desc || '—')}</b>${seloParcelaDaDesc(l.desc)}<small>${fmtDataBR(l.data).slice(0, 5)} · ${escHtml(l.cat || '—')}</small></span>
+      <span class="dk-ul-txt"><b>${escHtml(l.desc || '—')}</b>${seloParcelaDaDesc(l.desc)}<small>${fmtDataBR(l.data).slice(0, 5)} · ${escHtml(pf ? rotuloPartes(pf) : l.cat || '—')}</small></span>
       <span class="dk-ul-val ${cls}">${entraNoCaixa(l.tipo) ? '+' : '−'}${fmtR(l.valor)}</span>
     </div>`; }).join('') : '<div class="dash-vazio">Nenhum lançamento ainda.</div>';
 
@@ -8645,7 +8651,7 @@ function tglRel(v,el){
 function renderRel(){
   const d=gs();
   const ano=anoRef();
-  const ativosBase=d.lancs.filter(l=>l.status!=='cancelado');
+  const ativosBase=lancsPorCategoria(d.lancs.filter(l=>l.status!=='cancelado'), d);
   const ativos=semReservas(filtrarPorView(ativosBase, _relFilterView), d).filter(l=>getAno(l.data)===ano);
   const mData=MESES.map((_,m)=>({
     r :ativos.filter(l=>l.tipo==='Receita'     &&getMes(l.data)===m).reduce((a,l)=>a+l.valor,0),
@@ -8861,6 +8867,7 @@ function lancsRC(d, ini, fim, tipo, cartao, view){
     .filter(l => (l.tipo === tipo || (tipo === 'Investimento' && l.tipo === 'Resgate')) && l.data && absData(l.data) >= ini && absData(l.data) <= fim);
   // Investimentos = aplicações − resgates: o resgate entra com valor negativo (não é receita)
   if(tipo === 'Investimento') base = base.map(l => l.tipo === 'Resgate' ? { ...l, valor:-(l.valor || 0) } : l);
+  if(tipo === 'Despesa' && !cartao) base = lancsPorCategoria(base, d);   // fatura paga: cada compra na categoria dela
   if(cartao && tipo === 'Despesa'){
     base = base.filter(l => l.origem !== 'fatura');
     for(let a = ini; a <= fim; a++){
@@ -9180,9 +9187,10 @@ function compromissosComoLancsRC(d, ini, fim, semFaturas){
   return compromissosFuturos(d, { de, ate }).filter(x => !(semFaturas && x.tipo === 'fatura')).map(x => {
     const c = x.tipo === 'conta' ? (d.contas || []).find(k => k.id === x.refId) : null;
     const cc = x.tipo === 'fatura' ? (d.ccs || []).find(k => k.id === x.origemId) : null;
-    return { data:x.data, valor:x.valor, tipo:'Despesa', cat:x.cat, subcat:c ? (c.subcat || '') : '', desc:x.desc,
+    const o = { data:x.data, valor:x.valor, tipo:'Despesa', cat:x.cat, subcat:c ? (c.subcat || '') : '', desc:x.desc,
       caixaNome:c ? (c.caixaNome || '') : cc ? 'Cartão · ' + cc.nome : '' };
-  });
+    return x.partes ? x.partes.map(p => ({ ...o, ...p, desc:p.desc || o.desc })) : o;   // fatura em aberto: pelas compras
+  }).flat();
 }
 function rcMatAbrirTodas(){
   const todas = _rcMatNomes.length && _rcMatNomes.every(n => _rcMat.abertas.has(n));
@@ -9510,6 +9518,9 @@ function calcularFluxo(d, buckets, somentePagos, comCompromissos){
     ev = ev.concat(eventosCompromissos(d)).sort((a,b) =>
       (a.data || '').localeCompare(b.data || '') || (a.ts - b.ts));
   }
+  // Pagamento de fatura: o evento continua um só; as partes dizem a categoria de cada compra
+  const mapasCc = {}, fat = new Map((d.lancs || []).filter(l => l.origem === 'fatura').map(l => [l.id, l]));
+  if(fat.size) ev = ev.map(e => { const p = e.lancId != null && partesDoLancFatura(fat.get(e.lancId), d, mapasCc); return p ? { ...e, partes:p } : e; });
   const temBancos  = d.bancos && d.bancos.length;
   const iniReserva = temBancos ? d.bancos.filter(contaEhReserva).reduce((a,b) => a + (b.saldoInicial||0), 0) : 0;
   let saldo = saldoInicialGlobal(d), reserva = iniReserva;
@@ -9717,7 +9728,8 @@ function dadosDemoFluxo(linhas, d){
   const subDe = e => (e.lancId != null ? subLanc.get(e.lancId) : e.movId != null ? subMov.get(e.movId) : e.subcat) || '';
   const agrupa = sinal => {
     const m = new Map();
-    linhas.forEach((l, i) => l.evs.forEach(e => {
+    linhas.forEach((l, i) => l.evs.flatMap(e => e.partes
+        ? e.partes.map(p => ({ delta:Math.sign(e.delta) * p.valor, cat:p.cat, subcat:p.subcat })) : [e]).forEach(e => {
       if(!(sinal > 0 ? e.delta > 0 : e.delta < 0)) return;
       const nome = (e.cat && e.cat !== '—') ? e.cat : 'Sem categoria';
       if(!m.has(nome)) m.set(nome, { nome, vals:linhas.map(() => 0), tot:0, subs:new Map() });
@@ -9855,7 +9867,7 @@ function renderDetalheFluxo(i){
     return `<tr>
       <td class="mono fx-d-data">${fmtDataBR(e.data)}</td>
       <td class="fx-d-desc">${escHtml(e.desc || '—')}</td>
-      <td class="fx-d-cat"><span class="cat-tag" style="font-size:9px">${escHtml(e.cat || '—')}</span></td>
+      <td class="fx-d-cat"><span class="cat-tag" style="font-size:9px"${e.partes ? ` title="${escAttr(detalhePartes(e.partes))}"` : ''}>${escHtml(e.partes ? rotuloPartes(e.partes) : e.cat || '—')}</span></td>
       <td class="fx-d-ori">${e.origem}${e.conta ? ' · ' + escHtml(e.conta) : ''}</td>
       <td class="fx-d-sit">${e.efetivado ? '<span class="badge bdg-green" style="font-size:9px">Efetivado</span>'
             : e.compromisso ? `<span class="badge bdg-purple" style="font-size:9px">${TIPOS_COMPROMISSO[e.compromisso].icone} Compromisso</span>`
@@ -9944,7 +9956,7 @@ const rotuloJanela = jan => jan.meses === 1
 // Despesas do período. Com o cartão incluído, as parcelas entram no lugar dos
 // pagamentos de fatura já lançados — assim nada é contado duas vezes.
 function despesasDoPeriodo(d, jan, incluirCartao){
-  const base = d.lancs.filter(l => l.status !== 'cancelado' && l.tipo === 'Despesa');
+  const base = lancsPorCategoria(d.lancs.filter(l => l.status !== 'cancelado' && l.tipo === 'Despesa'), d);
   const list = semReservas(filtrarPorView(base, _relFilterView), d)
     .filter(l => l.data >= jan.de && l.data <= jan.ate)
     .filter(l => !(incluirCartao && l.origem === 'fatura'))
@@ -10022,7 +10034,7 @@ function renderDespesasPessoais(d){
   const aviso = document.getElementById('dp-aviso');
   if(aviso) aviso.innerHTML = incluiCartao
     ? '💡 As parcelas do cartão entram na data de vencimento da fatura. Para não contar duas vezes, os lançamentos gerados por pagamento de fatura são substituídos pelas parcelas que os compõem.'
-    : '💡 Gastos no cartão aparecem aqui apenas quando a fatura é paga e gera lançamento. Troque a fonte para "Lançamentos + cartão" para ver a despesa por categoria de consumo.';
+    : '💡 Gastos no cartão aparecem aqui quando a fatura é paga, cada compra na categoria dela. Troque a fonte para "Lançamentos + cartão" para contar as compras no mês da fatura, mesmo antes de pagar.';
 
   // ── Evolução mensal ──
   const labels = [], vals = [];
@@ -10227,7 +10239,7 @@ function dreTotal(label, valor, destaque=false){
 // ── Helpers de fluxo de caixa (lançamentos + movimentações bancárias, sem dupla contagem) ──
 function getCashFlowForMonth(d, mes, ativosParam) {
   const ano = anoRef();
-  const ativos = ativosParam || semReservas(filtrarPorView(d.lancs.filter(l => l.status !== 'cancelado'), _relFilterView), d);
+  const ativos = ativosParam || semReservas(filtrarPorView(lancsPorCategoria(d.lancs.filter(l => l.status !== 'cancelado'), d), _relFilterView), d);
   const ml = ativos.filter(l => noMesAno(l.data, mes, ano));
 
   // Fluxo de lançamentos (aplicação e resgate não são despesa nem receita)
@@ -12099,7 +12111,8 @@ function editLanc(){
   fecharOps();
   updLancCats(); popCaixas('l-caixa');
   document.getElementById('m-lanc-titulo').textContent   = 'Editar Lançamento';
-  document.getElementById('m-lanc-sub').textContent      = 'Criado em ' + l.data;
+  document.getElementById('m-lanc-sub').textContent      = 'Criado em ' + l.data
+    + (partesDoLancFatura(l, d) ? ' · as categorias vêm das compras da fatura; a daqui vale só para juros e diferenças' : '');
   document.getElementById('btn-salvar-lanc').textContent = 'Salvar Alterações';
   document.getElementById('l-edit-id').value = l.id;
   document.getElementById('l-data').value    = l.data;
@@ -12243,7 +12256,10 @@ function renderLanc(){
   if(tipoF)   items = items.filter(l=>l.tipo===tipoF);
   if(statusF === 'pago')   items = items.filter(l=>l.pago==='Pago' && l.status!=='cancelado');
   else if(statusF === 'aberto') items = items.filter(l=>(l.pago==='Pendente'||l.pago==='Agendado') && l.status!=='cancelado');
-  if(busca)   items = items.filter(l=>(l.desc||'').toLowerCase().includes(busca)||(l.cat||'').toLowerCase().includes(busca));
+  // Fatura paga: a busca acha pelas categorias das compras que ela tem dentro
+  const mapasCc = {}, partesDe = l => partesDoLancFatura(l, d, mapasCc);
+  if(busca)   items = items.filter(l=>(l.desc||'').toLowerCase().includes(busca)
+    || (partesDe(l)||[l]).some(p=>(p.cat||'').toLowerCase().includes(busca)));
 
   // KPIs — derivados do filtro de data completa, ou mês/ano dos selects, ou mês atual
   const kpiAno = diaISO ? diaISO.slice(0,4) : (anoF || String(new Date().getFullYear()));
@@ -12349,6 +12365,8 @@ function renderLanc(){
   tbody.innerHTML = items.map(l => {
     const isCanceled  = l.status==='cancelado';
     const isTransf    = l.tipo==='Transferência';
+    const pf          = partesDe(l);          // pagamento de fatura: as categorias das compras
+    const catL        = pf ? rotuloPartes(pf) : (l.cat||'—');
     const valorColor  = isTransf ? 'var(--cyan)' : (cTipo[l.tipo]||'var(--t1)');
     const valorPrefix = isTransf ? (l.transfDir==='saida'?'↑':l.transfDir==='entrada'?'↓':'⇄') : (entraNoCaixa(l.tipo)?'+':'-');
 
@@ -12376,10 +12394,11 @@ function renderLanc(){
         <div style="color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">${l.desc}</div>
         ${seloParcelaDaDesc(l.desc)}
         ${l.obs?`<div style="font-size:9px;color:var(--t3);margin-top:1px">${l.obs}</div>`:''}
+        ${pf?`<div class="l-fat-cats">${somaPartes(pf).map(g=>`<span>${escHtml(g.cat)} <b>${fmtRs(g.valor)}</b></span>`).join('')}</div>`:''}
         ${isTransf && l.transfPar?`<div style="font-size:9px;color:var(--cyan);margin-top:1px">⇄ ${l.transfDir==='saida'?'→':'←'} ${l.transfPar}</div>`:''}
       </td>
-      <td><span class="cat-tag"><span class="cat-dot" style="background:${isTransf?'var(--cyan)':(CORES_CAT[allCatsFlat().indexOf(l.cat)%CORES_CAT.length]||'#888')}"></span>${l.cat||'—'}</span></td>
-      <td style="color:var(--t3);font-size:10px">${l.subcat||'—'}</td>
+      <td><span class="cat-tag"><span class="cat-dot" style="background:${isTransf?'var(--cyan)':(CORES_CAT[allCatsFlat().indexOf(pf?catL:l.cat)%CORES_CAT.length]||'#888')}"></span>${escHtml(catL)}</span></td>
+      <td style="color:var(--t3);font-size:10px">${pf?'—':(l.subcat||'—')}</td>
       <td style="font-size:11px">${l.caixaNome
         ? `<span style="color:var(--t2)">🏦 ${l.caixaNome}</span>${idsRes.has(l.caixaId)?'<div style="font-size:8px;color:var(--cyan);margin-top:1px" title="Fora do DRE e dos relatórios">🔒 reserva</div>':''}`
         : '<span style="color:var(--t3)">—</span>'}</td>
@@ -12551,7 +12570,7 @@ function lancsOrcamento(d, mes, ano, comCartao){
   const base = semReservas(d.lancs.filter(l => noMesAno(l.data, mes, ano) && l.status !== 'cancelado'), d);
   return comCartao
     ? base.filter(l => l.origem !== 'fatura').concat(parcelasComoLancs(d, mes, ano))
-    : base;
+    : lancsPorCategoria(base, d);
 }
 // Média mensal (pago/recebido) por categoria e por categoria›subcategoria nos N meses anteriores.
 // `tipo` padrão é Despesa; com 'Receita' dá a média do que entrou em cada fonte.
@@ -12765,7 +12784,7 @@ function renderOrc(){
   const avisoOrc = document.getElementById('orc-aviso-cartao');
   if(avisoOrc) avisoOrc.innerHTML = comCartao
     ? '💡 As parcelas de cartão do mês entram na categoria da compra. O lançamento de pagamento da fatura é substituído por elas, para não contar duas vezes.'
-    : '💡 Gastos no cartão só aparecem aqui quando a fatura é paga e gera lançamento — na categoria do pagamento, não na da compra. Marque "incluir cartão" para orçar por categoria de consumo.';
+    : '💡 Gastos no cartão aparecem aqui quando a fatura é paga, cada compra na categoria dela. Marque "incluir cartão" para contar as compras no mês da fatura, mesmo antes de pagar.';
 
   renderOrcKpis(tot, renda);
   renderDistribuicaoRenda(tot, renda);
@@ -15077,6 +15096,7 @@ function pagaveis(d){
         status:pg ? 'Pago' : (venc < hj ? 'Vencida' : 'Pendente'),
         valor:+((pg ? pg.valor : calc) || 0).toFixed(2), previsto:calc,
         aberto:!pg, soma:true, dataPg:pg ? (pg.dataPg || '') : '', caixaNome:pg ? (pg.caixaNome || '') : '',
+        partes:ratearFatura(mapa[abs].itens, pg ? pg.valor : calc, pg && pg.cat),
         cc, mes, ano, fatId:pg ? pg.id : '', fech:dataFechFatura(cc, mes, ano), fechManual:!!fechamentoManual(cc, mes, ano), itens:mapa[abs].itens });
     });
   });
@@ -15224,7 +15244,7 @@ function initContasAnoOpts(lista){
   }
   const cel = document.getElementById('cp-fil-cat');
   if(cel){
-    const cats = [...new Set(lista.map(c => c.cat).filter(Boolean))].sort();
+    const cats = [...new Set(lista.flatMap(c => c.partes ? c.partes.map(p => p.cat) : [c.cat]).filter(Boolean))].sort();
     const atual = cel.value;
     cel.innerHTML = '<option value="">Todas as categorias</option>'
       + cats.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -15255,7 +15275,7 @@ function renderContas(){
   if(temMes) items = items.filter(x => noMesAno(x.venc, parseInt(mesF), anoF || anoRef()));
   if(origF) items = items.filter(x => x.origem === origF);
   if(stF)   items = items.filter(x => x.status === stF || (stF === 'Pendente' && x.status === 'Estimada'));
-  if(catF)  items = items.filter(x => x.cat === catF);
+  if(catF)  items = items.filter(x => x.partes ? temCatPartes(x.partes, catF) : x.cat === catF);
   if(busca) items = items.filter(x => textoPagavel(x).includes(busca));
 
   // ── KPIs: tudo o que sai do caixa (a conta no cartão já está dentro da fatura) ──
@@ -15353,7 +15373,7 @@ function descPagavel(x){
 }
 // Texto pesquisável: a fatura também é achada pelas compras que tem dentro
 function textoPagavel(x){
-  return [descPagavel(x), x.cat, x.subcat, x.cc && x.cc.nome, x.fat && x.fat.cc.nome, x.dv && x.dv.nome,
+  return [descPagavel(x), ...(x.partes ? x.partes.map(p => p.cat) : [x.cat]), x.subcat, x.cc && x.cc.nome, x.fat && x.fat.cc.nome, x.dv && x.dv.nome,
     ...(x.itens || []).map(i => i.g.desc)].filter(Boolean).join(' ').toLowerCase();
 }
 // Ação do botão Pagar de cada origem
@@ -15382,8 +15402,8 @@ function celulaOrigemPagar(x){
   const det = x.tipo === 'fatura' ? x.cc.nome : x.tipo === 'conta-cartao' ? (x.fat ? x.fat.cc.nome : '') : '';
   return `<td><span class="cp-orig" title="${escAttr(ORIGENS_PAGAR[x.origem].longo)}"><i class="cp-sw ${x.origem}"></i>${nome}${det ? `<small>${escHtml(det)}</small>` : ''}</span></td>`;
 }
-function celulaCatPagar(cat, sub){
-  return `<td><span class="cat-tag" style="font-size:9px">${escHtml(cat || '—')}</span>${sub ? `<div class="cp-nota">${escHtml(sub)}</div>` : ''}</td>`;
+function celulaCatPagar(cat, sub, dica){
+  return `<td><span class="cat-tag" style="font-size:9px"${dica ? ` title="${escAttr(dica)}"` : ''}>${escHtml(cat || '—')}</span>${sub ? `<div class="cp-nota">${escHtml(sub)}</div>` : ''}</td>`;
 }
 // ── Ações da linha num botão só (⋯) ──
 // A linha guarda as ações numa lista escondida; o botão copia a lista para um menu
@@ -15523,7 +15543,7 @@ function linhaFaturaPagar(x, busca){
         ${fase || det ? `<div class="cp-nota">${[fase, det].filter(Boolean).join(' · ')}</div>` : ''}
       </td>
       ${celulaOrigemPagar(x)}
-      ${celulaCatPagar(x.cat, '')}
+      ${celulaCatPagar(rotuloPartes(x.partes), '', detalhePartes(x.partes))}
       <td class="mono cp-val" style="color:var(--t1);font-weight:600">${fmtR(x.valor)}${difPg}</td>
       <td class="mono" style="color:var(--t3)">
         ${x.dataPg || '—'}
@@ -15683,7 +15703,7 @@ function renderDetalhePagar(){
     : g.tipo === 'parcelado' ? `parcelada em ${c.totalParcelas}x` : g.tipo === 'serie' ? `recorrente ${((PERIODICIDADES[c.rec] || {}).label || '').toLowerCase()}`
     : g.tipo === 'divida' ? `${x.pc.total} parcelas` : g.tipo === 'divida-est' ? 'parcela mensal estimada' : 'conta única';
   set('cpd-titulo', titulo);
-  set('cpd-sub', [origem, [x.cat, x.subcat].filter(Boolean).join(' › '), tipoTxt].filter(Boolean).join(' · '));
+  set('cpd-sub', [origem, x.partes ? rotuloPartes(x.partes) : [x.cat, x.subcat].filter(Boolean).join(' › '), tipoTxt].filter(Boolean).join(' · '));
 
   // ── 1. Informações desta conta / parcela ──
   const v = valoresPagar(x), [stTxt, stBdg] = selStatusPagar(x);
@@ -15700,7 +15720,8 @@ function renderDetalhePagar(){
         : Math.abs(dif) >= 0.01 ? `previsto ${fmtR(v.prev)} · ${dif > 0 ? 'juros/multa' : 'desconto'} de ${fmtR(Math.abs(dif))}` : ''),
     kv('Situação', `<span class="badge ${stBdg}">${escHtml(stTxt)}</span>`, escHtml(situacaoPagarTxt(x))),
     kv(x.tipo === 'conta-cartao' ? 'No cartão' : 'Pago com', pagoCom, x.tipo === 'conta-cartao' && x.fat ? `fatura de ${MESES[x.fat.mes].toLowerCase()}/${x.fat.ano}` : ''),
-    kv('Categoria', escHtml(x.cat || '—'), escHtml(x.subcat || '')),
+    x.partes ? kv(somaPartes(x.partes).length > 1 ? 'Categorias' : 'Categoria', escHtml(rotuloPartes(x.partes)), somaPartes(x.partes).length > 1 ? escHtml(detalhePartes(x.partes)) : '', somaPartes(x.partes).length > 1 ? 'larga' : '')
+      : kv('Categoria', escHtml(x.cat || '—'), escHtml(x.subcat || '')),
     x.tipo === 'fatura' ? kv('Cartão', escHtml(x.cc.nome || '—'), `competência ${MESES[x.mes].toLowerCase()}/${x.ano}`)
       : kv('Tipo', escHtml(g.tipo === 'unica' ? 'Conta única' : qual), g.tipo === 'serie' ? escHtml(regraRecTxt(c)) : ''),
     x.tipo === 'fatura' ? kv('Fechamento', x.fech ? fmtDataBR(x.fech) : '—', x.fechManual ? 'ajustado à mão' : '') : '',
@@ -17041,6 +17062,63 @@ function delCC(id){
   ss(d); renderCartoes(); refreshAll();
 }
 
+// ── Fatura paga: cada compra na sua categoria ──
+// O pagamento continua sendo UM lançamento (e uma linha no extrato), para bater com o banco.
+// Quem olha por categoria usa as partes: cada compra da fatura na categoria dela. As partes são
+// calculadas na hora, então valem também para as faturas pagas antes disso, sem mexer nos dados.
+//  • pagou mais que as compras (juros, multa, compra não lançada): a sobra vai para a categoria do pagamento;
+//  • pagou menos (desconto, pagamento parcial): a redução é dividida na proporção de cada compra;
+//  • fatura sem compras: tudo na categoria do pagamento.
+// A soma das partes é sempre o valor pago, ao centavo.
+function ratearFatura(itens, valor, catDif, subDif){
+  const cent = v => Math.round((+v || 0) * 100);
+  const total = cent(valor), soma = (itens || []).reduce((a, i) => a + cent(i.valor), 0);
+  const cat = catDif || papel('financeiro');
+  const jurosSub = ((CATS.Despesa || {})[cat] || []).includes('Juros Cartão de Crédito') ? 'Juros Cartão de Crédito' : '';
+  if(soma <= 0 || total <= 0) return [{ cat, subcat:subDif || '', desc:'', valor:total / 100 }];
+  const partes = itens.map(i => ({ cat:i.g.cat || papel('outrasDespesas'), subcat:i.g.subcat || '',
+    desc:(i.g.desc || 'Compra no cartão') + (i.total > 1 ? ` (${i.num}/${i.total})` : ''), c:cent(i.valor) }));
+  if(total > soma) partes.push({ cat, subcat:subDif || jurosSub, desc:'Juros, multa ou diferença da fatura', c:total - soma });
+  else if(total < soma){
+    let acum = 0, antes = 0;                   // arredonda pelo acumulado: nenhum centavo se perde
+    partes.forEach(p => { acum += p.c; const ate = Math.round(acum * total / soma); p.c = ate - antes; antes = ate; });
+  }
+  return partes.filter(p => p.c).map(({ c, ...p }) => ({ ...p, valor:c / 100 }));
+}
+// Troca cada pagamento de fatura pelas suas partes (cópias: nada é gravado); o resto passa igual
+function lancsPorCategoria(lancs, d){
+  if(!lancs.some(l => l.origem === 'fatura')) return lancs;
+  const mapas = {};
+  return lancs.flatMap(l => {
+    const partes = partesDoLancFatura(l, d, mapas);
+    return partes ? partes.map((p, i) => ({ ...l, ...p, id:`${l.id}#${i + 1}`, desc:p.desc || l.desc, refLancFatura:l.id })) : [l];
+  });
+}
+// Partes de um lançamento de pagamento de fatura (null quando não é um). `mapas` evita recalcular o cartão
+function partesDoLancFatura(l, d, mapas){
+  if(!l || l.origem !== 'fatura' || l.tipo !== 'Despesa') return null;
+  const c = (d.ccs || []).find(x => x.id === l.refCcId);
+  const f = c && (c.faturas || []).find(x => x.id === l.refFaturaId);
+  if(!f) return null;
+  mapas = mapas || {};
+  const mapa = mapas[c.id] || (mapas[c.id] = faturasDoCartao(c));
+  const ano = f.ano != null ? parseInt(f.ano) : getAno(l.data);
+  return ratearFatura((mapa[ano * 12 + parseInt(f.mes)] || {}).itens, l.valor, l.cat, l.subcat);
+}
+// Total por categoria das partes, da maior para a menor
+function somaPartes(partes){
+  const m = {};
+  (partes || []).forEach(p => { m[p.cat] = (m[p.cat] || 0) + p.valor; });
+  return Object.entries(m).map(([cat, v]) => ({ cat, valor:+v.toFixed(2) })).sort((a, b) => b.valor - a.valor || a.cat.localeCompare(b.cat));
+}
+const temCatPartes = (partes, cat) => (partes || []).some(p => p.cat === cat);
+// Como a categoria aparece numa linha só: o nome, quando é uma; senão, quantas são
+function rotuloPartes(partes){
+  const g = somaPartes(partes);
+  return g.length === 1 ? g[0].cat : `${g.length} categorias`;
+}
+const detalhePartes = partes => somaPartes(partes).map(g => `${g.cat} ${fmtR(g.valor)}`).join(' · ');
+
 // ── Lançamento gerado pelo pagamento da fatura ──
 // O gasto no cartão não vira lançamento (senão contaria duas vezes): quem entra no
 // DRE / fluxo de caixa é o pagamento da fatura, na data em que o dinheiro sai da conta.
@@ -17990,6 +18068,25 @@ function updPagFatPreview(){
     ${f&&f.status==='Pago'?' · <span style="color:var(--amber)">já registrada como paga (será atualizada)</span>':''}`;
   const valEl=$('pf-val');
   if(valEl && !valEl.dataset.tocado) valEl.value=(f&&f.status==='Pago'?f.valor:total)||'';
+  updPagFatCats();
+}
+// Para onde vai o pagamento: as categorias das compras. A categoria só é pedida para o que
+// não vem de compra nenhuma (juros, multa ou fatura sem compras lançadas).
+function updPagFatCats(){
+  const $=x=>document.getElementById(x);
+  const c=gs().ccs.find(cc=>cc.id===_ccSel), el=$('pf-cats');
+  if(!c||!el) return;
+  const itens=parcelasDaFatura(c,parseInt($('pf-mes')?.value),parseInt($('pf-ano')?.value)||ccAno());
+  const soma=+itens.reduce((a,i)=>a+i.valor,0).toFixed(2), val=+(parseFloat($('pf-val')?.value)||0).toFixed(2);
+  const dif=+(val-soma).toFixed(2), semCompras=soma<=0;
+  if($('pf-cat-fg')) $('pf-cat-fg').style.display=semCompras||dif>0?'':'none';
+  if($('pf-cat-lbl')) $('pf-cat-lbl').textContent=semCompras?'Categoria do Lançamento':`Categoria da diferença (${fmtR(dif)})`;
+  el.style.display=val>0&&!semCompras?'':'none';
+  if(val<=0||semCompras) return;
+  el.innerHTML=`<div style="margin-bottom:6px">Cada compra vai para a categoria dela:</div>
+    <div class="l-fat-cats" style="font-size:11px;gap:4px">${somaPartes(ratearFatura(itens,val,$('pf-cat')?.value)).map(g=>`<span>${escHtml(g.cat)} <b>${fmtR(g.valor)}</b></span>`).join('')}</div>
+    ${dif>0?`<div style="margin-top:6px;color:var(--amber)">${fmtR(dif)} a mais que as compras (juros, multa ou compra não lançada).</div>`
+      :dif<0?`<div style="margin-top:6px;color:var(--amber)">${fmtR(-dif)} a menos que as compras: a redução é dividida entre as categorias.</div>`:''}`;
 }
 function savePagFat(){
   const $=x=>document.getElementById(x);
@@ -18086,7 +18183,7 @@ function compromissosFuturos(d, opts){
       if(val <= 0) continue;
       const venc = dataVencFatura(c, m, a);
       out.push({ data:venc, valor:val, tipo:'fatura',
-        desc:`Fatura ${c.nome} — ${MESES[m]}/${a}`, cat:papel('financeiro'),
+        desc:`Fatura ${c.nome} — ${MESES[m]}/${a}`, cat:papel('financeiro'), partes:ratearFatura(parcelasDaFatura(c, m, a), val),
         refId:`${c.id}:${a}-${m}`, origemId:c.id, ccMes:m, ccAno:a, vencido:venc < hj });
     }
   });
@@ -18113,7 +18210,7 @@ const HORIZONTE_COMPROMISSOS = 12;   // meses de fatura projetados
 function eventosCompromissos(d){
   return compromissosFuturos(d).map(x => ({
     data:x.data, ts:0, delta:-x.valor, efetivado:false, reserva:false, deltaReserva:0,
-    desc:x.desc, cat:x.cat, conta:'', compromisso:x.tipo,
+    desc:x.desc, cat:x.cat, partes:x.partes, conta:'', compromisso:x.tipo,
     origem:TIPOS_COMPROMISSO[x.tipo].label,
   }));
 }
@@ -18471,7 +18568,12 @@ function movimentacoesDaConta(c, d) {
       tipo: entraNoCaixa(l.tipo) ? 'entrada' : 'saida',
       origemLanc: true, refLancId: l.id
     }));
-  return proprias.concat(doLanc);
+  // Pagamento de fatura: uma linha só no extrato, com as categorias das compras em `partes`
+  const mapas = {}, fat = new Map((d.lancs || []).filter(l => l.origem === 'fatura').map(l => [l.id, l]));
+  return proprias.concat(doLanc).map(m => {
+    const partes = m.refLancId && partesDoLancFatura(fat.get(m.refLancId), d, mapas);
+    return partes ? { ...m, partes } : m;
+  });
 }
 
 // ── Saldo atual de uma conta ──
@@ -18725,7 +18827,7 @@ function renderExtratoDetalhe() {
   let movs = doPeriodo;
   if (tipoF) movs = movs.filter(m => m.tipo === tipoF);
   if (busca) movs = movs.filter(m => (m.desc||'').toLowerCase().includes(busca)
-                                  || (m.cat||'').toLowerCase().includes(busca));
+                                  || (m.partes||[m]).some(p => (p.cat||'').toLowerCase().includes(busca)));
 
   // ── Rótulo do período ──
   const lblPeriodo = document.getElementById('bk-extrato-periodo');
@@ -18832,7 +18934,7 @@ function renderExtratoDetalhe() {
         <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.desc || '—'}</div>
         ${origem || m.forma && m.forma !== 'Lançamento' ? `<div style="margin-top:2px;display:flex;gap:4px;align-items:center">${origem}${m.forma && m.forma !== 'Lançamento' && m.forma !== 'OFX' ? `<span style="font-size:9px;color:var(--t3)">${m.forma}</span>` : ''}</div>` : ''}
       </td>
-      <td><span class="cat-tag" style="font-size:9px">${m.cat || '—'}</span></td>
+      <td><span class="cat-tag" style="font-size:9px"${m.partes ? ` title="${escAttr(detalhePartes(m.partes))}"` : ''}>${m.partes ? escHtml(rotuloPartes(m.partes)) : m.cat || '—'}</span></td>
       <td class="mono bk-val${isEnt ? '' : ' bk-vazio'}" style="text-align:right;color:${isEnt?'var(--green)':'var(--t4)'};font-weight:${isEnt?600:400}">${isEnt ? fmtRs(m.val) : '—'}</td>
       <td class="mono bk-val${!isEnt ? '' : ' bk-vazio'}" style="text-align:right;color:${!isEnt?'var(--red)':'var(--t4)'};font-weight:${!isEnt?600:400}">${!isEnt ? '−' + fmtRs(m.val) : '—'}</td>
       <td class="mono bk-saldo" style="text-align:right;color:${saldoRow>=0?'var(--t1)':'var(--red)'};font-weight:600">${fmtRs(saldoRow)}</td>
@@ -18905,7 +19007,7 @@ function renderGraficosConta(c, ano, movs){
 function renderAnaliseExtrato(movs, c){
   const saidas = movs.filter(m => m.tipo === 'saida' && !isTransfMov(m));
   const catMap = {};
-  saidas.forEach(m => { catMap[m.cat || '—'] = (catMap[m.cat || '—'] || 0) + m.val; });
+  saidas.forEach(m => (m.partes || [{ cat:m.cat, valor:m.val }]).forEach(p => { catMap[p.cat || '—'] = +((catMap[p.cat || '—'] || 0) + p.valor).toFixed(2); }));
   const catKeys = Object.keys(catMap);
 
   const sub = document.getElementById('bk-cats-sub');
