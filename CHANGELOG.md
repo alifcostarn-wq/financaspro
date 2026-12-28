@@ -4,6 +4,32 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-28] Baixa de fatura: cada compra na sua categoria
+
+### Alterado
+- **O pagamento da fatura não conta mais inteiro em "Serviços & Financeiro".** Cada compra do cartão entra na categoria e subcategoria dela.
+- Vale no Dashboard, Relatórios, DRE, Orçamento, Fluxo de Caixa, Despesas Pessoais e na análise por categoria de Contas Bancárias.
+- **Vale também para as faturas já pagas.** A divisão é calculada na hora; nenhum dado salvo foi alterado.
+- Faturas em aberto, nas previsões por categoria, seguem a mesma regra.
+- Pagou mais que a soma das compras: só a diferença (juros, multa ou compra não lançada) vai para a categoria escolhida, que começa em "Serviços & Financeiro".
+- Pagou menos: a redução é dividida entre as compras, na proporção de cada uma.
+- Fatura sem compras lançadas: vai inteira para a categoria escolhida, como antes.
+
+### Implementado
+- **"Pagar Fatura" mostra quanto vai para cada categoria** antes de confirmar. A categoria só é pedida quando há diferença ou quando a fatura não tem compras.
+- **Lançamentos:** a linha da fatura mostra o valor de cada categoria.
+
+### Melhorado
+- Em Lançamentos, Contas a Pagar e Contas Bancárias, a busca por categoria encontra a fatura pelas compras. O filtro de categoria de Contas a Pagar também.
+
+Saldo, valor pago e extrato não mudam: a fatura continua sendo um lançamento só, e nada é contado em dobro.
+
+### Testes
+- Novo `tests/test-fatura-categorias.js`, com 22 verificações.
+- `tests/test-detalhe-pagar.js`: a fatura mostra a categoria da compra.
+
+---
+
 ## [2026-12-27] Dívidas: painel, indicadores e relatórios
 
 ### Implementado
