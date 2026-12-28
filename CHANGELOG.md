@@ -4,6 +4,25 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-28] Menu principal em nova ordem
+
+### Alterado
+- **Os módulos do menu seguem o uso do dia a dia**, do que se abre mais para o que se abre menos:
+  - Visão Geral: Dashboard
+  - Dia a dia: Lançamentos, Contas a Pagar, Cartões de Crédito
+  - Patrimônio: Contas Bancárias, Investimentos, Dívidas
+  - Planejamento: Orçamento, Kanban
+  - Análises: Relatórios, Diagnóstico
+  - Sistema: Configurações
+
+### Melhorado
+- Os títulos dos grupos dizem o que há em cada um. "Lançamentos", "Financeiro" e "Organização" deram lugar a "Dia a dia", "Patrimônio", "Planejamento" e "Análises".
+
+Nenhum módulo foi renomeado ou removido, e nenhum cálculo ou dado salvo mudou. A ordem vale no computador, no menu recolhido e no celular.
+
+### Testes
+- `tests/test-menu.js`: confere a nova ordem.
+
 ## [2026-12-28] Baixa de fatura: cada compra na sua categoria
 
 ### Alterado
