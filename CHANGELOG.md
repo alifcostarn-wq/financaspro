@@ -4,6 +4,38 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-29] Senha, backup, extrato OFX e data de hoje
+
+### Corrigido
+- **Importação do extrato (OFX):**
+  - Duas compras de mesmo valor no mesmo dia agora entram as duas. Antes, a segunda era descartada.
+  - O que você já lançou não entra de novo: aparece como "Já lançado" e vem desmarcado.
+  - Lançamento igual em aberto ou sem conta aparece como "Lançamento em aberto", também desmarcado.
+  - Entrada e saída de mesmo valor no mesmo dia não se confundem mais.
+  - Valores com separador de milhar são lidos certo.
+- **Data depois das 21h:** o app já contava o dia seguinte. Agora "hoje" segue o relógio do aparelho, e a conta que vence no dia só fica vencida depois da meia-noite.
+- **"Limpar Dados"** trazia de volta registros antigos. Agora o app fica vazio.
+
+### Alterado
+- **A senha de administrador saiu do código.** Cada aparelho tem a sua, criada por você, guardada de forma protegida e só no navegador. A senha antiga não funciona mais.
+- **Os lançamentos, dívidas e contas que vinham no código saíram.** Num navegador novo, o app começa vazio. Os dados já salvos nos aparelhos em uso não mudam.
+
+### Implementado
+- **Restaurar backup**, em Configurações › Dados: mostra o que há no arquivo e o que será substituído antes de confirmar. "Desfazer restauração" volta ao que era.
+- **Criar ou trocar a senha**, em Configurações › Senha de administrador.
+- **Aviso quando não dá para salvar**, se o armazenamento do navegador estiver cheio.
+
+### Melhorado
+- O arquivo de backup leva a data no nome.
+- As senhas dos usuários cadastrados também passam ao formato protegido, no próximo acesso de cada um.
+
+Lançamentos já importados ou gravados com a data errada não são corrigidos automaticamente.
+
+### Testes
+- Novo `tests/test-dados-seguros.js`, com 36 verificações.
+
+---
+
 ## [2026-12-29] Dívidas: parcela mensal só das dívidas em aberto
 
 ### Corrigido
@@ -2820,7 +2852,7 @@ mesma coisa.
 - KPIs de entradas/saídas do mês deixam de contar transferências internas como movimento.
 - O gráfico de evolução do saldo passa a abrir com o que ocorreu antes de janeiro do ano exibido.
 - **Correção de vínculo:** lançamentos importados podiam ficar presos à conta errada quando um
-  nome era prefixo de outro ("Conta Nubank" × "Conta Nubank Poliana"). O vínculo passa a ser
+  nome era prefixo de outro ("Conta Nubank" × "Conta Nubank Casa"). O vínculo passa a ser
   resolvido pelo nome exato, e uma migração automática corrige os registros já salvos
   (executa uma única vez, sem alterar valores — apenas a conta a que pertencem).
 
