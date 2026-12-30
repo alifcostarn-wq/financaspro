@@ -7009,7 +7009,7 @@ function renderDash(){
 
   // ── 4b. Saúde financeira: a nota, o que mais pesa e os indicadores sob demanda ──
   const salario = d.cfg.sal || 1;
-  const salDiv = d.cfg.sal > 0 ? d.divs.reduce((a,dv) => a + dv.mensal, 0) / d.cfg.sal * 100 : 0;
+  const salDiv = d.cfg.sal > 0 ? mensalDivs(d.divs) / d.cfg.sal * 100 : 0;
   const pctDes = salario > 0 ? des / salario * 100 : 100;
   const pctInv = salario > 0 ? Math.max(0, inv) / salario * 100 : 0;
   const taxaPoup = rec > 0 ? sal / rec * 100 : 0;
@@ -7857,7 +7857,7 @@ const RELATORIOS = [
       const lista = pagaveis(d);
       const a30 = lista.filter(i => { const dd = diasAte(i.venc); return i.soma && i.aberto && !i.estimado && dd !== null && dd <= 30; });
       const venc = a30.filter(vencidoPagar);
-      const parcDiv = +(d.divs || []).reduce((a, dv) => a + (saldoDivida(dv) > 0 ? (+dv.mensal || 0) : 0), 0).toFixed(2);
+      const parcDiv = mensalDivs(d.divs);
       const recMes = R / p.n;
       const pctN = v => pctCR(v);
       const R12 = x.porMes('Receita'), D12 = x.porMes('Despesa'), I12 = x.porMes('Investimento');
@@ -16309,7 +16309,7 @@ function renderDividas(){
   const d = gs();
   const totVal    = d.divs.reduce((a,dv)=>a+dv.total,0);
   const totSaldo  = d.divs.reduce((a,dv)=>a+saldoDivida(dv),0);
-  const totMensal = d.divs.reduce((a,dv)=>a+dv.mensal,0);
+  const totMensal = mensalDivs(d.divs);
   const progGeral = totVal>0?(totVal-totSaldo)/totVal*100:0;
   const pctSal    = d.cfg.sal>0?totMensal/d.cfg.sal*100:0;
   set('dv-total',fmtR(totVal)); set('dv-saldo',fmtR(totSaldo));
@@ -16465,6 +16465,11 @@ function saldoDivida(dv){
   if(!(dv.parcelas || []).length) return Math.max(0, +(dv.saldo || 0).toFixed(2));
   const aberto = dv.parcelas.filter(p => p.status !== 'Pago').reduce((a,p) => a + (p.valor || 0), 0);
   return +Math.max(0, aberto).toFixed(2);
+}
+
+// Quanto sai por mês em parcelas: só das dívidas em aberto (a quitada não pesa mais)
+function mensalDivs(divs){
+  return +(divs || []).reduce((a, dv) => a + (saldoDivida(dv) > 0 ? (+dv.mensal || 0) : 0), 0).toFixed(2);
 }
 
 // ── Lançamento gerado pelo pagamento de uma parcela de dívida ──
