@@ -35,6 +35,9 @@ const T=[]; const eq=(n,g,e)=>T.push({n,g:String(g),e:String(e),ok:String(g)===S
   await p.evaluate(() => irPagina('dividas'));
   eq('a aba abre no Painel', await vis(), 'dv-painel');
   eq('indicadores de sempre continuam no topo', `${await txt('#dv-total')}|${await txt('#dv-saldo')}|${await txt('#dv-pago')}`, 'R$ 4.786,31|R$ 3.022,09|R$ 1.764,22');
+  // Itaú 400 + Renner 64,22; a Loja (100 por mês) já está quitada e não conta. Salário: 8.000
+  eq('pagamento mensal e % do salário só contam dívidas em aberto', `${await txt('#dv-mensal')}|${await txt('#dv-pct')}`, 'R$ 464,22|5.8%');
+  eq('a Dashboard usa a mesma conta em "Dívidas / salário"', await p.evaluate(() => { renderDash(); const t = document.getElementById('page-dash').textContent.replace(/\s+/g, ' '); return (t.match(/Dívidas \/ salário\s*([\d.,]+%)/) || [])[1]; }), '5.8%');
   const k = await txt('#dv-pn-kpis .kpi');
   eq('indicadores novos: vencidas, próxima, 30 dias, só registro e fim das parcelas', k,
     'VencidasR$ 400,00⚠ 1 parcela em atraso | Próxima parcelaR$ 400,00Empréstimo Itaú · vence hoje | Próximos 30 diasR$ 464,222 parcelas a vencer | Só registroR$ 900,001 dívida sem parcelas | Fim das parcelasjun/27em 8 meses · fora as só registro'.replace('Fim das parcelasjun', 'Fim das parcelasJun'));

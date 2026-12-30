@@ -4,6 +4,23 @@ Todas as alterações relevantes do sistema são registradas neste arquivo.
 
 ---
 
+## [2026-12-29] Dívidas: parcela mensal só das dívidas em aberto
+
+### Corrigido
+- **"Pgto Mensal" e "% Salário"**, na aba Dívidas, somavam também a parcela de dívidas já quitadas. Agora contam só as que ainda têm saldo.
+
+### Alterado
+- **Dashboard:** "Dívidas / salário" e a nota de saúde financeira usam a mesma conta. Quem tem dívida quitada pode ver o percentual cair e a nota subir.
+- O alerta de limite do salário na aba Dívidas segue o valor corrigido.
+
+### Melhorado
+- Aba Dívidas, Dashboard e Painel executivo agora usam a mesma função e mostram sempre o mesmo valor. O Diagnóstico e o relatório de quitação já contavam só as dívidas em aberto.
+
+### Testes
+- `tests/test-dividas-painel.js`: duas verificações novas (31 no total).
+
+---
+
 ## [2026-12-28] Menu principal em nova ordem
 
 ### Alterado
